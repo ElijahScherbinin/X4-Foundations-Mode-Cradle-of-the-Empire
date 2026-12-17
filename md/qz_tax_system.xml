@@ -4,9 +4,10 @@
 
     <!-- Налог 10% с продаж НПС-фракций на территории игрока.
          AI-хуки (order.trade.perform, trade.station) пишут сделки в
-         global.$QZ_Tax_Log; поллер раз в 30с начисляет 10% владельцу
-         сектора сделки. Без instantiate: один поллер на сессию,
-         состояние тянется из сейва. -->
+         global.$QZ_Tax_Log; поллер раз в 5 игровых минут начисляет 10%
+         владельцу сектора сделки (канон медленного поллера:
+         Defender_Manager_Reevaluate, checkinterval 1min). Без
+         instantiate: один поллер на сессию, состояние тянется из сейва. -->
     <cue name="QZ_Tax_On_Trade">
       <conditions>
         <event_cue_signalled cue="md.Setup.Start" />
@@ -18,11 +19,11 @@
       </actions>
       <cues>
 
-        <cue name="QZ_Tax_Poller" checkinterval="5s">
+        <cue name="QZ_Tax_Poller" checkinterval="1min">
           <conditions>
             <check_value value="QZ_Tax_On_Trade.state == cuestate.complete"/>
           </conditions>
-          <delay exact="30s"/>
+          <delay exact="5min"/>
           <actions>
             <set_value name="$PlayerTaxTotal" exact="0ct"/>
             <do_all exact="global.$QZ_Tax_Log.count" counter="$i" reverse="true">
