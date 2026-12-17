@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<mdscript name="QZ_Tax_System" xmlns:xsi="http://w3.org" xsi:noNamespaceSchemaLocation="md.xsd">
+  <cues>
+
+    <!-- Налог 10% с продаж НПС-фракций на территории игрока.
+         AI-хуки (order.trade.perform, trade.station) пишут сделки в
+         global.$QZ_Tax_Log; поллер раз в 30с начисляет 10% владельцу
+         сектора сделки. Без instantiate: один поллер на сессию,
+         состояние тянется из сейва. -->
+    <cue name="QZ_Tax_On_Trade">
+      <conditions>
+        <event_cue_signalled cue="md.Setup.Start" />
+      </conditions>
+      <actions>
+        <do_if value="not @global.$QZ_Tax_Log">
+          <create_list name="global.$QZ_Tax_Log"/>
+        </do_if>
+      </actions>
+      <cues>
+
+        <cue name="QZ_Tax_Poller" checkinterval="5s">
+          <conditions>
+            <check_value value="QZ_Tax_On_Trade.state == cuestate.complete"/>
+          </conditions>
+          <delay exact="30s"/>
+          <actions>
+            <set_value name="$PlayerTaxTotal" exact="0ct"/>
+            <do_all exact="global.$QZ_Tax_Log.count" counter="$i" reverse="true">
+              <set_value name="$entry" exact="global.$QZ_Tax_Log.{$i}"/>
+              <!-- запись: [seller, price, warename, timestamp] -->
+              <set_value name="$seller" exact="$entry.{1}"/>
+              <set_value name="$tradePrice" exact="0"/>
+              <do_if value="@$entry.{2}">
+                <set_value name="$tradePrice" exact="($entry.{2})ct"/>
+              </do_if>
+              <do_if value="@$seller != null and @$seller.exists">
+                <set_value name="$tax" exact="($tradePrice / 10.0)ct"/>
+                <do_if value="$tax ge 1">
+                  <transfer_money from="$seller.owner" to="faction.player" amount="$tax"/>
+                  <set_value name="$PlayerTaxTotal" exact="$tax" operation="add"/>
+                </do_if>
+              </do_if>
+              <remove_value name="global.$QZ_Tax_Log.{$i}"/>
+            </do_all>
+            <do_if value="$PlayerTaxTotal ge 1">
+              <write_to_logbook category="general" money="$PlayerTaxTotal" title="{94898939,1}" text="{94898939,2}.[$PlayerTaxTotal.formatted.default]"/>
+              <show_notification text="{94898939,2}.[$PlayerTaxTotal.formatted.default]" priority="1"/>
+            </do_if>
+            <reset_cue cue="this"/>
+          </actions>
+        </cue>
+
+      </cues>
+    </cue>
+      <cues>
+
+        <cue name="QZ_Tax_Player_UI_Trade" instantiate="true">
+          <conditions>
+            <!-- UI-сделки игрока (стыковка, торговое меню): НПС продаёт игроку
+                 на территории игрока. Дедупликация: если покупатель - корабль
+                 в AI-контуре TradePerform, сделка уже в журнале (хук #1). -->
+            <event_player_trade_completed />
+          </conditions>
+          <actions>
+            <do_if value="@event.param.seller != null and @event.param.seller.exists and event.param.seller.owner != faction.player and event.param.seller.sector.owner == faction.player and @event.param.buyer != null and (@event.param.buyer.owner == faction.player) and (@event.param.buyer.order.id != 'TradePerform')">
+              <do_if value="not global.$QZ_Tax_Log?">
+                <create_list name="global.$QZ_Tax_Log"/>
+              </do_if>
+              <create_list name="$QZTaxEntryP"/>
+              <append_to_list name="$QZTaxEntryP" exact="event.param.seller"/>
+              <append_to_list name="$QZTaxEntryP" exact="event.param.unitprice * event.param.transferredamount"/>
+              <append_to_list name="$QZTaxEntryP" exact="event.param.ware.name"/>
+              <append_to_list name="$QZTaxEntryP" exact="player.age"/>
+              <append_to_list name="global.$QZ_Tax_Log" exact="$QZTaxEntryP"/>
+            </do_if>
+          </actions>
+        </cue>
+
+      </cues>
+
+  </cues>
+</mdscript>

@@ -1,0 +1,21 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<diff>
+  <!-- Налоговый хук: успешная сделка (продавец НПС, сектор игрока) пишется
+       в global.$QZ_Tax_Log; MD-поллер md/qz_tax_system.xml начисляет 10%.
+       Точка вставки - перед <return>: сюда доходит только успешная сделка. -->
+  <add sel="/aiscript/attention/actions/return" pos="before">
+    <do_if value="$failreason == '' and @$tradedeal.seller != null and @$tradedeal.seller.exists and @$tradedeal.seller.owner != faction.player and @$tradedeal.seller.sector.owner == faction.player">
+      <do_if value="not global.$QZ_Tax_Log?">
+        <set_value name="global.$QZ_Tax_Log" exact="[[$tradedeal.seller, @$tradedeal.unitprice * @$tradedeal.transferredamount, @$tradedeal.ware.name, player.age]]"/>
+      </do_if>
+      <do_else>
+        <create_list name="$QZTaxEntry"/>
+        <append_to_list name="$QZTaxEntry" exact="$tradedeal.seller"/>
+        <append_to_list name="$QZTaxEntry" exact="@$tradedeal.unitprice * @$tradedeal.transferredamount"/>
+        <append_to_list name="$QZTaxEntry" exact="@$tradedeal.ware.name"/>
+        <append_to_list name="$QZTaxEntry" exact="player.age"/>
+        <append_to_list name="global.$QZ_Tax_Log" exact="$QZTaxEntry"/>
+      </do_else>
+    </do_if>
+  </add>
+</diff>

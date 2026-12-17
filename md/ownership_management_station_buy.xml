@@ -2,48 +2,39 @@
 <mdscript name="Ownership_Management_Station_Buy" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="md.xsd">
     <cues>
         
-        <!-- Шаг 1: Перехват разговора с менеджером -->
         <cue name="Ownership_Management_Station_Buy_Contact_Manager_Handler" instantiate="true">
         <conditions>
             <check_any>
-                <!-- ПРОВЕРКА: Личное общение -->
                 <event_conversation_started conversation="default" />
                 <event_conversation_returned_to_section section="default" />
-                <!-- ПРОВЕРКА: Общение по каналу связи -->
+                <!-- (канон gmc_madscientist:177) -->
+                <event_conversation_next_section section="default" />
                 <event_conversation_started conversation="Speak_" />
                 <event_conversation_returned_to_section section="Speak_" />
             </check_any>
             <check_all>
-                <!-- ПРОВЕРКА: NPC является менеджером -->
                 <check_value value="event.object.controlpost == controlpost.manager" />
-                <!-- ПРОВЕРКА: станция не принадлежит игроку -->
                 <check_value value="not event.object.station.isplayerowned" />
-                <!-- ПРОВЕРКА: станция не является Штаб-квартирой фракции -->
                 <check_value value="not event.object.station.isfactionheadquarters" />
             </check_all>
         </conditions>
         <actions>
-            <do_if value="@md.ExtendedConversationMenu.Main.exists">
-                <set_value name="md.ExtendedConversationMenu.Main.$convOptions.$ContactManagerMenu" exact="table[ $signalCue = Ownership_Management_Station_Buy_Contact_Manager_Menu_Handler, $params = [] ]" />
-            </do_if>
-            <do_else>
-                <signal_cue_instantly cue="Ownership_Management_Station_Buy_Contact_Manager_Menu_Handler" />
-            </do_else>
+            <run_actions ref="md.QZ_Lib_Menu.QZ_RegisterConversationMenuOption">
+                <param name="OptionKey" value="'StationBuyContactManagerMenu'"/>
+                <param name="SignalCue" value="Ownership_Management_Station_Buy_Contact_Manager_Menu_Handler"/>
+            </run_actions>
         </actions>
         </cue>
 
-        <!-- Шаг 2: Добавление главной кнопки "Управление собственностью" в меню менеджера -->
         <cue name="Ownership_Management_Station_Buy_Contact_Manager_Menu_Handler" instantiate="true">
             <conditions>
                 <event_cue_signalled />
             </conditions>
             <actions>
-                <!-- ID 1: "Управление собственностью". -->
                 <add_player_choice_sub text="{94898930,1}" section="Ownership_Management_Station_Buy_Action_Offer" />
             </actions>
         </cue>
 
-        <!-- Шаг 3: Представление предложения о продаже -->
         <cue name="Ownership_Management_Station_Buy_Action_Offer_Handler" instantiate="true">
             <conditions>
                 <check_any>
@@ -52,14 +43,12 @@
                 </check_any>
             </conditions>
             <actions>
-                <!-- Алгоритм калькуляции базовой цены модулей, груза и участка -->
                 <set_value name="$StationPrice" exact="event.object.container.value" />
                 <set_value name="$CargoPrice" exact="0ct" />
                 <do_for_each name="$Ware" in="event.object.container.cargo.table.keys.list">
                     <set_value name="$CargoPrice" exact="(event.object.container.cargo.{$Ware}.count * $Ware.maxprice)ct" operation="add"/>
                 </do_for_each>
                 <set_value name="$BuildPlotPrice" exact="event.object.station.buildplot.price" />
-                <!-- Сбор данных о дефиците производимых товаров для финальной наценки -->
                 <create_list name="$AverageRelativePricesOfProducts" />
                 <do_for_each name="$Ware" in="event.object.container.products.list">
                     <set_value name="$AverageRelativePriceOfProduct" exact="0f" />
@@ -68,12 +57,10 @@
                     </find_station_by_true_owner>
                     <do_for_each name="$Station" in="$StationsProducingWare">
                         <find_sell_offer result="$Trade" seller="$Station" wares="$Ware" />
-                        <!-- Безопасная проверка: если предложение на рынке реально существует -->
                         <do_if value="$Trade != null">
                             <set_value name="$AverageRelativePriceOfProduct" exact="$Trade.relativeprice" operation="add" />
                         </do_if>
                         <do_else>
-                            <!-- Если станция ничего не продает, считаем её цену нейтральной (0.0f) -->
                             <set_value name="$AverageRelativePriceOfProduct" exact="0.0f" operation="add" />
                         </do_else>
                     </do_for_each>
@@ -81,7 +68,6 @@
                         <set_value name="$AverageRelativePriceOfProduct" exact="$AverageRelativePriceOfProduct / ($StationsProducingWare.count)f" />
                     </do_if>
                     <do_else>
-                        <!-- Если это последняя станция, производящая товар, она получает максимальный относительный ценовой коэффициент. -->
                         <set_value name="$AverageRelativePriceOfProduct" exact="1.0f" />
                     </do_else>
                     <append_to_list name="$AverageRelativePricesOfProducts" exact="$AverageRelativePriceOfProduct" />
@@ -92,51 +78,40 @@
                 <do_if value="$MaxRelativePriceOfAnyProduct lt 0">
                     <set_value name="$MaxRelativePriceOfAnyProduct" exact="0" />
                 </do_if>
-                <!-- Финальный расчет цены покупки с учетом экспоненты дефицита -->
                 <set_value name="$FinalPrice" exact="(($StationPrice + $CargoPrice + $BuildPlotPrice) ^ (1+($MaxRelativePriceOfAnyProduct/10)))ct" />
-                <!-- choiceparam передает текущую фракцию-владельца и рассчитанную стоимость в финальный обработчик покупки -->
                 <add_player_choice_sub text="{94898931,1}.[$FinalPrice.formatted.{'%1cs %Cr'}]" position="1" choiceparam="[event.object.station.owner, $FinalPrice]" section="Ownership_Management_Station_Buy_Action_Buy"/>
-                <!-- ID 2: Кнопка "Назад" в правый нижний угол -->
-                <add_player_choice_return position="bottom_right" text="{94898935,1}"/>
+                <!-- sell-скрипт): переход в корневое меню менеджера; хук выше   -->
+                <!-- ловит next_section default и перерисовывает корень.         -->
+                <debug_text text="'QZ buy offer: drawing Back, price=' + $FinalPrice"/>
+                <add_player_choice_sub text="{94898935,1}" section="default" choiceparam="['back']" position="bottom_right"/>
             </actions>
         </cue>
         
-        <!-- Шаг 4: Выполнение покупки -->
         <cue name="Ownership_Management_Station_Buy_Action_Buy_Handler" instantiate="true">
             <conditions>
                 <check_any>
-                    <!-- ПРОВЕРКА: Игрок подтвердил покупку выбранной NPC станции -->
                     <event_conversation_next_section section="Ownership_Management_Station_Buy_Action_Buy"/>
                     <event_conversation_returned_to_section section="Ownership_Management_Station_Buy_Action_Buy"/>
                 </check_any>
             </conditions>
             <actions>
-                <!-- Получаем итоговую стоимость сделки из 2-го элемента массива параметров -->
                 <set_value name="$cash" exact="(event.param2.{2})ct" />
-                <!-- ПРОВЕРКА БАЛАНСА: Достаточно ли у игрока кредитов (ct) для совершения сделки -->
                 <do_if value="(player.money)ct lt $cash">
-                    <!-- ВЕТКА ОТКЛОНЕНИЯ СДЕЛКИ (НЕДОСТАТОЧНО СРЕДСТВ) -->
-                    <!-- Логирование провальной транзакции: формирование строки списания средств -->
                     <set_value name="$LogText" exact="{94898931,4}.[event.object.container.name, event.object.container.sector.name, $cash.formatted.{'%s'}]" />
                     <show_notification text="$LogText" priority="100" />
                 </do_if>
                 <do_else>
-                    <!-- Логирование успешной транзакции: формирование строки списания средств -->
                     <set_value name="$LogTitle" exact="{94898931,2}.[event.param2.{1}.name]" />
                     <set_value name="$LogText" exact="{94898931,3}.[event.object.container.name, event.object.container.sector.name, event.param2.{1}.name, $cash.formatted.{'%s'}]" />
-                    <write_to_logbook money="$cash" title="$LogTitle" category="upkeep" text="$LogText"/>
+                    <write_to_logbook money="-$cash" title="$LogTitle" category="upkeep" text="$LogText"/>
                     <show_notification text="$LogText" priority="1" />
-                    <!-- СПИСАНИЕ СРЕДСТВ: Изымаем кредиты со счета игрока (передача отрицательного значения) -->
                     <reward_player money="-$cash"/>
-                    <!-- Подготовка переменных для передачи прав на объект -->
                     <set_value name="$Station" exact="event.object.station" />
                     <set_value name="$Faction" exact="faction.player" />
-                    <!-- ПЕРЕДАЧА СОБСТВЕННОСТИ: Вызов стандартной библиотеки игры для смены владельца станции на игрока -->
                     <run_actions ref="md.LIB_Generic.TransferStationOwnership">
                         <param name="Station" value="$Station"/>
                         <param name="Faction" value="$Faction"/>
                     </run_actions>
-                    <!-- ОФОРМЛЕНИЕ ЗЕМЛИ: Принудительный автоматический выкуп строительного участка в собственность игрока -->
                     <set_build_plot x="$Station.buildplot.max.x" y="$Station.buildplot.max.y" z="$Station.buildplot.max.z" paid="true" object="$Station" />
                 </do_else>
             </actions>

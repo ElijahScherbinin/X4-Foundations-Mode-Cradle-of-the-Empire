@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="utf-8"?>
+<mdscript name="QZ_Lib_Menu" xmlns:xsi="http://w3.org" xsi:noNamespaceSchemaLocation="md.xsd">
+  <cues>
+
+    <!-- Регистрация опции меню: в md.ExtendedConversationMenu.Main (если
+         мод активен), либо прямой вызов cue-хэндлера. -->
+    <library name="QZ_RegisterConversationMenuOption" purpose="run_actions">
+      <params>
+        <param name="OptionKey" comment="Unique key inside md.ExtendedConversationMenu.Main.$convOptions"/>
+        <param name="SignalCue" comment="Cue drawing the menu choices"/>
+        <param name="Params" default="[]" comment="Extra params forwarded to the menu handler"/>
+      </params>
+      <actions>
+        <debug_text text="'QZ reg: key=' + $OptionKey"/>
+        <do_if value="@md.ExtendedConversationMenu.Main.exists">
+          <debug_text text="'QZ reg: ecm path'"/>
+          <set_value name="md.ExtendedConversationMenu.Main.$convOptions.{$OptionKey}" exact="table[ $signalCue = $SignalCue, $params = $Params ]"/>
+        </do_if>
+        <do_else>
+          <debug_text text="'QZ reg: direct path'"/>
+          <signal_cue_instantly cue="$SignalCue" param="$Params"/>
+        </do_else>
+      </actions>
+    </library>
+
+    <!-- Пагинированное меню выбора врат текущего сектора станции.
+         Секции переходов зашиты литералами: движок не резолвит переменные
+         в section= у add_player_choice (тест с переменными давал мёртвый
+         клик). Секции общие для HQ и менеджеров станций, коллизии исключены
+         guard-проверками в их хэндлерах:
+           QZ_Gate_Action_Open  - пункт [З] (открыть)
+           QZ_Gate_Action_Close - пункт [О] (закрыть)
+           QZ_Gate_Select_List  - пагинация
+         Вход: $PageAction - ['previous'|'next', $page] из choiceparam,
+               ['page', $page] = точная страница, null = первая страница;
+               $Station - станция диалога.
+         Выход: choiceparam пункта врат = [врата, $page]. -->
+    <library name="QZ_BuildSectorGateMenu" purpose="run_actions">
+      <params>
+        <param name="PageAction" default="null" comment="'previous' / 'next' / 'page' / null = initial opening"/>
+        <param name="Station" comment="Station hosting the conversation"/>
+      </params>
+      <actions>
+        <do_if value="typeof $PageAction == datatype.list">
+          <do_if value="$PageAction.{1} == 'previous'">
+            <set_value name="$page" exact="$PageAction.{2} - 1"/>
+          </do_if>
+          <do_elseif value="$PageAction.{1} == 'next'">
+            <set_value name="$page" exact="$PageAction.{2} + 1"/>
+          </do_elseif>
+          <do_elseif value="$PageAction.{1} == 'page'">
+            <set_value name="$page" exact="$PageAction.{2}"/>
+          </do_elseif>
+          <do_else>
+            <set_value name="$page" exact="0"/>
+          </do_else>
+        </do_if>
+        <do_else>
+          <set_value name="$page" exact="0"/>
+        </do_else>
+        <do_if value="typeof $page != datatype.integer">
+          <set_value name="$page" exact="0"/>
+        </do_if>
+        <create_list name="$SectorGates"/>
+        <find_gate name="$SectorGates" space="$Station.sector" multiple="true"/>
+        <debug_text text="'QZ gates: page=' + $page + ', station=' + $Station.idcode + ', gates found=' + $SectorGates.count"/>
+        <!-- Удаляем врата без пары (нет ни destination, ни exit).
+             Закрытые врата оставляем - их можно открыть обратно.
+             У деактивированных врат destination бывает null, ссылка
+             на пару живёт в exit. -->
+        <do_all exact="$SectorGates.count" counter="$i" reverse="true">
+          <set_value name="$Gate" exact="$SectorGates.{$i}"/>
+          <do_if value="$Gate == null or (@$Gate.destination == null and @$Gate.exit == null)">
+            <debug_text text="'QZ gates: removed pairless gate idx=' + $i + ' -> ' + @$Gate.idcode"/>
+            <remove_value name="$SectorGates.{$i}"/>
+          </do_if>
+        </do_all>
+        <debug_text text="'QZ gates: after filter=' + $SectorGates.count"/>
+        <do_all exact="4" counter="$i">
+          <set_value name="$current_id" exact="$i + (4 * $page)"/>
+          <do_if value="$SectorGates.count lt $current_id">
+            <break/>
+          </do_if>
+          <set_value name="$Gate" exact="$SectorGates.{$current_id}"/>
+          <debug_text text="'QZ gates: item id=' + $current_id + ', gate=' + @$Gate.idcode + ', dest=' + @$Gate.destination + ', exit=' + @$Gate.exit + ', active=' + $Gate.isactive"/>
+          <!-- Название парного сектора: у деактивированных врат destination
+               бывает null, ссылка на пару живёт в exit. -->
+          <set_value name="$PairSector" exact="@$Gate.destination.sector"/>
+          <do_if value="$PairSector == null">
+            <set_value name="$PairSector" exact="@$Gate.exit.sector"/>
+          </do_if>
+          <do_if value="$Gate.isactive">
+            <set_value name="$choice_text" exact="{94898933,2}.[@$PairSector.name]"/>
+            <add_player_choice_sub text="$choice_text" section="QZ_Gate_Action_Close" choiceparam="[$Gate, $page]"/>
+          </do_if>
+          <do_else>
+            <set_value name="$choice_text" exact="{94898933,3}.[@$PairSector.name]"/>
+            <add_player_choice_sub text="$choice_text" section="QZ_Gate_Action_Open" choiceparam="[$Gate, $page]"/>
+          </do_else>
+        </do_all>
+        <debug_text text="'QZ gates: nav, page=' + $page + ', count=' + $SectorGates.count"/>
+        <do_if value="$page > 0">
+          <add_player_choice text="{94898935,2}" choiceparam="['previous', $page]" section="QZ_Gate_Select_List"/>
+        </do_if>
+        <do_if value="$SectorGates.count gt ($page + 1) * 4">
+          <add_player_choice text="{94898935,3}" choiceparam="['next', $page]" section="QZ_Gate_Select_List"/>
+        </do_if>
+      </actions>
+    </library>
+
+    <!-- Список фракций-покупателей станций: ванильные + DLC (по setup) +
+         сюжетные (при наличии станции в галактике); фильтр null и
+         враждебности ниже $MinRelation. -->
+    <library name="QZ_BuildValidBuyerFactionList" purpose="run_actions">
+      <params>
+        <param name="MinRelation" default="-0.0032" comment="Minimum relation to player"/>
+      </params>
+      <actions>
+        <create_list name="$ValidFactions"/>
+        <append_to_list name="$ValidFactions" exact="faction.antigone"/>
+        <append_to_list name="$ValidFactions" exact="faction.argon"/>
+        <append_to_list name="$ValidFactions" exact="faction.holyorder"/>
+        <append_to_list name="$ValidFactions" exact="faction.ministry"/>
+        <append_to_list name="$ValidFactions" exact="faction.paranid"/>
+        <append_to_list name="$ValidFactions" exact="faction.teladi"/>
+        <append_to_list name="$ValidFactions" exact="faction.hatikvah"/>
+        <append_to_list name="$ValidFactions" exact="faction.scaleplate"/>
+        <do_if value="@md.Setup_DLC_Split.Setup != null">
+          <append_to_list name="$ValidFactions" exact="@faction.freesplit"/>
+          <append_to_list name="$ValidFactions" exact="@faction.split"/>
+        </do_if>
+        <do_if value="@md.Setup_DLC_Terran.Setup != null">
+          <append_to_list name="$ValidFactions" exact="@faction.pioneers"/>
+          <append_to_list name="$ValidFactions" exact="@faction.terran"/>
+          <append_to_list name="$ValidFactions" exact="@faction.yaki"/>
+        </do_if>
+        <do_if value="@md.Setup_DLC_Pirate.Setup != null">
+          <append_to_list name="$ValidFactions" exact="@faction.loanshark"/>
+          <append_to_list name="$ValidFactions" exact="@faction.scavenger"/>
+        </do_if>
+        <do_for_each name="$_faction" in="[@faction.court, @faction.trinity]">
+          <do_if value="$_faction != null">
+            <find_station name="$_station" owner="$_faction" space="player.galaxy"/>
+            <do_if value="@$_station.exists">
+              <append_to_list name="$ValidFactions" exact="@$_faction"/>
+            </do_if>
+          </do_if>
+        </do_for_each>
+        <do_all exact="$ValidFactions.count" counter="$i" reverse="true">
+          <do_if value="$ValidFactions.{$i} == null or $ValidFactions.{$i}.relationto.{faction.player} lt $MinRelation">
+            <remove_value name="$ValidFactions.{$i}"/>
+          </do_if>
+        </do_all>
+        <debug_text text="'QZ factions: built, count=' + $ValidFactions.count"/>
+        <return value="$ValidFactions" />
+      </actions>
+    </library>
+
+    <!-- Цена продажи станции с бонусом за отношения (до +30%). -->
+    <library name="QZ_CalculateSalePrice" purpose="run_actions">
+      <params>
+        <param name="Station" comment="Station being traded"/>
+        <param name="Relation" comment="Faction relation to player"/>
+      </params>
+      <actions>
+        <debug_text text="'QZ price: station=' + @$Station.idcode + ', relation=' + $Relation + ', container=' + @$Station.container + ', value=' + @$Station.value"/>
+        <do_if value="$Relation ge 0.0032 and $Relation lt 0.01">
+          <set_value name="$priceModifier" exact="0.05"/>
+        </do_if>
+        <do_elseif value="$Relation ge 0.01 and $Relation lt 0.032">
+          <set_value name="$priceModifier" exact="0.1"/>
+        </do_elseif>
+        <do_elseif value="$Relation ge 0.032 and $Relation lt 0.1">
+          <set_value name="$priceModifier" exact="0.15"/>
+        </do_elseif>
+        <do_elseif value="$Relation ge 0.1 and $Relation lt 0.32">
+          <set_value name="$priceModifier" exact="0.2"/>
+        </do_elseif>
+        <do_elseif value="$Relation ge 0.32">
+          <set_value name="$priceModifier" exact="0.3"/>
+        </do_elseif>
+        <do_else>
+          <set_value name="$priceModifier" exact="0.0"/>
+        </do_else>
+        <set_value name="$StationPrice" exact="@$Station.value"/>
+        <set_value name="$CargoPrice" exact="0ct"/>
+        <do_if value="@$Station.cargo != null">
+          <do_for_each name="$Ware" in="$Station.cargo.table.keys.list">
+            <set_value name="$CargoPrice" exact="($CargoPrice + ($Station.cargo.{$Ware}.count * $Ware.maxprice))ct"/>
+          </do_for_each>
+        </do_if>
+        <set_value name="$BuildPlotPrice" exact="@$Station.buildplot.price"/>
+        <set_value name="$BasePrice" exact="$StationPrice + $CargoPrice + $BuildPlotPrice"/>
+        <set_value name="$TotalPrice" exact="(($BasePrice)f * (1.0f + $priceModifier))ct"/>
+        <debug_text text="'QZ price: mod=' + $priceModifier + ', station=' + $StationPrice + ', cargo=' + $CargoPrice + ', plot=' + $BuildPlotPrice + ', total=' + $TotalPrice"/>
+        <return value="$TotalPrice" />
+      </actions>
+    </library>
+
+  </cues>
+</mdscript>

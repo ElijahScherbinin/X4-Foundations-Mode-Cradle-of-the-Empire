@@ -1,42 +1,63 @@
 <?xml version="1.0" encoding="utf-8"?>
 <mdscript name="Mission_Advanced_Radar_Dish" xmlns:xsi="http://w3.org" xsi:noNamespaceSchemaLocation="md.xsd">
   <cues>
-    
-    <!-- Системный триггер загрузки сохранения и старта игры -->
+
+    <!-- Квест "Улучшенный массив датчиков": доступен после финала
+         терраформинг-кампании (любой из путей: Ch8_Complete / research
+         выдан / флаг storystate кастомного старта). delay 100ms на уровне
+         cue: Босо Та создаётся в том же кадре соседним cue (канон
+         x4ep1_mentor_subscription.xml:10). -->
     <cue name="Mission_Advanced_Radar_Dish_Setup">
       <conditions>
         <check_any>
           <event_cue_signalled cue="md.Setup.GameStart" />
           <event_cue_signalled cue="md.Setup.Start"/>
+          <event_cue_completed cue="md.Story_Terraforming.Ch8_Complete" />
         </check_any>
         <check_value value="player.headquarters" />
+        <check_any>
+          <check_value value="@md.Story_Terraforming.Ch8_Complete.state == cuestate.complete" />
+          <check_value value="@ware.research_tf_tech.research.unlocked" />
+          <check_value value="gamestart.storystate.story_terraforming" />
+        </check_any>
       </conditions>
+      <delay exact="100ms"/>
       <actions>
         <set_value name="$BosoTa" exact="md.$PersistentCharacters.$BosoTa"/>
-        <signal_cue cue="Mission_Advanced_Radar_Dish_Start_Mission" />
+        <debug_text text="'QZ radar: gate passed, ch8=' + @md.Story_Terraforming.Ch8_Complete.state + ', research=' + @ware.research_tf_tech.research.unlocked + ', bosota=' + @$BosoTa"/>
+        <!-- Без Босо Та (старт без "Штаб и персонал") квест невозможен. -->
+        <do_if value="$BosoTa != null">
+          <signal_cue cue="Mission_Advanced_Radar_Dish_Start_Mission" />
+        </do_if>
+        <do_else>
+          <debug_text text="'QZ radar: SKIP - BosoTa is null (no mentor in this gamestart)'"/>
+        </do_else>
       </actions>
       <cues>
-  
+
         <cue name="Mission_Advanced_Radar_Dish_Start_Mission" instantiate="true">
           <conditions>
             <event_cue_signalled />
           </conditions>
           <actions>
-            <create_mission cue="this" name="{94898937,1}" description="{94898937,2}" rewardtext="{94898937,3}" faction="faction.player" type="missiontype.think" abortable="false" difficulty="level.veryeasy"> 
+            <create_mission cue="this" name="{94898937,1}" description="{94898937,2}" rewardtext="{94898937,3}" faction="faction.player" type="missiontype.think" abortable="false" difficulty="level.veryeasy">
               <briefing>
                 <objective step="1" action="objective.talkto" object="$BosoTa" />
               </briefing>
             </create_mission>
             <set_objective_from_briefing cue="this" step="1"/>
+            <debug_text text="'QZ radar: mission created, cue=' + this"/>
           </actions>
           <cues>
 
+            <!-- Личный разговор с Босо Та (звонок через менеджера -
+                 отдельный путь: HQ_Better_Call_BosoTa_Choices). -->
             <cue name="Mission_Advanced_Radar_Dish_Contact_BosoTa_Handler" instantiate="true">
               <conditions>
-                <!-- ПРОВЕРКА: начат разговор с NPC Босо Та -->
                 <event_conversation_started actor="$BosoTa" />
               </conditions>
               <actions>
+                <debug_text text="'QZ radar: face-to-face conversation detected'"/>
                 <do_if value="@md.ExtendedConversationMenu.Main.exists">
                   <set_value name="md.ExtendedConversationMenu.Main.$convOptions.$UpdateRadarContactBosoTaMenu" exact="table[ $signalCue = Mission_Advanced_Radar_Dish_Contact_BosoTa_Menu_Handler, $params = [] ]" />
                 </do_if>
@@ -51,18 +72,74 @@
                 <event_cue_signalled />
               </conditions>
               <actions>
-                <add_player_choice_sub text="{94898937,4}" section="Mission_Advanced_Radar_Dish_Success" />
+                <add_npc_line speaker="$BosoTa" hidechoices="true">
+                  <text page="94898938" line="1"/>
+                </add_npc_line>
+                <signal_cue_instantly cue="Mission_Advanced_Radar_Dish_Conv_Choices_Main" />
               </actions>
             </cue>
 
+            <cue name="Mission_Advanced_Radar_Dish_Conv_Choices_Main" instantiate="true">
+              <conditions>
+                <event_cue_signalled />
+              </conditions>
+              <actions>
+                <add_player_choice text="{94898938,6}" section="Mission_Advanced_Radar_Dish_Conv_Sensor" />
+              </actions>
+            </cue>
+
+            <cue name="Mission_Advanced_Radar_Dish_Conv_Sensor" instantiate="true">
+              <conditions>
+                <event_conversation_next_section section="Mission_Advanced_Radar_Dish_Conv_Sensor" />
+              </conditions>
+              <actions>
+                <add_npc_line speaker="$BosoTa" hidechoices="true">
+                  <text page="94898938" line="3"/>
+                </add_npc_line>
+                <signal_cue_instantly cue="Mission_Advanced_Radar_Dish_Conv_Choices_Proposal" />
+              </actions>
+            </cue>
+
+            <cue name="Mission_Advanced_Radar_Dish_Conv_Choices_Proposal" instantiate="true">
+              <conditions>
+                <event_cue_signalled />
+              </conditions>
+              <actions>
+                <add_player_choice text="{94898938,7}" section="Mission_Advanced_Radar_Dish_Conv_Proposal" />
+              </actions>
+            </cue>
+
+            <cue name="Mission_Advanced_Radar_Dish_Conv_Proposal" instantiate="true">
+              <conditions>
+                <event_conversation_next_section section="Mission_Advanced_Radar_Dish_Conv_Proposal" />
+              </conditions>
+              <actions>
+                <add_npc_line speaker="$BosoTa" hidechoices="true">
+                  <text page="94898938" line="5"/>
+                </add_npc_line>
+                <signal_cue_instantly cue="Mission_Advanced_Radar_Dish_Conv_Choices_Final" />
+              </actions>
+            </cue>
+
+            <cue name="Mission_Advanced_Radar_Dish_Conv_Choices_Final" instantiate="true">
+              <conditions>
+                <event_cue_signalled />
+              </conditions>
+              <actions>
+                <add_player_choice_sub text="{94898938,8}" section="Mission_Advanced_Radar_Dish_Success" />
+              </actions>
+            </cue>
+
+            <!-- Чертёж + завершение миссии (parent = Start_Mission). -->
             <cue name="Mission_Advanced_Radar_Dish_Success_Handler" instantiate="true">
               <conditions>
                 <event_conversation_next_section section="Mission_Advanced_Radar_Dish_Success" />
               </conditions>
               <actions>
-                <add_blueprints wares="ware.module_advanced_radar_arg_dish" />                
-                <!-- Очистка интерфейса -->
-                <remove_mission cue="parent" status="missionstatus.completed" />
+                <add_npc_line speaker="$BosoTa" page="94898938" line="9" />
+                <add_blueprints wares="ware.module_advanced_radar_arg_dish" />
+                <debug_text text="'QZ radar: blueprint granted, closing mission'"/>
+                <remove_mission cue="parent" type="completed" />
                 <cancel_cue cue="parent" />
               </actions>
             </cue>

@@ -2,11 +2,11 @@
 <language>
   <page id="94898927" title="Titles and Desctiptions Clusters/Sectors" descr="" voice="yes">
     <t id="1">Imperial Reach</t>
-    <t id="2">A strategic transport artery between Argon and Antigona. There are no resources here: the sector's value lies in its connectivity. The lack of infrastructure makes it an ideal site for the first large-scale construction: you can build trade hubs and support docks to take control of the galaxy's key routes.</t>
+    <t id="2">A strategic transport artery between settled space and a new frontier. There are no resources here: the sector's value lies in its connectivity. The lack of infrastructure makes it an ideal site for the first large-scale construction: you can build trade hubs and support docks to take control of the galaxy's key routes.</t>
     <t id="3">{94898927, 1}</t>
     <t id="4">{94898927, 2}</t>
     <t id="5">Cradle of the Empire</t>
-    <t id="6">A promising cluster intended to become the core of a new Argon power. The territory is closed to other factions to allow for independent development. Currently, there is no developed infrastructure — only the planet, luna, resources, and ambition. It is up to the player to build the first stations here, establish production, and create a fully functional imperial economy.</t>
+    <t id="6">An unclaimed frontier where expeditions once ventured - and vanished without a trace. The territory is closed to other factions: the one who settles these systems first will build an Empire here. Currently, there is no developed infrastructure - only the planet, luna, drifting ships of past expeditions, and ambition. It is up to the player to build the first stations here, establish production, and create a fully functional imperial economy.</t>
     <t id="7">Emperor's Throne</t>
     <t id="8">A promising sector for establishing an administrative and command center. There are enough resources for initial construction, but there is no infrastructure. You can build the first control nodes, shipyards, and docks here to turn the sector into the heart of imperial power.</t>
     <t id="9">Emperor's Wrath</t>
@@ -43,9 +43,8 @@
 
   <page id="94898933" title="Dialog gate management" descr="" voice="no">
     <t id="1">Gate Control</t>
-    <t id="2">Open Gate</t>
-    <t id="3">Close Gate</t>
-    <t id="4">Gate: %1</t>
+    <t id="2">[O]: %1</t>
+    <t id="3">[C]: %1</t>
     <t id="5">Gate from %1(sector) to %2(sector) success opened</t>
     <t id="6">Gate from %1(sector) to %2(sector) success closed</t>    
   </page>
@@ -54,6 +53,12 @@
     <t id="1">Communication management</t>
     <t id="2">I need to contact Dal Busta</t>
     <t id="3">I need to contact Boso Ta</t>
+    <t id="4">Connecting...</t>
+    <t id="5">Connection lost</t>
+    <t id="6">Dal Busta here. I am listening - what do you need?</t>
+    <t id="7">Boso Ta here. Ah, the long-range channel works. What do you wish to discuss?</t>
+    <t id="8">End the dialog</t>
+    <t id="9">Glad we talked. Boso Ta out.</t>
   </page>  
 
   <page id="94898935" title="Dialog pagination" descr="" voice="no">
@@ -65,13 +70,27 @@
   <page id="94898936" title="Modules station" descr="" voice="no">
     <t id="1">Advanced Wide Area Sensor Array</t>
     <t id="2">Advanced Sensor Array</t>
-    <t id="3">{20006,102}(No information available)</t>
+    <t id="3">A modified sensor array featuring an increased scanning range (450 km), a reinforced hull and improved secrecy. Designed for long-range surveillance and reconnaissance in dangerous sectors.</t>
   </page>
 
   <page id="94898937" title="Quests" descr="" voice="no">
-    <t id="1">(Title)Gate control module</t>
-    <t id="2">(Description)Boso Ta found scientific records about gate control in the headquarters archives. With their help, it was possible to create a blueprint: {94898936,1}. Boso Ta asks you to contact him to transfer this technology to you.</t>
-    <t id="3">(Reward)Blueprint: {94898936,1}</t>
-    <t id="4">(Dialog)Get new blueprint</t>
+    <t id="1">Gate control module</t>
+    <t id="2">After the completion of the Genesis Project, Boso Ta found scientific records about gate control in the Torus archive. With their help, it was possible to create a blueprint: {94898936,1}. Boso Ta asks you to contact him to transfer this technology to you.</t>
+    <t id="3">Blueprint: {94898936,1}</t>
+  </page>
+
+  <page id="94898938" title="Boso Ta dialog: discovery" descr="Conversation about the data found in the Torus archive after the Genesis Project" voice="no">
+    <t id="1">At last! Breaching the Torus archive paid off twice. Beneath layers of terraforming reports I found structures that should not be there: not maps, not logs — protocols. Protocols for communicating with the gates.</t>
+    <t id="3">That was the belief. But the gates respond to requests — which means they can be spoken to. Your advanced sensor array turned out to be more than a sensor: its lattice is tuned to the same carrier frequency the gates use. It is not an observation device. It is an antenna. A key.</t>
+    <t id="5">Build such an array to my specifications, and we will be able to do more than listen to the network — we will be able to command it. The blueprint is ready, take it. And touch the settings carefully: we do not know who is listening on the other side.</t>
+    <t id="6">Ask about the discovery in the Torus archive</t>
+    <t id="7">Ask what he proposes</t>
+    <t id="8">Receive {94898937,3}</t>
+    <t id="9">End conversation</t>
+  </page>
+
+  <page id="94898939" title="Tax system" descr="Tax collection summaries from sales in Empire sectors" voice="no">
+    <t id="1">Tax collection</t>
+    <t id="2">Taxes collected from sales in your sectors.</t>
   </page>
 </language>
