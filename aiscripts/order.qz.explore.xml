@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<aiscript name="order.qz.explore" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="aiscripts.xsd" version="2">
+  <order id="QZ_ExploreSector" name="{94898940,1}" description="{94898940,2}" category="navigation" infinite="true" allowinloop="false">
+    <params>
+      <param name="targetsector" type="sector" text="{94898940,3}" required="true" default="null" comment="Sector to explore"/>
+      <param name="radius" type="length" default="1000km" text="{94898940,4}" comment="Max radius from sector center">
+        <input_param name="min" value="800km"/>
+        <input_param name="max" value="8000km"/>
+        <input_param name="step" value="100km"/>
+      </param>
+      <param name="deploysatellites" type="bool" default="false" text="{94898940,5}" comment="Deploy satellites at every ring point if available"/>
+      <param name="attackenemies" type="bool" default="false" text="{94898940,6}" comment="Actively pursue enemies during the sweep"/>
+      <param name="debugchance" type="bool" default="0" advanced="true" text="{1041, 10086}" comment="Print debug output">
+        <input_param name="truevalue" value="100"/>
+      </param>
+    </params>
+    <requires>
+      <match shiptype="shiptype.lasertower" negate="true"/>
+      <match class="class.spacesuit" negate="true"/>
+    </requires>
+  </order>
+  <init>
+    <set_order_syncpoint_reached order="this.ship.order"/>
+    <!-- Текущий радиус спирали хранится на пилоте (переживает
+         пересоздание cue, сбрасывается при смене команды, канон fs_exp:
+         this.ship.pilot.$fs_range). -->
+    <set_value name="this.ship.pilot.$qz_explore_range" exact="0m"/>
+  </init>
+  <interrupts>
+    <handler ref="SectorChangeHandler"/>
+    <handler ref="TargetInvalidHandler"/>
+    <handler ref="AttackHandler"/>
+    <handler ref="MissileLockHandler" />
+    <handler ref="ScannedHandler"/>
+    <handler ref="InspectedHandler"/>
+    <handler ref="FoundAbandonedHandler"/>
+    <handler ref="FoundLockboxHandler"/>
+    <handler ref="ResupplyHandler"/>
+  </interrupts>
+  <attention min="unknown">
+    <actions>
+
+      <set_command command="command.movetozone" param="$targetsector"/>
+
+      <do_if value="not $targetsector">
+        <debug_text text="'QZ explore: no target sector, aborting.'" filter="error"/>
+        <resume label="cleanup"/>
+      </do_if>
+
+      <do_if value="$attackenemies">
+        <set_value name="$pursuedistance" exact="this.assignedcontrolled.maxradarrange"/>
+      </do_if>
+      <do_else>
+        <set_value name="$pursuedistance" exact="0m"/>
+      </do_else>
+
+      <!-- Радиус НЕ режется по coresize: корабль обязан дойти до заданного
+           пользователем радиуса (зоны сектора могут лежать дальше ядра). -->
+      <set_value name="$maxradius" exact="$radius"/>
+
+      <!-- Шаг спирали: дальность радара (перекрытие 50% между витками),
+           минимум 20km. -->
+      <set_value name="$step" exact="[this.assignedcontrolled.maxradarrange, 20km].max"/>
+
+      <debug_text text="'QZ explore: sector=%s, maxradius=%sm, step=%sm, radar=%sm'.[$targetsector.idcode, $maxradius, $step, this.assignedcontrolled.maxradarrange]" chance="$debugchance"/>
+
+      <label name="start"/>
+
+      <!-- Виток спирали: текущий радиус растёт от 0 до maxradius, каждый
+           виток - кольцо точек с шагом шага по окружности. -->
+      <set_value name="$ringradius" exact="this.ship.pilot.$qz_explore_range"/>
+
+      <!-- Точек на витке: окружность / шаг, минимум 1 (центр на радиусе 0). -->
+      <set_value name="$pointscount" exact="[($ringradius * 2.0f * 3.14159f / $step)i, 1].max"/>
+      <debug_text text="'QZ explore: ring radius=%sm points=%s'.[$ringradius, $pointscount]" chance="$debugchance"/>
+
+      <do_all exact="$pointscount" counter="$pt">
+        <!-- Угол точки в градусах (канон move.attack.object.capital:
+             sin/cos принимают deg-углы). -->
+        <set_value name="$angle" exact="360deg / $pointscount * $pt"/>
+
+        <!-- Точка в координатах сектора: смещение от центра по X/Z. -->
+        <set_value name="$offset" exact="position.[($ringradius * cos($angle)), 0m, ($ringradius * sin($angle))]"/>
+        <create_position name="$targetpos" space="$targetsector" value="$offset"/>
+
+        <!-- Полёт в точку. activepatrol: атаковать ли цели по пути.
+             ВАЖНО: без endintargetsector - иначе move.generic мгновенно
+             завершается успехом ("уже в секторе") и корабль стоит. -->
+        <run_script name="'move.generic'" result="$movesuccess">
+          <param name="destination" value="$targetsector"/>
+          <param name="position" value="$offset"/>
+          <param name="activepatrol" value="$attackenemies"/>
+          <param name="targetclasses" value="[class.ship]"/>
+          <param name="pursuetargets" value="$attackenemies"/>
+          <param name="pursuedistance" value="$pursuedistance"/>
+          <param name="debugchance" value="$debugchance"/>
+        </run_script>
+        <do_if value="$movesuccess">
+          <!-- Пауза: радар успевает засветить объекты вокруг точки. -->
+          <wait exact="5s"/>
+
+          <!-- Спутник в точке: ставим, если в 30км нет нашего действующего. -->
+          <do_if value="$deploysatellites">
+            <find_object name="$locsat" space="$targetsector" trueowner="this.trueowner" deployablecategory="deployablecategory.satellite">
+              <match_distance object="this.assignedcontrolled" max="30km"/>
+            </find_object>
+            <do_if value="not @$locsat.isoperational and this.assignedcontrolled.ammostorage.{deployablecategory.satellite}.count">
+              <launch_satellite name="$locsat" object="this.assignedcontrolled"/>
+              <debug_text text="'QZ explore: satellite deployed at radius=%sm pt=%s'.[$ringradius, $pt]" chance="$debugchance"/>
+            </do_if>
+            <do_elseif value="not this.assignedcontrolled.ammostorage.{deployablecategory.satellite}.count">
+              <!-- Трюм пуст: запрос пополнения (канон recon). -->
+              <signal_objects object="this.ship" param="'resupply'" param2="[false, null, deployablecategory.satellite]" param3="$debugchance"/>
+            </do_elseif>
+          </do_if>
+        </do_if>
+        <do_else>
+          <debug_text text="'QZ explore: move failed radius=%sm pt=%s, skipping point'.[$ringradius, $pt]" chance="$debugchance"/>
+        </do_else>
+      </do_all>
+
+      <!-- Виток завершён: расширение. Достигнут max - сброс на центр
+           (новый цикл исследования); иначе следующий виток дальше. -->
+      <do_if value="($ringradius + $step) gt $maxradius">
+        <set_value name="this.ship.pilot.$qz_explore_range" exact="0m"/>
+        <wait exact="1min"/>
+      </do_if>
+      <do_else>
+        <set_value name="this.ship.pilot.$qz_explore_range" exact="[$ringradius + $step, $maxradius].min"/>
+      </do_else>
+      <resume label="start"/>
+
+      <label name="cleanup"/>
+      <remove_value name="this.ship.pilot.$qz_explore_range"/>
+
+    </actions>
+  </attention>
+</aiscript>

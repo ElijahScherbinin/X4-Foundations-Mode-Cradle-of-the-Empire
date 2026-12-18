@@ -93,4 +93,13 @@
     <t id="1">Tax collection</t>
     <t id="2">Taxes collected from sales in your sectors.</t>
   </page>
+
+  <page id="94898940" title="QZ Explore Sector" descr="Player ship order: systematic sector exploration from center outward" voice="no">
+    <t id="1">Explore sector (rings)</t>
+    <t id="2">Systematically explores the sector: the ship flies concentric rings from the sector center up to the max radius, revealing everything within its radar range. Repeats until cancelled.</t>
+    <t id="3">Sector</t>
+    <t id="4">Max radius</t>
+    <t id="5">Deploy satellites</t>
+    <t id="6">Attack enemies</t>
+  </page>
 </language>
