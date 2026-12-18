@@ -99,12 +99,12 @@
     <t id="2">Systematically explores the sector: the ship flies concentric rings from the sector center up to the max radius, revealing everything within its radar range. Repeats until cancelled.</t>
     <t id="3">Sector</t>
     <t id="4">Max radius</t>
-    <t id="5">Deploy satellites</t>
+    <t id="5">Deploy devices</t>
     <t id="6">Attack enemies</t>
-    <t id="7">Advanced satellites (mk2)</t>
-    <t id="8">Cargo hold empty: flying to the nearest friendly port for satellite resupply</t>
+    <t id="8">Cargo hold empty: flying to the nearest friendly port for resupply</t>
     <t id="10">No known friendly port with a ship trader yet: continuing exploration</t>
-    <t id="11">Resupplying satellites at %1</t>
-    <t id="12">Purchased %1 satellites at %2</t>
+    <t id="11">Resupplying devices at %1</t>
+    <t id="12">Purchased %1 devices at %2</t>
+    <t id="14">Device type (0=Basic sat mk1 30km, 1=Adv sat mk2 75km, 2=Probe 64km)</t>
   </page>
 </language>

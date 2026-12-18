@@ -3,13 +3,17 @@
   <order id="QZ_ExploreSector" name="{94898940,1}" description="{94898940,2}" category="navigation" infinite="true" allowinloop="false">
     <params>
       <param name="targetsector" type="sector" text="{94898940,3}" required="true" default="null" comment="Sector to explore"/>
-      <param name="radius" type="length" default="1000km" text="{94898940,4}" comment="Max radius from sector center">
-        <input_param name="min" value="800km"/>
-        <input_param name="max" value="8000km"/>
+      <param name="radius" type="length" default="800km" text="{94898940,4}" comment="Max radius from sector center">
+        <input_param name="min" value="200km"/>
+        <input_param name="max" value="4000km"/>
         <input_param name="step" value="100km"/>
       </param>
-      <param name="deploysatellites" type="bool" default="false" text="{94898940,5}" comment="Deploy satellites at every ring point if available"/>
-      <param name="advancedsatellites" type="bool" default="false" text="{94898940,7}" comment="Use advanced satellites (mk2, 75km radar) instead of basic (mk1, 30km). Applied to deployment and auto-restock"/>
+      <param name="deploydevices" type="bool" default="false" text="{94898940,5}" comment="Deploy the selected device at every ring point if available"/>
+      <param name="devicetype" type="number" default="0" text="{94898940,14}" comment="Device type: 0=Basic satellite (mk1, 30km), 1=Advanced satellite (mk2, 75km), 2=Research probe (64km). Only used when Deploy devices is on">
+        <input_param name="min" value="0"/>
+        <input_param name="max" value="2"/>
+        <input_param name="step" value="1"/>
+      </param>
       <param name="attackenemies" type="bool" default="false" text="{94898940,6}" comment="Actively pursue enemies during the sweep"/>
       <param name="debugchance" type="bool" default="0" advanced="true" text="{1041, 10086}" comment="Print debug output">
         <input_param name="truevalue" value="100"/>
@@ -23,9 +27,11 @@
   <init>
     <set_order_syncpoint_reached order="this.ship.order"/>
     <!-- Текущий радиус спирали хранится на пилоте (переживает
-         пересоздание cue, сбрасывается при смене команды, канон fs_exp:
-         this.ship.pilot.$fs_range). -->
-    <set_value name="this.ship.pilot.$qz_explore_range" exact="0m"/>
+         рестарты attention и перелёты за закупкой, канон fs_exp:
+         $fs_range в init НЕ сбрасывается). -->
+    <do_if value="not this.ship.pilot.$qz_explore_range?">
+      <set_value name="this.ship.pilot.$qz_explore_range" exact="0m"/>
+    </do_if>
   </init>
   <interrupts>
     <handler ref="SectorChangeHandler"/>
@@ -41,6 +47,53 @@
   <attention min="unknown">
     <actions>
 
+      <!-- Выбранное устройство по слайдеру devicetype:
+           0 = обычный спутник (mk1, 30km), 1 = продвинутый (mk2, 75km),
+           2 = исследовательский зонд (64km, канон recon). -->
+      <do_if value="$devicetype == 0">
+        <set_value name="$devmacro" exact="macro.eq_arg_satellite_01_macro"/>
+        <set_value name="$devware" exact="ware.satellite_mk1"/>
+        <set_value name="$devrange" exact="30km"/>
+        <set_value name="$devcategory" exact="deployablecategory.satellite"/>
+      </do_if>
+      <do_elseif value="$devicetype == 1">
+        <set_value name="$devmacro" exact="macro.eq_arg_satellite_02_macro"/>
+        <set_value name="$devware" exact="ware.satellite_mk2"/>
+        <set_value name="$devrange" exact="75km"/>
+        <set_value name="$devcategory" exact="deployablecategory.satellite"/>
+      </do_elseif>
+      <do_else>
+        <set_value name="$devmacro" exact="macro.eq_arg_resourceprobe_01_macro"/>
+        <set_value name="$devware" exact="ware.resourceprobe_01"/>
+        <set_value name="$devrange" exact="64km"/>
+        <set_value name="$devcategory" exact="deployablecategory.resourceprobe"/>
+      </do_else>
+
+      <!-- Восстановление после прерывания закупки: если нас прервали
+           (SectorChangeHandler abort_called_scripts) во время
+           стыковки/закупки, корабль может остаться в доке. Дозавершаем:
+           докупаем до полной загрузки (если не полон) и отстыковываем. -->
+      <do_if value="this.ship.dock">
+        <do_if value="this.ship.dock.container">
+          <set_value name="$recoverystation" exact="@this.ship.dock.container"/>
+          <do_if value="this.assignedcontrolled.ammostorage.{$devcategory}.count lt this.assignedcontrolled.ammostorage.deployable.capacity and $deploydevices">
+            <set_value name="$buyware" exact="$devware"/>
+            <set_value name="$buyamount" exact="this.assignedcontrolled.ammostorage.deployable.capacity - this.assignedcontrolled.ammostorage.{$devcategory}.count"/>
+            <set_value name="$buytable" exact="table[]"/>
+            <set_value name="$buytable.{$buyware}" exact="$buyamount"/>
+            <set_value name="$buyprice" exact="$recoverystation.buildprice.{$buyware} * $buyamount"/>
+            <add_build_to_modify_ship object="$recoverystation" buildobject="this.ship" ammo="$buytable" price="$buyprice" result="$buildsuccess" immediate="true" internal="true"/>
+            <do_if value="$buildsuccess">
+              <debug_text text="'QZ explore: recovered purchase %s x %s at %s'.[$buyamount, $buyware, @$recoverystation.knownname]"/>
+            </do_if>
+          </do_if>
+          <undock ship="this.ship"/>
+          <remove_value name="$recoverystation"/>
+          <remove_value name="$buytable"/>
+          <remove_value name="$buyprice"/>
+        </do_if>
+      </do_if>
+
       <set_command command="command.movetozone" param="$targetsector"/>
 
       <do_if value="not $targetsector">
@@ -53,17 +106,6 @@
       </do_if>
       <do_else>
         <set_value name="$pursuedistance" exact="0m"/>
-      </do_else>
-
-      <!-- Выбранный макрос спутника: mk2 (продвинутый) или mk1 (обычный)
-           + радиус покрытия выбранного типа (30km / 75km). -->
-      <do_if value="$advancedsatellites">
-        <set_value name="$satmacro" exact="macro.eq_arg_satellite_02_macro"/>
-        <set_value name="$satrange" exact="75km"/>
-      </do_if>
-      <do_else>
-        <set_value name="$satmacro" exact="macro.eq_arg_satellite_01_macro"/>
-        <set_value name="$satrange" exact="30km"/>
       </do_else>
 
       <!-- Радиус НЕ режется по coresize: корабль обязан дойти до заданного
@@ -111,31 +153,34 @@
           <!-- Пауза: радар успевает засветить объекты вокруг точки. -->
           <wait exact="5s"/>
 
-          <!-- Спутник в точке: ставим выбранный тип, если в радиусе его
-               покрытия (mk1=30km, mk2=75km) нет нашего действующего
-               спутника. Оба типа в deployablecategory.satellite, поэтому
-               фильтруем найденные по классу выбранного макроса. -->
-          <do_if value="$deploysatellites">
-            <create_list name="$locsatlist"/>
-            <find_object name="$locsatlist" space="$targetsector" trueowner="this.trueowner" deployablecategory="deployablecategory.satellite" multiple="true">
-              <match_distance object="this.assignedcontrolled" max="$satrange"/>
+          <!-- Устройство в точке: ставим выбранный тип (слайдер
+               devicetype), если в радиусе его покрытия нет нашего
+               действующего устройства того же класса. Спутники и зонды
+               запускаются разными launch-командами. -->
+          <do_if value="$deploydevices">
+            <create_list name="$locdevlist"/>
+            <find_object name="$locdevlist" space="$targetsector" trueowner="this.trueowner" deployablecategory="$devcategory" multiple="true">
+              <match_distance object="this.assignedcontrolled" max="$devrange"/>
             </find_object>
-            <set_value name="$locsat" exact="null"/>
-            <do_for_each name="$locsatobj" in="$locsatlist">
-              <do_if value="$locsatobj.isclass.{$satmacro.class} and @$locsatobj.isoperational">
-                <set_value name="$locsat" exact="$locsatobj"/>
+            <set_value name="$locdev" exact="null"/>
+            <do_for_each name="$locdevobj" in="$locdevlist">
+              <do_if value="$locdevobj.isclass.{$devmacro.class} and @$locdevobj.isoperational">
+                <set_value name="$locdev" exact="$locdevobj"/>
                 <break/>
               </do_if>
             </do_for_each>
-            <remove_value name="$locsatlist"/>
-            <do_if value="not @$locsat.isoperational and this.assignedcontrolled.ammostorage.{$satmacro}.count">
-              <launch_satellite name="$locsat" object="this.assignedcontrolled" macro="$satmacro"/>
-              <debug_text text="'QZ explore: satellite deployed (%s) at radius=%sm pt=%s'.[$satmacro, $ringradius, $pt]" chance="$debugchance"/>
+            <remove_value name="$locdevlist"/>
+            <do_if value="not @$locdev.isoperational and this.assignedcontrolled.ammostorage.{$devmacro}.count">
+              <do_if value="$devicetype == 2">
+                <launch_resourceprobe name="$locdev" object="this.assignedcontrolled" macro="$devmacro"/>
+              </do_if>
+              <do_else>
+                <launch_satellite name="$locdev" object="this.assignedcontrolled" macro="$devmacro"/>
+              </do_else>
+              <debug_text text="'QZ explore: device deployed (%s) at radius=%sm pt=%s'.[$devmacro, $ringradius, $pt]" chance="$debugchance"/>
             </do_if>
-            <do_elseif value="not this.assignedcontrolled.ammostorage.{deployablecategory.satellite}.count">
-              <!-- Трюм пуст: СВОЙ закупочный flow. Ванильный restock
-                   не подходит: у кораблей игрока loadoutlevel=0 =>
-                   "disables resupply" (видно в x4_debug). -->
+            <do_elseif value="not this.assignedcontrolled.ammostorage.{$devcategory}.count">
+              <!-- Устройства выбранного типа кончились - закупка. -->
               <resume label="resupply"/>
             </do_elseif>
           </do_if>
@@ -235,22 +280,23 @@
         </run_script>
         <debug_text text="'QZ explore: order.dock returned %s'.[$dockresult]"/>
 
-        <!-- 5. Покупка на стыковке: выбранный тип до полной загрузки
-             трюма. Ключ таблицы - через промежуточную переменную
-             (dot-выражение в литерале table[...] не парсится движком). -->
+        <!-- 5. Покупка на стыковке: весь трюм под выбранное устройство
+             (слайдер devicetype). Ключ таблицы - через промежуточную
+             переменную (dot-выражение в литерале table[...] не
+             парсится движком). -->
         <do_if value="$dockresult and this.ship.dock">
-          <set_value name="$buyware" exact="$satmacro.ware"/>
+          <set_value name="$buyware" exact="$devware"/>
           <set_value name="$buyamount" exact="this.assignedcontrolled.ammostorage.deployable.capacity"/>
           <set_value name="$buytable" exact="table[]"/>
           <set_value name="$buytable.{$buyware}" exact="$buyamount"/>
           <set_value name="$buyprice" exact="$resupplystation.buildprice.{$buyware} * $buyamount"/>
           <add_build_to_modify_ship object="$resupplystation" buildobject="this.ship" ammo="$buytable" price="$buyprice" result="$buildsuccess" immediate="true" internal="true"/>
           <do_if value="$buildsuccess">
-            <debug_text text="'QZ explore: bought %s x %s at %s'.[$buyamount, $satmacro.ware, @$resupplystation.knownname]"/>
+            <debug_text text="'QZ explore: bought %s x %s at %s'.[$buyamount, $buyware, @$resupplystation.knownname]"/>
             <write_to_logbook category="general" title="{94898940,1}" text="{94898940,12}.[$buyamount, @$resupplystation.knownname]"/>
           </do_if>
           <do_else>
-            <debug_text text="'QZ explore: build order for satellites failed at %s'.[@$resupplystation.knownname]" filter="error"/>
+            <debug_text text="'QZ explore: build order for devices failed at %s'.[@$resupplystation.knownname]" filter="error"/>
           </do_else>
           <!-- Отстыковка. -->
           <undock ship="this.ship"/>
