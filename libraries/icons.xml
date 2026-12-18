@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <diff>
   <add sel="/icons">
+    <icon name="order_qz_exploresectorprobe" texture="assets\textures\ui\order\order_explore.tga" height="32" width="32"/>
     <icon name="order_qz_exploresector" texture="assets\textures\ui\order\order_explore.tga" height="32" width="32"/>
   </add>
 </diff>

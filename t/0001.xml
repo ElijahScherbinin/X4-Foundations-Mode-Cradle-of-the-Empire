@@ -95,7 +95,7 @@
   </page>
 
   <page id="94898940" title="QZ Explore Sector" descr="Player ship order: systematic sector exploration from center outward" voice="no">
-    <t id="1">Explore sector (rings)</t>
+    <t id="1">Explore sector - satellites</t>
     <t id="2">Systematically explores the sector: the ship flies concentric rings from the sector center up to the max radius, revealing everything within its radar range. Repeats until cancelled.</t>
     <t id="3">Sector</t>
     <t id="4">Max radius</t>
@@ -108,11 +108,18 @@
   </page>
 
   <page id="94898941" title="QZ Explore Sector (Probes)" descr="Player ship order: systematic sector exploration with research probes" voice="no">
-    <t id="1">Explore sector (probes)</t>
+    <t id="1">Explore sector - probes</t>
     <t id="2">Systematically explores the sector: the ship flies concentric rings from the sector center up to the max radius, deploying research probes along the way. Repeats until cancelled.</t>
     <t id="3">Cargo hold empty: flying to the nearest friendly port for probe resupply</t>
     <t id="5">No known friendly port with a ship trader yet: continuing exploration</t>
     <t id="6">Resupplying probes at %1</t>
     <t id="7">Purchased %1 probes at %2</t>
+  </page>
+
+  <page id="94898942" title="QZ Explore Resupply" descr="Shared resupply logbook messages for the explore sector orders" voice="no">
+    <t id="1">Exploration resupply</t>
+    <t id="2">No known friendly port with a ship trader yet: continuing exploration</t>
+    <t id="3">Resupplying devices at %1</t>
+    <t id="4">Purchased %1 devices at %2</t>
   </page>
 </language>

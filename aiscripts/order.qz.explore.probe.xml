@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<aiscript name="order.qz.explore.probe" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="aiscripts.xsd" version="1">
+<aiscript name="order.qz.explore.probe" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="aiscripts.xsd" version="3">
   <order id="QZ_ExploreSectorProbe" name="{94898941,1}" description="{94898941,2}" category="navigation" infinite="true" allowinloop="false">
     <params>
       <param name="targetsector" type="sector" text="{94898940,3}" required="true" default="null" comment="Sector to explore"/>
       <param name="radius" type="length" default="800km" text="{94898940,4}" comment="Max radius from sector center">
         <input_param name="min" value="200km"/>
-        <input_param name="max" value="4000km"/>
+        <input_param name="max" value="2000km"/>
         <input_param name="step" value="100km"/>
       </param>
       <param name="attackenemies" type="bool" default="false" text="{94898940,6}" comment="Actively pursue enemies during the sweep"/>
@@ -20,8 +20,8 @@
   </order>
   <init>
     <set_order_syncpoint_reached order="this.ship.order"/>
-    <!-- Текущий радиус спирали хранится на пилоте в ОТДЕЛЬНОЙ переменной
-         (не делится со спутниковой командой). -->
+    <!-- Отдельная pilot-переменная: маршрут зондового поиска не
+         конфликтует со спутниковым. -->
     <do_if value="not this.ship.pilot.$qz_probe_range?">
       <set_value name="this.ship.pilot.$qz_probe_range" exact="0m"/>
     </do_if>
@@ -46,7 +46,10 @@
       <set_value name="$devrange" exact="64km"/>
       <set_value name="$devcategory" exact="deployablecategory.resourceprobe"/>
 
-      <!-- Восстановление после прерывания закупки (канон спутниковой
+      <!-- Восстановление после прерывания закупки: если нас прервали
+           (SectorChangeHandler abort_called_scripts) во время
+           стыковки/закупки, корабль остаётся в доке. Докупаем до полной
+           загрузки НА МЕСТЕ и отстыковываем (канон спутниковой
            команды). -->
       <do_if value="this.ship.dock">
         <do_if value="this.ship.dock.container">
@@ -84,7 +87,6 @@
       </do_else>
 
       <set_value name="$maxradius" exact="$radius"/>
-
       <set_value name="$step" exact="[this.assignedcontrolled.maxradarrange, 20km].max"/>
 
       <debug_text text="'QZ probe: sector=%s, maxradius=%sm, step=%sm, radar=%sm'.[$targetsector.idcode, $maxradius, $step, this.assignedcontrolled.maxradarrange]" chance="$debugchance"/>
@@ -92,55 +94,39 @@
       <label name="start"/>
 
       <set_value name="$ringradius" exact="this.ship.pilot.$qz_probe_range"/>
-
       <set_value name="$pointscount" exact="[($ringradius * 2.0f * 3.14159f / $step)i, 1].max"/>
       <debug_text text="'QZ probe: ring radius=%sm points=%s'.[$ringradius, $pointscount]" chance="$debugchance"/>
 
-      <do_all exact="$pointscount" counter="$pt">
-        <set_value name="$angle" exact="360deg / $pointscount * $pt"/>
+      <run_script name="'lib.qz.explore.ring'" result="$lastpoint">
+        <param name="targetsector" value="$targetsector"/>
+        <param name="devmacro" value="$devmacro"/>
+        <param name="devcategory" value="$devcategory"/>
+        <param name="devrange" value="$devrange"/>
+        <param name="ringradius" value="$ringradius"/>
+        <param name="step" value="$step"/>
+        <param name="pointscount" value="$pointscount"/>
+        <param name="attackenemies" value="$attackenemies"/>
+        <param name="pursuedistance" value="$pursuedistance"/>
+        <param name="debugchance" value="$debugchance"/>
+      </run_script>
 
-        <set_value name="$offset" exact="position.[($ringradius * cos($angle)), 0m, ($ringradius * sin($angle))]"/>
-        <create_position name="$targetpos" space="$targetsector" value="$offset"/>
-
-        <run_script name="'move.generic'" result="$movesuccess">
-          <param name="destination" value="$targetsector"/>
-          <param name="position" value="$offset"/>
-          <param name="activepatrol" value="$attackenemies"/>
-          <param name="targetclasses" value="[class.ship]"/>
-          <param name="pursuetargets" value="$attackenemies"/>
+      <do_if value="$lastpoint == -1">
+        <debug_text text="'QZ probe: cargo empty at radius=%sm, flying to nearest friendly port'.[$ringradius]"/>
+        <write_to_logbook category="general" title="{94898941,1}" text="{94898941,3}"/>
+        <run_script name="'lib.qz.explore.resupply'" result="$resupplyok">
+          <param name="devware" value="$devware"/>
+          <param name="devcategory" value="$devcategory"/>
+          <param name="targetsector" value="$targetsector"/>
+          <param name="attackenemies" value="$attackenemies"/>
           <param name="pursuedistance" value="$pursuedistance"/>
           <param name="debugchance" value="$debugchance"/>
         </run_script>
-        <do_if value="$movesuccess">
-          <wait exact="5s"/>
-
-          <!-- Зонд в точке: ставим, если в радиусе 64km нет нашего
-               действующего зонда. -->
-          <create_list name="$locdevlist"/>
-          <find_object name="$locdevlist" space="$targetsector" trueowner="this.trueowner" deployablecategory="$devcategory" multiple="true">
-            <match_distance object="this.assignedcontrolled" max="$devrange"/>
-          </find_object>
-          <set_value name="$locdev" exact="null"/>
-          <do_for_each name="$locdevobj" in="$locdevlist">
-            <do_if value="$locdevobj.isclass.resourceprobe and @$locdevobj.isoperational">
-              <set_value name="$locdev" exact="$locdevobj"/>
-              <break/>
-            </do_if>
-          </do_for_each>
-          <remove_value name="$locdevlist"/>
-          <do_if value="not @$locdev.isoperational and this.assignedcontrolled.ammostorage.{$devmacro}.count">
-            <launch_resourceprobe name="$locdev" object="this.assignedcontrolled" macro="$devmacro"/>
-            <debug_text text="'QZ probe: probe deployed at radius=%sm pt=%s'.[$ringradius, $pt]" chance="$debugchance"/>
-          </do_if>
-          <do_elseif value="not this.assignedcontrolled.ammostorage.{deployablecategory.resourceprobe}.count">
-            <!-- Зонды кончились - закупка. -->
-            <resume label="resupply"/>
-          </do_elseif>
+        <do_if value="not $resupplyok">
+          <write_to_logbook category="general" title="{94898941,1}" text="{94898941,5}"/>
+          <wait exact="1min"/>
         </do_if>
-        <do_else>
-          <debug_text text="'QZ probe: move failed radius=%sm pt=%s, skipping point'.[$ringradius, $pt]" chance="$debugchance"/>
-        </do_else>
-      </do_all>
+        <resume label="start"/>
+      </do_if>
 
       <do_if value="($ringradius + $step) gt $maxradius">
         <set_value name="this.ship.pilot.$qz_probe_range" exact="0m"/>
@@ -153,86 +139,6 @@
 
       <label name="cleanup"/>
       <remove_value name="this.ship.pilot.$qz_probe_range"/>
-
-      <!-- ПОПОЛНЕНИЕ (канон спутниковой команды). -->
-      <label name="resupply"/>
-
-      <debug_text text="'QZ probe: cargo empty at radius=%sm, flying to nearest friendly port'.[$ringradius]"/>
-      <write_to_logbook category="general" title="{94898941,1}" text="{94898941,3}"/>
-
-      <create_list name="$resupplystations"/>
-      <find_station name="$resupplystations" canequipclass="this.assignedcontrolled.class" hascontrolentity="controlpost.shiptrader" space="$targetsector" multiple="true">
-        <match_relation_to object="this.assignedcontrolled" relation="neutral" comparison="ge"/>
-      </find_station>
-      <do_if value="not $resupplystations.count">
-        <find_station name="$resupplystations" canequipclass="this.assignedcontrolled.class" hascontrolentity="controlpost.shiptrader" space="$targetsector.cluster" multiple="true">
-          <match_relation_to object="this.assignedcontrolled" relation="neutral" comparison="ge"/>
-        </find_station>
-      </do_if>
-      <do_if value="not $resupplystations.count">
-        <find_station name="$resupplystations" canequipclass="this.assignedcontrolled.class" hascontrolentity="controlpost.shiptrader" space="player.galaxy" multiple="true">
-          <match_relation_to object="this.assignedcontrolled" relation="neutral" comparison="ge"/>
-        </find_station>
-      </do_if>
-
-      <do_if value="not $resupplystations.count">
-        <debug_text text="'QZ probe: no known friendly shipyard/equip port, continue exploring'"/>
-        <write_to_logbook category="general" title="{94898941,1}" text="{94898941,5}"/>
-        <remove_value name="$resupplystations"/>
-        <resume label="start"/>
-      </do_if>
-
-      <sort_list list="$resupplystations" sortbydistanceto="this.assignedcontrolled"/>
-      <set_value name="$resupplystation" exact="$resupplystations.{1}"/>
-      <remove_value name="$resupplystations"/>
-      <debug_text text="'QZ probe: resupply at %s (%s)'.[@$resupplystation.knownname, @$resupplystation.sector.knownname]"/>
-      <write_to_logbook category="general" title="{94898941,1}" text="{94898941,6}.[@$resupplystation.knownname]"/>
-
-      <run_script name="'move.generic'" result="$movesuccess">
-        <param name="destination" value="$resupplystation"/>
-        <param name="activepatrol" value="$attackenemies"/>
-        <param name="targetclasses" value="[class.ship]"/>
-        <param name="pursuetargets" value="true"/>
-        <param name="pursuedistance" value="$pursuedistance"/>
-        <param name="debugchance" value="$debugchance"/>
-      </run_script>
-
-      <do_if value="$movesuccess">
-        <run_script name="'order.dock'" result="$dockresult">
-          <param name="destination" value="$resupplystation"/>
-          <param name="internalorder" value="true"/>
-          <param name="debugchance" value="$debugchance"/>
-        </run_script>
-        <debug_text text="'QZ probe: order.dock returned %s'.[$dockresult]"/>
-
-        <do_if value="$dockresult and this.ship.dock">
-          <set_value name="$buyware" exact="$devware"/>
-          <set_value name="$buyamount" exact="this.assignedcontrolled.ammostorage.deployable.capacity"/>
-          <set_value name="$buytable" exact="table[]"/>
-          <set_value name="$buytable.{$buyware}" exact="$buyamount"/>
-          <set_value name="$buyprice" exact="$resupplystation.buildprice.{$buyware} * $buyamount"/>
-          <add_build_to_modify_ship object="$resupplystation" buildobject="this.ship" ammo="$buytable" price="$buyprice" result="$buildsuccess" immediate="true" internal="true"/>
-          <do_if value="$buildsuccess">
-            <debug_text text="'QZ probe: bought %s x %s at %s'.[$buyamount, $buyware, @$resupplystation.knownname]"/>
-            <write_to_logbook category="general" title="{94898941,1}" text="{94898941,7}.[$buyamount, @$resupplystation.knownname]"/>
-          </do_if>
-          <do_else>
-            <debug_text text="'QZ probe: build order for probes failed at %s'.[@$resupplystation.knownname]" filter="error"/>
-          </do_else>
-          <undock ship="this.ship"/>
-        </do_if>
-        <do_else>
-          <debug_text text="'QZ probe: docking failed, continue exploring'"/>
-        </do_else>
-      </do_if>
-      <do_else>
-        <debug_text text="'QZ probe: could not fly to resupply station, continue exploring'"/>
-      </do_else>
-
-      <remove_value name="$resupplystation"/>
-      <remove_value name="$buytable"/>
-      <remove_value name="$buyprice"/>
-      <resume label="start"/>
 
     </actions>
   </attention>

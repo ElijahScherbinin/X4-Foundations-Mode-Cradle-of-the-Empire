@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<aiscript name="lib.qz.explore.ring" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="aiscripts.xsd" version="1">
+  <!-- ОДИН виток спирали + развёртывание выбранного устройства.
+       Вызывается из order.qz.explore(.probe) блокирующе на каждый виток.
+       Точка пропускается, если в радиусе покрытия устройства уже стоит
+       наш действующий прибор того же класса (перезапуск витка после
+       закупки/прерывания безопасен). -->
+  <params>
+    <param name="targetsector" required="true" comment="Sector being explored"/>
+    <param name="devmacro" required="true" comment="Device macro (satellite/probe)"/>
+    <param name="devcategory" required="true" comment="deployablecategory of the device"/>
+    <param name="devrange" required="true" comment="Device coverage radius"/>
+    <param name="ringradius" required="true" comment="Radius of this ring"/>
+    <param name="step" required="true" comment="Ring step distance"/>
+    <param name="pointscount" required="true" comment="Points on this ring"/>
+    <param name="startpoint" default="0" comment="First point index (0-based) to continue interrupted ring"/>
+    <param name="attackenemies" default="false" comment="Pursue enemies during flight"/>
+    <param name="pursuedistance" default="0m" comment="Pursue distance"/>
+    <param name="debugchance" default="0"/>
+  </params>
+  <!-- Выход: lastpoint - индекс точки, на которой остановились
+       (pointscount = виток завершён; -1 = требуется пополнение). -->
+  <attention min="unknown">
+    <actions>
+
+      <set_value name="$lastpoint" exact="pointscount"/>
+      <set_value name="$resupplyneeded" exact="false"/>
+
+      <do_all exact="$pointscount" counter="$pt" min="$startpoint">
+        <!-- Угол точки в градусах (канон move.attack.object.capital:
+             sin/cos принимают deg-углы). -->
+        <set_value name="$angle" exact="360deg / $pointscount * $pt"/>
+
+        <!-- Точка в координатах сектора: смещение от центра по X/Z. -->
+        <set_value name="$offset" exact="position.[($ringradius * cos($angle)), 0m, ($ringradius * sin($angle))]"/>
+        <create_position name="$targetpos" space="$targetsector" value="$offset"/>
+
+        <!-- Полёт в точку. ВАЖНО: без endintargetsector - иначе
+             move.generic мгновенно завершается успехом ("уже в
+             секторе") и корабль стоит. -->
+        <run_script name="'move.generic'" result="$movesuccess">
+          <param name="destination" value="$targetsector"/>
+          <param name="position" value="$offset"/>
+          <param name="activepatrol" value="$attackenemies"/>
+          <param name="targetclasses" value="[class.ship]"/>
+          <param name="pursuetargets" value="$attackenemies"/>
+          <param name="pursuedistance" value="$pursuedistance"/>
+          <param name="debugchance" value="$debugchance"/>
+        </run_script>
+        <do_if value="$movesuccess">
+          <!-- Пауза: радар успевает засветить объекты вокруг точки. -->
+          <wait exact="5s"/>
+
+          <!-- Устройство в точке: ставим, если в радиусе его покрытия
+               нет нашего действующего устройства того же класса. -->
+          <create_list name="$locdevlist"/>
+          <find_object name="$locdevlist" space="$targetsector" trueowner="this.trueowner" deployablecategory="$devcategory" multiple="true">
+            <match_distance object="this.assignedcontrolled" max="$devrange"/>
+          </find_object>
+          <set_value name="$locdev" exact="null"/>
+          <do_for_each name="$locdevobj" in="$locdevlist">
+            <do_if value="$locdevobj.isclass.{$devmacro.class} and @$locdevobj.isoperational">
+              <set_value name="$locdev" exact="$locdevobj"/>
+              <break/>
+            </do_if>
+          </do_for_each>
+          <remove_value name="$locdevlist"/>
+
+          <do_if value="not @$locdev.isoperational and this.assignedcontrolled.ammostorage.{$devmacro}.count">
+            <do_if value="$devcategory == deployablecategory.resourceprobe">
+              <launch_resourceprobe name="$locdev" object="this.assignedcontrolled" macro="$devmacro"/>
+            </do_if>
+            <do_else>
+              <launch_satellite name="$locdev" object="this.assignedcontrolled" macro="$devmacro"/>
+            </do_else>
+            <debug_text text="'QZ lib: device deployed (%s) at radius=%sm pt=%s'.[$devmacro, $ringradius, $pt]" chance="$debugchance"/>
+          </do_if>
+          <do_elseif value="not this.assignedcontrolled.ammostorage.{$devcategory}.count">
+            <!-- Устройства кончились - сигнал закупки. return внутри
+                 do_all не используем: канон ванили - break из цикла. -->
+            <set_value name="$resupplyneeded" exact="true"/>
+            <set_value name="$lastpoint" exact="$pt"/>
+            <debug_text text="'QZ lib: cargo empty at pt=%s, need resupply'.[$pt]" chance="$debugchance"/>
+            <break/>
+          </do_elseif>
+        </do_if>
+        <do_else>
+          <debug_text text="'QZ lib: move failed radius=%sm pt=%s, skipping point'.[$ringradius, $pt]" chance="$debugchance"/>
+        </do_else>
+      </do_all>
+
+      <do_if value="$resupplyneeded">
+        <set_value name="$lastpoint" exact="-1"/>
+      </do_if>
+
+      <return value="$lastpoint"/>
+
+    </actions>
+  </attention>
+</aiscript>
