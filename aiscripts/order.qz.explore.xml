@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <aiscript name="order.qz.explore" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="aiscripts.xsd" version="3">
-  <order id="QZ_ExploreSector" name="{94898940,1}" description="{94898940,2}" category="navigation" infinite="true" allowinloop="false">
+  <order id="QZ_ExploreSector" name="{94898940,1}" description="{94898940,9}" category="navigation" infinite="true" allowinloop="false">
     <params>
       <param name="targetsector" type="sector" text="{94898940,3}" required="true" default="null" comment="Sector to explore"/>
       <param name="radius" type="length" default="800km" text="{94898940,4}" comment="Max radius from sector center">
@@ -135,8 +135,6 @@
 
       <do_if value="$lastpoint == -1">
         <!-- Устройства кончились - закупка. -->
-        <debug_text text="'QZ explore: cargo empty at radius=%sm, flying to nearest friendly port'.[$ringradius]"/>
-        <write_to_logbook category="general" title="{94898940,1}" text="{94898940,8}"/>
         <run_script name="'lib.qz.explore.resupply'" result="$resupplyok">
           <param name="devware" value="$devware"/>
           <param name="devcategory" value="$devcategory"/>
@@ -148,7 +146,6 @@
         <do_if value="not $resupplyok">
           <!-- Закупка не удалась (нет открытых портов / стыковка не
                удалась): пауза, чтобы не долбить поисковый цикл. -->
-          <write_to_logbook category="general" title="{94898940,1}" text="{94898940,10}"/>
           <wait exact="1min"/>
         </do_if>
         <!-- Возврат на ТОТ ЖЕ виток: точки с уже стоящими устройствами

@@ -42,7 +42,7 @@
            закупки, caller продолжит исследование. -->
       <do_if value="not $resupplystations.count">
         <debug_text text="'QZ lib: no known friendly shipyard/equip port, continue exploring'"/>
-        <write_to_logbook category="general" title="{94898942,1}" text="{94898942,2}"/>
+        <write_to_logbook category="general" title="{94898940,12}" text="{94898940,10}"/>
         <remove_value name="$resupplystations"/>
         <return value="$success"/>
       </do_if>
@@ -51,7 +51,6 @@
       <set_value name="$resupplystation" exact="$resupplystations.{1}"/>
       <remove_value name="$resupplystations"/>
       <debug_text text="'QZ lib: resupply at %s (%s)'.[@$resupplystation.knownname, @$resupplystation.sector.knownname]"/>
-      <write_to_logbook category="general" title="{94898942,1}" text="{94898942,3}.[@$resupplystation.knownname]"/>
 
       <!-- 3. Полёт к станции. ВАЖНО: pursuetargets=true ОБЯЗАТЕЛЬНО -
            move.generic мгновенно отказывает для объекта в другом секторе
@@ -91,7 +90,7 @@
           <add_build_to_modify_ship object="$resupplystation" buildobject="this.ship" ammo="$buytable" price="$buyprice" result="$buildsuccess" immediate="true" internal="true"/>
           <do_if value="$buildsuccess">
             <debug_text text="'QZ lib: bought %s x %s at %s'.[$buyamount, $buyware, @$resupplystation.knownname]"/>
-            <write_to_logbook category="general" title="{94898942,1}" text="{94898942,4}.[$buyamount, @$resupplystation.knownname]"/>
+            <write_to_logbook category="general" title="{94898940,12}" text="{94898940,11}.[$buyamount, @$resupplystation.knownname]"/>
             <set_value name="$success" exact="true"/>
           </do_if>
           <do_else>

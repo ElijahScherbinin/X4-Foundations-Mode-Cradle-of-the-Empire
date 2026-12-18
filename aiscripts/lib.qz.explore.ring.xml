@@ -13,7 +13,6 @@
     <param name="ringradius" required="true" comment="Radius of this ring"/>
     <param name="step" required="true" comment="Ring step distance"/>
     <param name="pointscount" required="true" comment="Points on this ring"/>
-    <param name="startpoint" default="0" comment="First point index (0-based) to continue interrupted ring"/>
     <param name="attackenemies" default="false" comment="Pursue enemies during flight"/>
     <param name="pursuedistance" default="0m" comment="Pursue distance"/>
     <param name="debugchance" default="0"/>
@@ -23,10 +22,10 @@
   <attention min="unknown">
     <actions>
 
-      <set_value name="$lastpoint" exact="pointscount"/>
+      <set_value name="$lastpoint" exact="$pointscount"/>
       <set_value name="$resupplyneeded" exact="false"/>
 
-      <do_all exact="$pointscount" counter="$pt" min="$startpoint">
+      <do_all exact="$pointscount" counter="$pt">
         <!-- Угол точки в градусах (канон move.attack.object.capital:
              sin/cos принимают deg-углы). -->
         <set_value name="$angle" exact="360deg / $pointscount * $pt"/>

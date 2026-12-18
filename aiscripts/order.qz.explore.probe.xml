@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <aiscript name="order.qz.explore.probe" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="aiscripts.xsd" version="3">
-  <order id="QZ_ExploreSectorProbe" name="{94898941,1}" description="{94898941,2}" category="navigation" infinite="true" allowinloop="false">
+  <order id="QZ_ExploreSectorProbe" name="{94898940,2}" description="{94898940,9}" category="navigation" infinite="true" allowinloop="false">
     <params>
       <param name="targetsector" type="sector" text="{94898940,3}" required="true" default="null" comment="Sector to explore"/>
       <param name="radius" type="length" default="800km" text="{94898940,4}" comment="Max radius from sector center">
@@ -111,8 +111,6 @@
       </run_script>
 
       <do_if value="$lastpoint == -1">
-        <debug_text text="'QZ probe: cargo empty at radius=%sm, flying to nearest friendly port'.[$ringradius]"/>
-        <write_to_logbook category="general" title="{94898941,1}" text="{94898941,3}"/>
         <run_script name="'lib.qz.explore.resupply'" result="$resupplyok">
           <param name="devware" value="$devware"/>
           <param name="devcategory" value="$devcategory"/>
@@ -122,7 +120,6 @@
           <param name="debugchance" value="$debugchance"/>
         </run_script>
         <do_if value="not $resupplyok">
-          <write_to_logbook category="general" title="{94898941,1}" text="{94898941,5}"/>
           <wait exact="1min"/>
         </do_if>
         <resume label="start"/>
