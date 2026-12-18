@@ -9,6 +9,7 @@
         <input_param name="step" value="100km"/>
       </param>
       <param name="deploysatellites" type="bool" default="false" text="{94898940,5}" comment="Deploy satellites at every ring point if available"/>
+      <param name="advancedsatellites" type="bool" default="false" text="{94898940,7}" comment="Use advanced satellites (mk2, 75km radar) instead of basic (mk1, 30km). Applied to deployment and auto-restock"/>
       <param name="attackenemies" type="bool" default="false" text="{94898940,6}" comment="Actively pursue enemies during the sweep"/>
       <param name="debugchance" type="bool" default="0" advanced="true" text="{1041, 10086}" comment="Print debug output">
         <input_param name="truevalue" value="100"/>
@@ -52,6 +53,17 @@
       </do_if>
       <do_else>
         <set_value name="$pursuedistance" exact="0m"/>
+      </do_else>
+
+      <!-- Выбранный макрос спутника: mk2 (продвинутый) или mk1 (обычный)
+           + радиус покрытия выбранного типа (30km / 75km). -->
+      <do_if value="$advancedsatellites">
+        <set_value name="$satmacro" exact="macro.eq_arg_satellite_02_macro"/>
+        <set_value name="$satrange" exact="75km"/>
+      </do_if>
+      <do_else>
+        <set_value name="$satmacro" exact="macro.eq_arg_satellite_01_macro"/>
+        <set_value name="$satrange" exact="30km"/>
       </do_else>
 
       <!-- Радиус НЕ режется по coresize: корабль обязан дойти до заданного
@@ -99,18 +111,32 @@
           <!-- Пауза: радар успевает засветить объекты вокруг точки. -->
           <wait exact="5s"/>
 
-          <!-- Спутник в точке: ставим, если в 30км нет нашего действующего. -->
+          <!-- Спутник в точке: ставим выбранный тип, если в радиусе его
+               покрытия (mk1=30km, mk2=75km) нет нашего действующего
+               спутника. Оба типа в deployablecategory.satellite, поэтому
+               фильтруем найденные по классу выбранного макроса. -->
           <do_if value="$deploysatellites">
-            <find_object name="$locsat" space="$targetsector" trueowner="this.trueowner" deployablecategory="deployablecategory.satellite">
-              <match_distance object="this.assignedcontrolled" max="30km"/>
+            <create_list name="$locsatlist"/>
+            <find_object name="$locsatlist" space="$targetsector" trueowner="this.trueowner" deployablecategory="deployablecategory.satellite" multiple="true">
+              <match_distance object="this.assignedcontrolled" max="$satrange"/>
             </find_object>
-            <do_if value="not @$locsat.isoperational and this.assignedcontrolled.ammostorage.{deployablecategory.satellite}.count">
-              <launch_satellite name="$locsat" object="this.assignedcontrolled"/>
-              <debug_text text="'QZ explore: satellite deployed at radius=%sm pt=%s'.[$ringradius, $pt]" chance="$debugchance"/>
+            <set_value name="$locsat" exact="null"/>
+            <do_for_each name="$locsatobj" in="$locsatlist">
+              <do_if value="$locsatobj.isclass.{$satmacro.class} and @$locsatobj.isoperational">
+                <set_value name="$locsat" exact="$locsatobj"/>
+                <break/>
+              </do_if>
+            </do_for_each>
+            <remove_value name="$locsatlist"/>
+            <do_if value="not @$locsat.isoperational and this.assignedcontrolled.ammostorage.{$satmacro}.count">
+              <launch_satellite name="$locsat" object="this.assignedcontrolled" macro="$satmacro"/>
+              <debug_text text="'QZ explore: satellite deployed (%s) at radius=%sm pt=%s'.[$satmacro, $ringradius, $pt]" chance="$debugchance"/>
             </do_if>
             <do_elseif value="not this.assignedcontrolled.ammostorage.{deployablecategory.satellite}.count">
-              <!-- Трюм пуст: запрос пополнения (канон recon). -->
-              <signal_objects object="this.ship" param="'resupply'" param2="[false, null, deployablecategory.satellite]" param3="$debugchance"/>
+              <!-- Трюм пуст: СВОЙ закупочный flow. Ванильный restock
+                   не подходит: у кораблей игрока loadoutlevel=0 =>
+                   "disables resupply" (видно в x4_debug). -->
+              <resume label="resupply"/>
             </do_elseif>
           </do_if>
         </do_if>
@@ -130,8 +156,117 @@
       </do_else>
       <resume label="start"/>
 
+      <!-- РЕЗЕРВНЫЙ ВЫХОД ЦИКЛА (не достигается): после do_all
+           управление уходит на resume start / resupply. -->
       <label name="cleanup"/>
       <remove_value name="this.ship.pilot.$qz_explore_range"/>
+
+      <!-- ПОПОЛНЕНИЕ СПОТНИКОВ: собственный flow вместо ванильного
+           restock (loadout=0 у кораблей игрока отключает его).
+           ВАЖНО: выполняется вне цикла точек - полёт на станцию не
+           перебивается витками. -->
+      <label name="resupply"/>
+
+      <debug_text text="'QZ explore: cargo empty at radius=%sm, flying to nearest friendly port'.[$ringradius]"/>
+      <write_to_logbook category="general" title="{94898940,1}" text="{94898940,8}"/>
+
+      <!-- 1. Поиск станции-поставщика: сектор -> кластер -> галактика,
+           БЛИЖАЙШАЯ. Условия: торговец кораблей (может снарядить наш
+           класс), НЕ враждебная. knownto не фильтруем: buy list
+           открытий - разрешим неизвестные (движок сам отрефузит, если
+           невозможно). -->
+      <create_list name="$resupplystations"/>
+      <find_station name="$resupplystations" canequipclass="this.assignedcontrolled.class" hascontrolentity="controlpost.shiptrader" space="$targetsector" multiple="true">
+        <match_relation_to object="this.assignedcontrolled" relation="neutral" comparison="ge"/>
+      </find_station>
+      <do_if value="not $resupplystations.count">
+        <find_station name="$resupplystations" canequipclass="this.assignedcontrolled.class" hascontrolentity="controlpost.shiptrader" space="$targetsector.cluster" multiple="true">
+          <match_relation_to object="this.assignedcontrolled" relation="neutral" comparison="ge"/>
+        </find_station>
+      </do_if>
+      <do_if value="not $resupplystations.count">
+        <find_station name="$resupplystations" canequipclass="this.assignedcontrolled.class" hascontrolentity="controlpost.shiptrader" space="player.galaxy" multiple="true">
+          <match_relation_to object="this.assignedcontrolled" relation="neutral" comparison="ge"/>
+        </find_station>
+      </do_if>
+
+      <!-- 2. Ничего не найдено (не открыто ни одного порта) - продолжаем
+           исследование, вернёмся сюда на следующей пустой точке. -->
+      <do_if value="not $resupplystations.count">
+        <debug_text text="'QZ explore: no known friendly shipyard/equip port, continue exploring'"/>
+        <write_to_logbook category="general" title="{94898940,1}" text="{94898940,10}"/>
+        <set_value name="$resupplyskip" exact="true"/>
+        <remove_value name="$resupplystations"/>
+        <resume label="start"/>
+      </do_if>
+
+      <sort_list list="$resupplystations" sortbydistanceto="this.assignedcontrolled"/>
+      <set_value name="$resupplystation" exact="$resupplystations.{1}"/>
+      <remove_value name="$resupplystations"/>
+      <debug_text text="'QZ explore: resupply at %s (%s)'.[@$resupplystation.knownname, @$resupplystation.sector.knownname]"/>
+      <write_to_logbook category="general" title="{94898940,1}" text="{94898940,11}.[@$resupplystation.knownname]"/>
+
+      <!-- 3. Полёт к станции. ВАЖНО: pursuetargets=true ОБЯЗАТЕЛЬНО -
+           move.generic мгновенно отказывает для объекта в другом секторе
+           при pursuetargets=false ("not allowed to pursue"). Пусть
+           преследует врагов по пути (пусть и не ищет их: activepatrol
+           зависит от флага). -->
+      <run_script name="'move.generic'" result="$movesuccess">
+        <param name="destination" value="$resupplystation"/>
+        <param name="activepatrol" value="$attackenemies"/>
+        <param name="targetclasses" value="[class.ship]"/>
+        <param name="pursuetargets" value="true"/>
+        <param name="pursuedistance" value="$pursuedistance"/>
+        <param name="debugchance" value="$debugchance"/>
+      </run_script>
+
+      <!-- 4. Стыковка: run_script 'order.dock' — канонический
+           БЛОКИРУЮЩИЙ вызов полного цикла стыковки (ваниль использует
+           его для дронов, escape pods и т.д.): сам выполняет полёт,
+           request_docking, move_docking и ОЖИДАНИЕ докировки, вернёт
+           true если корабль задокировался. Внутри нашего attention —
+           спираль не перебивает, никаких ручных request/move_docking/
+           wait-циклов, которые ломали docking-процесс. -->
+      <do_if value="$movesuccess">
+        <run_script name="'order.dock'" result="$dockresult">
+          <param name="destination" value="$resupplystation"/>
+          <param name="internalorder" value="true"/>
+          <param name="debugchance" value="$debugchance"/>
+        </run_script>
+        <debug_text text="'QZ explore: order.dock returned %s'.[$dockresult]"/>
+
+        <!-- 5. Покупка на стыковке: выбранный тип до полной загрузки
+             трюма. Ключ таблицы - через промежуточную переменную
+             (dot-выражение в литерале table[...] не парсится движком). -->
+        <do_if value="$dockresult and this.ship.dock">
+          <set_value name="$buyware" exact="$satmacro.ware"/>
+          <set_value name="$buyamount" exact="this.assignedcontrolled.ammostorage.deployable.capacity"/>
+          <set_value name="$buytable" exact="table[]"/>
+          <set_value name="$buytable.{$buyware}" exact="$buyamount"/>
+          <set_value name="$buyprice" exact="$resupplystation.buildprice.{$buyware} * $buyamount"/>
+          <add_build_to_modify_ship object="$resupplystation" buildobject="this.ship" ammo="$buytable" price="$buyprice" result="$buildsuccess" immediate="true" internal="true"/>
+          <do_if value="$buildsuccess">
+            <debug_text text="'QZ explore: bought %s x %s at %s'.[$buyamount, $satmacro.ware, @$resupplystation.knownname]"/>
+            <write_to_logbook category="general" title="{94898940,1}" text="{94898940,12}.[$buyamount, @$resupplystation.knownname]"/>
+          </do_if>
+          <do_else>
+            <debug_text text="'QZ explore: build order for satellites failed at %s'.[@$resupplystation.knownname]" filter="error"/>
+          </do_else>
+          <!-- Отстыковка. -->
+          <undock ship="this.ship"/>
+        </do_if>
+        <do_else>
+          <debug_text text="'QZ explore: docking failed, continue exploring'"/>
+        </do_else>
+      </do_if>
+      <do_else>
+        <debug_text text="'QZ explore: could not fly to resupply station, continue exploring'"/>
+      </do_else>
+
+      <remove_value name="$resupplystation"/>
+      <remove_value name="$buytable"/>
+      <remove_value name="$buyprice"/>
+      <resume label="start"/>
 
     </actions>
   </attention>

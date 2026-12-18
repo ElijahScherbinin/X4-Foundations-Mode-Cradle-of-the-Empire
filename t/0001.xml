@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <language>
   <page id="94898927" title="Titles and Desctiptions Clusters/Sectors" descr="" voice="yes">
     <t id="1">Imperial Reach</t>
@@ -101,5 +101,10 @@
     <t id="4">Max radius</t>
     <t id="5">Deploy satellites</t>
     <t id="6">Attack enemies</t>
+    <t id="7">Advanced satellites (mk2)</t>
+    <t id="8">Cargo hold empty: flying to the nearest friendly port for satellite resupply</t>
+    <t id="10">No known friendly port with a ship trader yet: continuing exploration</t>
+    <t id="11">Resupplying satellites at %1</t>
+    <t id="12">Purchased %1 satellites at %2</t>
   </page>
 </language>
