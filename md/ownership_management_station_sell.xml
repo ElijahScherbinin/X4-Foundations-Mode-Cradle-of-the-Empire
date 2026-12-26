@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<mdscript name="Ownership_Management_Station_Sell" xmlns:xsi="http://w3.org" xsi:noNamespaceSchemaLocation="md.xsd">
+    <cues>
+
+        <!-- Перехват разговора с менеджером своей станции (не HQ).
+             next_section default - возврат "Назад" из списка фракций. -->
+        <cue name="Ownership_Management_Station_Sell_Contact_Manager_Handler" instantiate="true">
+        <conditions>
+            <check_any>
+                <event_conversation_started conversation="default" />
+                <event_conversation_returned_to_section section="default" />
+                <event_conversation_next_section section="default" />
+                <event_conversation_started conversation="Speak_" />
+                <event_conversation_returned_to_section section="Speak_" />
+            </check_any>
+            <check_all>
+                <check_value value="event.object.controlpost == controlpost.manager" />
+                <check_value value="event.object.station.isplayerowned" />
+                <check_value value="not event.object.station.isheadquarters" />
+            </check_all>
+        </conditions>
+        <actions>
+            <run_actions ref="md.QZ_Lib_Menu.QZ_RegisterConversationMenuOption">
+                <param name="OptionKey" value="'StationSellContactManagerMenu'"/>
+                <param name="SignalCue" value="Ownership_Management_Station_Sell_Contact_Manager_Menu_Handler"/>
+            </run_actions>
+        </actions>
+        </cue>
+
+        <!-- Пункт "Управление собственностью" в меню менеджера. -->
+        <cue name="Ownership_Management_Station_Sell_Contact_Manager_Menu_Handler" instantiate="true">
+            <conditions>
+                <event_cue_signalled />
+            </conditions>
+            <actions>
+                <add_player_choice_sub text="{94898930,1}" section="Ownership_Management_Station_Sell_Action_Offers" />
+            </actions>
+        </cue>
+
+        <!-- Список фракций-покупателей (4 на страницу, пагинация через
+             choiceparam). "Назад" - переход к корню менеджера. -->
+        <cue name="Ownership_Management_Station_Sell_Action_Offers_Handler" instantiate="true">
+            <conditions>
+                <check_any>
+                    <event_conversation_next_section section="Ownership_Management_Station_Sell_Action_Offers"/>
+                    <event_conversation_returned_to_section section="Ownership_Management_Station_Sell_Action_Offers"/>
+                </check_any>
+            </conditions>
+            <actions>
+                <do_if value="typeof event.param2 == datatype.list and event.param2.{1} == 'previous'">
+                    <set_value name="$page" exact="event.param2.{2} - 1"/>
+                </do_if>
+                <do_elseif value="typeof event.param2 == datatype.list and event.param2.{1} == 'next'">
+                    <set_value name="$page" exact="event.param2.{2} + 1"/>
+                </do_elseif>
+                <do_else>
+                    <set_value name="$page" exact="0"/>
+                </do_else>
+                <debug_text text="'QZ sell offers: name=' + event.name + ', param2=' + event.param2 + ', page=' + $page"/>
+                <run_actions ref="md.QZ_Lib_Menu.QZ_BuildValidBuyerFactionList" result="$ValidFactions">
+                    <param name="MinRelation" value="-0.0032"/>
+                </run_actions>
+                <debug_text text="'QZ sell offers: factions=' + $ValidFactions.count + ', page=' + $page"/>
+                <do_all exact="4" counter="$i">
+                    <set_value name="$actualSiteItemId" exact="$i + (4 * $page)"/>
+                    <do_if value="$actualSiteItemId gt $ValidFactions.count">
+                        <break/>
+                    </do_if>
+                    <set_value name="$faction" exact="$ValidFactions.{$actualSiteItemId}"/>
+                    <set_value name="$relation" exact="$faction.relationto.{faction.player}"/>
+                    <run_actions ref="md.QZ_Lib_Menu.QZ_CalculateSalePrice" result="$TotalPrice">
+                        <param name="Station" value="event.object.station"/>
+                        <param name="Relation" value="$relation"/>
+                    </run_actions>
+                    <do_if value="$faction != null">
+                        <add_player_choice_sub text="'%1 (%2)'.[$faction.name, $TotalPrice.formatted.{'%1cs %Cr'}]" position="$i" choiceparam="[$actualSiteItemId, $faction, $relation, $TotalPrice]" section="Ownership_Management_Station_Sell_Action_Sell"/>
+                    </do_if>
+                </do_all>
+                <do_if value="$ValidFactions.count gt ($page + 1) * 4">
+                    <debug_text text="'QZ sell offers: drawing Next, page=' + $page + ', count=' + $ValidFactions.count"/>
+                    <add_player_choice text="{94898935,3}" choiceparam="['next', $page]" section="Ownership_Management_Station_Sell_Action_Offers"/>
+                </do_if>
+                <do_if value="$page == 0">
+                    <debug_text text="'QZ sell offers: drawing Back, page=' + $page"/>
+                    <add_player_choice_sub text="{94898935,1}" section="default" choiceparam="['back']" position="bottom_right"/>
+                </do_if>
+                <do_else>
+                    <add_player_choice text="{94898935,2}" choiceparam="['previous', $page]" section="Ownership_Management_Station_Sell_Action_Offers"/>
+                </do_else>
+            </actions>
+        </cue>
+
+        <!-- Сделка: деньги игроку, собственность - фракции. -->
+        <cue name="Ownership_Management_Station_Sell_Action_Sell_Handler" instantiate="true">
+        <conditions>
+            <check_any>
+            <event_conversation_next_section section="Ownership_Management_Station_Sell_Action_Sell"/>
+            <event_conversation_returned_to_section section="Ownership_Management_Station_Sell_Action_Sell"/>
+            </check_any>
+        </conditions>
+        <actions>
+            <do_if value="@event.param2.{2} != null and @event.param2.{4} != null">
+                <set_value name="$cash" exact="(event.param2.{4})ct"/>
+                <set_value name="$LogTitle" exact="{94898932,1}.[event.param2.{2}.name]" />
+                <set_value name="$LogText" exact="{94898932,2}.[event.object.container.name, event.object.container.sector.name, event.param2.{2}.name, $cash.formatted.{'%s'}]" />
+                <write_to_logbook money="$cash" title="$LogTitle" category="upkeep" text="$LogText"/>
+                <show_notification text="$LogText" priority="1" />
+                <reward_player money="$cash"/>
+                <set_value name="$Station" exact="event.object.station" />
+                <set_value name="$Faction" exact="event.param2.{2}" />
+                <run_actions ref="md.LIB_Generic.TransferStationOwnership">
+                    <param name="Station" value="$Station"/>
+                    <param name="Faction" value="$Faction"/>
+                </run_actions>
+                <debug_text text="'QZ sell done: station=' + $Station.idcode + ', faction=' + $Faction.name + ', cash=' + $cash"/>
+            </do_if>
+            <do_else>
+                <debug_text text="'QZ sell SKIP: param2=' + event.param2 + ', name=' + event.name"/>
+            </do_else>
+        </actions>
+        </cue>
+
+    </cues>
+</mdscript>

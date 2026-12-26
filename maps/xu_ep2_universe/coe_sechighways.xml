@@ -1,0 +1,338 @@
+<?xml version="1.0" encoding="utf-8"?>
+<macros xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <!-- Супермагистраль Хатиква II -> Хатиква III.
+       Старт: зона z022 сектора II (право-сторонняя дверь, кластерные
+       (992891.3, -777938.1)), финиш: зона z001 сектора III (80395208, 26955490).
+       M=(40694050, 13088776), H=(39701158, 13866714), t=(0.9440709, 0.3297425),
+       Q=10513288. -->
+  <macro name="coe_SH_Cluster_29_s001_s002_macro" class="highway">
+    <component ref="standardsechighway" />
+    <connections>
+      <connection ref="entrypoint">
+        <offset>
+          <position x="-39701158" y="0" z="-13866714" />
+          <rotation yaw="70.7469" pitch="0" roll="0" />
+        </offset>
+      </connection>
+      <connection ref="exitpoint">
+        <offset>
+          <position x="39701158" y="0" z="13866714" />
+          <rotation yaw="-109.2531" pitch="0" roll="0" />
+        </offset>
+      </connection>
+    </connections>
+    <properties>
+      <boundaries>
+        <boundary class="splinetube">
+          <splineposition x="-39701158" y="0" z="-13866714" tx="0.9440709" ty="0" tz="0.3297425" weight="0" inlength="0" outlength="10513288" />
+          <splineposition x="-19850579" y="0" z="-6933357" tx="0.9440709" ty="0" tz="0.3297425" weight="1" inlength="10513288" outlength="10513288" />
+          <splineposition x="0" y="0" z="0" tx="0.9440709" ty="0" tz="0.3297425" weight="1" inlength="10513288" outlength="10513288" />
+          <splineposition x="19850579" y="0" z="6933357" tx="0.9440709" ty="0" tz="0.3297425" weight="1" inlength="10513288" outlength="10513288" />
+          <splineposition x="39701158" y="0" z="13866714" tx="0.9440709" ty="0" tz="0.3297425" weight="0" inlength="10513288" outlength="0" />
+          <size r="1000" />
+        </boundary>
+      </boundaries>
+      <controls>
+        <linear>
+          <time />
+        </linear>
+        <angular>
+          <roll />
+        </angular>
+      </controls>
+    </properties>
+  </macro>
+  <!-- Супермагистраль Хатиква III -> Хатиква II.
+       Старт: зона z002 сектора III (право-сторонняя дверь, кластерные
+       (80388614.3, 26974371.8)), финиш: зона z010 сектора II (989595, -768497).
+       M=(40689105, 13102937), H=(-39699510, -13871434), t=(-0.9440317, -0.3298548),
+       Q=10513288. -->
+  <macro name="coe_SH_Cluster_29_s002_s001_macro" class="highway">
+    <component ref="standardsechighway" />
+    <connections>
+      <connection ref="entrypoint">
+        <offset>
+          <position x="39699510" y="0" z="13871434" />
+          <rotation yaw="-109.26" pitch="0" roll="0" />
+        </offset>
+      </connection>
+      <connection ref="exitpoint">
+        <offset>
+          <position x="-39699510" y="0" z="-13871434" />
+          <rotation yaw="70.74" pitch="0" roll="0" />
+        </offset>
+      </connection>
+    </connections>
+    <properties>
+      <boundaries>
+        <boundary class="splinetube">
+          <splineposition x="39699510" y="0" z="13871434" tx="-0.9440317" ty="0" tz="-0.3298548" weight="0" inlength="0" outlength="10513288" />
+          <splineposition x="19849755" y="0" z="6935717" tx="-0.9440317" ty="0" tz="-0.3298548" weight="1" inlength="10513288" outlength="10513288" />
+          <splineposition x="0" y="0" z="0" tx="-0.9440317" ty="0" tz="-0.3298548" weight="1" inlength="10513288" outlength="10513288" />
+          <splineposition x="-19849755" y="0" z="-6935717" tx="-0.9440317" ty="0" tz="-0.3298548" weight="1" inlength="10513288" outlength="10513288" />
+          <splineposition x="-39699510" y="0" z="-13871434" tx="-0.9440317" ty="0" tz="-0.3298548" weight="0" inlength="10513288" outlength="0" />
+          <size r="1000" />
+        </boundary>
+      </boundaries>
+      <controls>
+        <linear>
+          <time />
+        </linear>
+        <angular>
+          <roll />
+        </angular>
+      </controls>
+    </properties>
+  </macro>
+  <!-- ===== Супермагистрали кластера c002 (Гнев Императора), заменяют
+       внутрикластерные ускорители. На каждое соединение две трубы.
+       Двери: пара «зона ускорителя» (финиш) + «зона старта» (смещена
+       10 км поперёк оси). Привязка: entrypoint -> зона старта. -->
+
+  <!-- A_f: с002.s001 (z031) -> с002.s002 (z011).
+       Старт-зона кластерные (-978636.3, 774927.5), финиш (-1000000, -793182).
+       M=(-989318, -9127), H=(-10682, -784055), t=(-0.0136226, -0.9999072),
+       Q=196032. -->
+  <macro name="coe_SH_c002_s001_s002_macro" class="highway">
+    <component ref="standardsechighway" />
+    <connections>
+      <connection ref="entrypoint">
+        <offset>
+          <position x="682" y="0" z="784127" />
+          <rotation yaw="-179.9502" pitch="0" roll="0" />
+        </offset>
+      </connection>
+      <connection ref="exitpoint">
+        <offset>
+          <position x="-682" y="0" z="-784127" />
+          <rotation yaw="0.0498" pitch="0" roll="0" />
+        </offset>
+      </connection>
+    </connections>
+    <properties>
+      <boundaries>
+        <boundary class="splinetube">
+          <splineposition x="682" y="0" z="784127" tx="-0.0008699" ty="0" tz="-0.9999996" weight="0" inlength="0" outlength="196032" />
+          <splineposition x="341" y="0" z="392064" tx="-0.0008699" ty="0" tz="-0.9999996" weight="1" inlength="196032" outlength="196032" />
+          <splineposition x="0" y="0" z="0" tx="-0.0008699" ty="0" tz="-0.9999996" weight="1" inlength="196032" outlength="196032" />
+          <splineposition x="-341" y="0" z="-392064" tx="-0.0008699" ty="0" tz="-0.9999996" weight="1" inlength="196032" outlength="196032" />
+          <splineposition x="-682" y="0" z="-784127" tx="-0.0008699" ty="0" tz="-0.9999996" weight="0" inlength="196032" outlength="0" />
+          <size r="1000" />
+        </boundary>
+      </boundaries>
+      <controls>
+        <linear>
+          <time />
+        </linear>
+        <angular>
+          <roll />
+        </angular>
+      </controls>
+    </properties>
+  </macro>
+  <!-- A_r: с002.s002 (z032) -> с002.s001 (z010).
+       Старт (-1009999.7, -793109.5), финиш (-988636, 775000).
+       M=(-999318, -9055), H=(10682, 784055), t=(0.0136226, 0.9999072),
+       Q=196032. -->
+  <macro name="coe_SH_c002_s002_s001_macro" class="highway">
+    <component ref="standardsechighway" />
+    <connections>
+      <connection ref="entrypoint">
+        <offset>
+          <position x="-682" y="0" z="-784127" />
+          <rotation yaw="0.0498" pitch="0" roll="0" />
+        </offset>
+      </connection>
+      <connection ref="exitpoint">
+        <offset>
+          <position x="682" y="0" z="784127" />
+          <rotation yaw="-179.9502" pitch="0" roll="0" />
+        </offset>
+      </connection>
+    </connections>
+    <properties>
+      <boundaries>
+        <boundary class="splinetube">
+          <splineposition x="-682" y="0" z="-784127" tx="0.0008699" ty="0" tz="0.9999996" weight="0" inlength="0" outlength="196032" />
+          <splineposition x="-341" y="0" z="-392064" tx="0.0008699" ty="0" tz="0.9999996" weight="1" inlength="196032" outlength="196032" />
+          <splineposition x="0" y="0" z="0" tx="0.0008699" ty="0" tz="0.9999996" weight="1" inlength="196032" outlength="196032" />
+          <splineposition x="341" y="0" z="392064" tx="0.0008699" ty="0" tz="0.9999996" weight="1" inlength="196032" outlength="196032" />
+          <splineposition x="682" y="0" z="784127" tx="0.0008699" ty="0" tz="0.9999996" weight="0" inlength="196032" outlength="0" />
+          <size r="1000" />
+        </boundary>
+      </boundaries>
+      <controls>
+        <linear>
+          <time />
+        </linear>
+        <angular>
+          <roll />
+        </angular>
+      </controls>
+    </properties>
+  </macro>
+  <!-- B_f: с002.s001 (z032) -> с002.s003 (z010).
+       Старт (-811665, 886327.7), финиш (818182, 111364).
+       M=(3258, 498846), H=(814924, -387482), t=(0.9031086, -0.4294123),
+       Q=225588. -->
+  <macro name="coe_SH_c002_s001_s003_macro" class="highway">
+    <component ref="standardsechighway" />
+    <connections>
+      <connection ref="entrypoint">
+        <offset>
+          <position x="-819168" y="0" z="378427" />
+          <rotation yaw="114.7953" pitch="0" roll="0" />
+        </offset>
+      </connection>
+      <connection ref="exitpoint">
+        <offset>
+          <position x="819168" y="0" z="-378427" />
+          <rotation yaw="-65.2047" pitch="0" roll="0" />
+        </offset>
+      </connection>
+    </connections>
+    <properties>
+      <boundaries>
+        <boundary class="splinetube">
+          <splineposition x="-819168" y="0" z="378427" tx="0.9078118" ty="0" tz="-0.4193777" weight="0" inlength="0" outlength="225588" />
+          <splineposition x="-409584" y="0" z="189214" tx="0.9078118" ty="0" tz="-0.4193777" weight="1" inlength="225588" outlength="225588" />
+          <splineposition x="0" y="0" z="0" tx="0.9078118" ty="0" tz="-0.4193777" weight="1" inlength="225588" outlength="225588" />
+          <splineposition x="409584" y="0" z="-189214" tx="0.9078118" ty="0" tz="-0.4193777" weight="1" inlength="225588" outlength="225588" />
+          <splineposition x="819168" y="0" z="-378427" tx="0.9078118" ty="0" tz="-0.4193777" weight="0" inlength="225588" outlength="0" />
+          <size r="1000" />
+        </boundary>
+      </boundaries>
+      <controls>
+        <linear>
+          <time />
+        </linear>
+        <angular>
+          <roll />
+        </angular>
+      </controls>
+    </properties>
+  </macro>
+  <!-- B_r: с002.s003 (z030) -> с002.s001 (z011).
+       Старт (813938, 102309.3), финиш (-815909, 877273).
+       M=(-986, 489791), H=(-814924, 387482), t=(-0.9031086, 0.4294123),
+       Q=225588. -->
+  <macro name="coe_SH_c002_s003_s001_macro" class="highway">
+    <component ref="standardsechighway" />
+    <connections>
+      <connection ref="entrypoint">
+        <offset>
+          <position x="819168" y="0" z="-378427" />
+          <rotation yaw="-65.2047" pitch="0" roll="0" />
+        </offset>
+      </connection>
+      <connection ref="exitpoint">
+        <offset>
+          <position x="-819168" y="0" z="378427" />
+          <rotation yaw="114.7953" pitch="0" roll="0" />
+        </offset>
+      </connection>
+    </connections>
+    <properties>
+      <boundaries>
+        <boundary class="splinetube">
+          <splineposition x="819168" y="0" z="-378427" tx="-0.9078118" ty="0" tz="0.4193777" weight="0" inlength="0" outlength="225588" />
+          <splineposition x="409584" y="0" z="-189214" tx="-0.9078118" ty="0" tz="0.4193777" weight="1" inlength="225588" outlength="225588" />
+          <splineposition x="0" y="0" z="0" tx="-0.9078118" ty="0" tz="0.4193777" weight="1" inlength="225588" outlength="225588" />
+          <splineposition x="-409584" y="0" z="189214" tx="-0.9078118" ty="0" tz="0.4193777" weight="1" inlength="225588" outlength="225588" />
+          <splineposition x="-819168" y="0" z="378427" tx="-0.9078118" ty="0" tz="0.4193777" weight="0" inlength="225588" outlength="0" />
+          <size r="1000" />
+        </boundary>
+      </boundaries>
+      <controls>
+        <linear>
+          <time />
+        </linear>
+        <angular>
+          <roll />
+        </angular>
+      </controls>
+    </properties>
+  </macro>
+  <!-- C_f: с002.s002 (z033) -> с002.s003 (z020).
+       Старт (-824795.9, -884173.8), финиш (820454, -102273).
+       M=(-2171, -493223), H=(822625, 390950), t=(0.9031909, 0.4292391),
+       Q=227700. -->
+  <macro name="coe_SH_c002_s002_s003_macro" class="highway">
+    <component ref="standardsechighway" />
+    <connections>
+      <connection ref="entrypoint">
+        <offset>
+          <position x="-818283" y="0" z="-399959" />
+          <rotation yaw="63.9516" pitch="0" roll="0" />
+        </offset>
+      </connection>
+      <connection ref="exitpoint">
+        <offset>
+          <position x="818283" y="0" z="399959" />
+          <rotation yaw="-116.0484" pitch="0" roll="0" />
+        </offset>
+      </connection>
+    </connections>
+    <properties>
+      <boundaries>
+        <boundary class="splinetube">
+          <splineposition x="-818283" y="0" z="-399959" tx="0.8984237" ty="0" tz="0.4391296" weight="0" inlength="0" outlength="227700" />
+          <splineposition x="-409142" y="0" z="-199979" tx="0.8984237" ty="0" tz="0.4391296" weight="1" inlength="227700" outlength="227700" />
+          <splineposition x="0" y="0" z="0" tx="0.8984237" ty="0" tz="0.4391296" weight="1" inlength="227700" outlength="227700" />
+          <splineposition x="409142" y="0" z="199979" tx="0.8984237" ty="0" tz="0.4391296" weight="1" inlength="227700" outlength="227700" />
+          <splineposition x="818283" y="0" z="399959" tx="0.8984237" ty="0" tz="0.4391296" weight="0" inlength="227700" outlength="0" />
+          <size r="1000" />
+        </boundary>
+      </boundaries>
+      <controls>
+        <linear>
+          <time />
+        </linear>
+        <angular>
+          <roll />
+        </angular>
+      </controls>
+    </properties>
+  </macro>
+  <!-- C_r: с002.s003 (z031) -> с002.s002 (z021).
+       Старт (824795.9, -111281.2), финиш (-820454, -893182).
+       M=(2171, -502232), H=(-822625, -390950), t=(-0.9031909, -0.4292391),
+       Q=227700. -->
+  <macro name="coe_SH_c002_s003_s002_macro" class="highway">
+    <component ref="standardsechighway" />
+    <connections>
+      <connection ref="entrypoint">
+        <offset>
+          <position x="818283" y="0" z="399959" />
+          <rotation yaw="-116.0484" pitch="0" roll="0" />
+        </offset>
+      </connection>
+      <connection ref="exitpoint">
+        <offset>
+          <position x="-818283" y="0" z="-399959" />
+          <rotation yaw="63.9516" pitch="0" roll="0" />
+        </offset>
+      </connection>
+    </connections>
+    <properties>
+      <boundaries>
+        <boundary class="splinetube">
+          <splineposition x="818283" y="0" z="399959" tx="-0.8984237" ty="0" tz="-0.4391296" weight="0" inlength="0" outlength="227700" />
+          <splineposition x="409142" y="0" z="199979" tx="-0.8984237" ty="0" tz="-0.4391296" weight="1" inlength="227700" outlength="227700" />
+          <splineposition x="0" y="0" z="0" tx="-0.8984237" ty="0" tz="-0.4391296" weight="1" inlength="227700" outlength="227700" />
+          <splineposition x="-409142" y="0" z="-199979" tx="-0.8984237" ty="0" tz="-0.4391296" weight="1" inlength="227700" outlength="227700" />
+          <splineposition x="-818283" y="0" z="-399959" tx="-0.8984237" ty="0" tz="-0.4391296" weight="0" inlength="227700" outlength="0" />
+          <size r="1000" />
+        </boundary>
+      </boundaries>
+      <controls>
+        <linear>
+          <time />
+        </linear>
+        <angular>
+          <roll />
+        </angular>
+      </controls>
+    </properties>
+  </macro>
+</macros>

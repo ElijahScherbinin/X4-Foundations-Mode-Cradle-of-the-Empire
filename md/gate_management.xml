@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<mdscript name="Gate_Management" xmlns:xsi="http://w3.org" xsi:noNamespaceSchemaLocation="md.xsd">
+  <cues>
+
+    <!-- Перехват разговора с менеджером станции (лично/связь).
+         Условия: менеджер, станция игроковая (не HQ), установлен
+         advanced_radar_arg_dish_macro. next_section default - возврат
+         "Назад" из списка врат. -->
+    <cue name="Gate_Management_Contact_Manager_Handler" instantiate="true">
+      <conditions>
+        <check_any>
+          <event_conversation_started conversation="default" />
+          <event_conversation_returned_to_section section="default" />
+          <event_conversation_next_section section="default" />
+          <event_conversation_started conversation="Speak_" />
+          <event_conversation_returned_to_section section="Speak_" />
+        </check_any>
+        <check_value value="event.object.controlpost == controlpost.manager" />
+        <check_value value="not event.object.station.isheadquarters" />
+        <check_value value="event.object.station.isplayerowned" />
+        <count_object_components min="1" macro="macro.advanced_radar_arg_dish_macro" object="event.object.station" recursive="true" />
+      </conditions>
+      <actions>
+        <run_actions ref="md.QZ_Lib_Menu.QZ_RegisterConversationMenuOption">
+          <param name="OptionKey" value="'GateManagementContactManagerMenu'"/>
+          <param name="SignalCue" value="Gate_Management_Contact_Manager_Menu_Handler"/>
+        </run_actions>
+      </actions>
+    </cue>
+
+    <!-- Пункт "Управление вратами" в меню менеджера. -->
+    <cue name="Gate_Management_Contact_Manager_Menu_Handler" instantiate="true">
+      <conditions>
+        <event_cue_signalled />
+      </conditions>
+      <actions>
+        <add_player_choice_sub text="{94898933,1}" section="Gate_Management_Select_Gate" />
+      </actions>
+    </cue>
+
+    <!-- Список врат сектора. Guard: НЕ HQ (её обслуживает другой
+         потребитель) + та же проверка менеджера. -->
+    <cue name="Gate_Management_Select_Gate_Handler" instantiate="true">
+      <conditions>
+        <check_any>
+          <event_conversation_next_section section="Gate_Management_Select_Gate" />
+          <event_conversation_returned_to_section section="Gate_Management_Select_Gate" />
+          <event_conversation_next_section section="QZ_Gate_Select_List" />
+          <event_conversation_returned_to_section section="QZ_Gate_Select_List" />
+        </check_any>
+        <check_value value="event.object.controlpost == controlpost.manager" />
+        <check_value value="not event.object.station.isheadquarters" />
+        <check_value value="event.object.station.isplayerowned" />
+      </conditions>
+      <actions>
+        <run_actions ref="md.QZ_Lib_Menu.QZ_BuildSectorGateMenu">
+          <param name="PageAction" value="event.param2"/>
+          <param name="Station" value="event.object.station"/>
+        </run_actions>
+        <!-- "Назад": section="default" (переход к корню, хук выше ловит
+             next_section default и перерисовывает его). -->
+        <debug_text text="'QZ mgr gates select: drawing Back'"/>
+        <add_player_choice_sub text="{94898935,1}" section="default" choiceparam="['back']" position="bottom_right"/>
+      </actions>
+    </cue>
+
+    <!-- [З] Открыть врата: обе стороны прыжка, журнал + уведомление,
+         перерисовка списка. Guard: не HQ. -->
+    <cue name="Gate_Management_Action_Open_Handler" instantiate="true">
+      <conditions>
+        <check_any>
+          <event_conversation_next_section section="QZ_Gate_Action_Open" />
+          <event_conversation_returned_to_section section="QZ_Gate_Action_Open" />
+        </check_any>
+        <check_value value="event.object.station != player.headquarters" />
+      </conditions>
+      <actions>
+        <do_if value="typeof event.param2 == datatype.list">
+          <set_value name="$ListPage" exact="event.param2.{2}" />
+        </do_if>
+        <do_else>
+          <set_value name="$ListPage" exact="0" />
+        </do_else>
+        <do_if value="event.name == 'event_conversation_next_section'">
+          <set_value name="$Gate" exact="event.param2.{1}" />
+          <do_if value="$Gate.exists and $Gate.exit.exists">
+            <set_object_active object="$Gate" activate="true" />
+            <set_object_active object="$Gate.exit" activate="true" />
+            <set_value name="$logtext" exact="{94898933,5}.[$Gate.sector.name, $Gate.exit.sector.name]" />
+            <write_to_logbook category="general" title="{94898933,1}" text="$logtext" />
+            <show_notification text="$logtext" priority="100" />
+          </do_if>
+        </do_if>
+        <run_actions ref="md.QZ_Lib_Menu.QZ_BuildSectorGateMenu">
+          <param name="PageAction" value="['page', $ListPage]"/>
+          <param name="Station" value="event.object.station"/>
+        </run_actions>
+        <add_player_choice_sub text="{94898935,1}" section="default" choiceparam="['back']" position="bottom_right"/>
+      </actions>
+    </cue>
+
+    <!-- [О] Закрыть врата. -->
+    <cue name="Gate_Management_Action_Close_Handler" instantiate="true">
+      <conditions>
+        <check_any>
+          <event_conversation_next_section section="QZ_Gate_Action_Close" />
+          <event_conversation_returned_to_section section="QZ_Gate_Action_Close" />
+        </check_any>
+        <check_value value="event.object.station != player.headquarters" />
+      </conditions>
+      <actions>
+        <do_if value="typeof event.param2 == datatype.list">
+          <set_value name="$ListPage" exact="event.param2.{2}" />
+        </do_if>
+        <do_else>
+          <set_value name="$ListPage" exact="0" />
+        </do_else>
+        <do_if value="event.name == 'event_conversation_next_section'">
+          <set_value name="$Gate" exact="event.param2.{1}" />
+          <do_if value="$Gate.exists and $Gate.exit.exists">
+            <set_object_active object="$Gate" activate="false" />
+            <set_object_active object="$Gate.exit" activate="false" />
+            <set_value name="$logtext" exact="{94898933,6}.[$Gate.sector.name, $Gate.exit.sector.name]" />
+            <write_to_logbook category="general" title="{94898933,1}" text="$logtext" />
+            <show_notification text="$logtext" priority="100" />
+          </do_if>
+        </do_if>
+        <run_actions ref="md.QZ_Lib_Menu.QZ_BuildSectorGateMenu">
+          <param name="PageAction" value="['page', $ListPage]"/>
+          <param name="Station" value="event.object.station"/>
+        </run_actions>
+        <add_player_choice_sub text="{94898935,1}" section="default" choiceparam="['back']" position="bottom_right"/>
+      </actions>
+    </cue>
+
+  </cues>
+</mdscript>

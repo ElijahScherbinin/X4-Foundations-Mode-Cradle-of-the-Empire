@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<language>
+  <page id="94898927" title="Titles and Desctiptions Clusters/Sectors" descr="" voice="yes">
+    <t id="1">Imperial Reach</t>
+    <t id="2">A strategic transport artery between settled space and a new frontier. There are no resources here: the sector's value lies in its connectivity. The lack of infrastructure makes it an ideal site for the first large-scale construction: you can build trade hubs and support docks to take control of the galaxy's key routes.</t>
+    <t id="3">{94898927, 1}</t>
+    <t id="4">{94898927, 2}</t>
+    <t id="5">Cradle of the Empire</t>
+    <t id="6">An unclaimed frontier where expeditions once ventured - and vanished without a trace. The territory is closed to other factions: the one who settles these systems first will build an Empire here. Currently, there is no developed infrastructure - only the planet, luna, drifting ships of past expeditions, and ambition. It is up to the player to build the first stations here, establish production, and create a fully functional imperial economy.</t>
+    <t id="7">Emperor's Throne</t>
+    <t id="8">A promising sector for establishing an administrative and command center. There are enough resources for initial construction, but there is no infrastructure. You can build the first control nodes, shipyards, and docks here to turn the sector into the heart of imperial power.</t>
+    <t id="9">Emperor's Wrath</t>
+    <t id="10">A specialized sector rich in debris from ships and stations left over after heavy battles with the Xenon, Haaki, and other races. The sector is ideal for rapidly building up military and industrial capacity, but it requires serious protection.</t>
+    <t id="11">Emperor's Joy</t>
+    <t id="12">A sector with vast reserves of raw materials waiting to be developed. There is no infrastructure, but the potential is enormous. You can set up large-scale mining and processing facilities here to form the economic backbone of the future Empire. However, the sector is also attractive to competitors, so construction will require protection.</t>
+    <t id="13">Imperial Wastelands</t>
+    <t id="14">An extreme sector with a neutron star consuming a yellow dwarf. It has no resource value as such. Its main asset is the gateway to the Emperor's Wrath sector, which allows for the rapid movement of fleets and cargo between key zones. High solar activity opens up opportunities for specialized energy-intensive production and research, but requires enhanced protection and regular equipment maintenance.</t>
+    <t id="15">{94898927, 13}</t>
+    <t id="16">{94898927, 14}</t>
+    <t id="17">Hatikvah's Choice II</t>
+    <t id="18"></t>
+  </page>
+  <page id="94898928" title="Systems" descr="" voice="yes">
+    <t id="1">{94898929,1}(Aegis)</t>
+    <t id="2">{94898929,2}(Luna)</t>
+  </page>
+  <page id="94898929" title="Location Name Pool" descr="" voice="yes">
+    <t id="1">Aegis</t>
+    <t id="2">Luna</t>
+  </page>
+
+  <page id="94898930" title="Dialog ownership management" descr="" voice="no">
+    <t id="1">Ownership management</t>
+  </page>
+  <page id="94898931" title="Dialog ownership buy" descr="" voice="no">
+    <t id="1">Buy Station for %1(credits)</t>
+    <t id="2">Station bought from (faction)%s</t>
+    <t id="3">%1(station) in %2(sector) was bought from (faction)%3 for a total amount of:\n%4 credits.</t>
+    <t id="4">You cannot afford %1(station) in %2(sector) for a total amount of:\n%3 credits.</t>
+  </page>
+  <page id="94898932" title="Dialog ownership sell" descr="" voice="no">
+    <t id="1">Station sold to (faction)%s</t>
+    <t id="2">%1(station) in %2(sector) was sold to (faction)%3 for a total amount of:\n%4 credits.</t>
+  </page>
+
+  <page id="94898933" title="Dialog gate management" descr="" voice="no">
+    <t id="1">Gate Control</t>
+    <t id="2">[O]: %1</t>
+    <t id="3">[C]: %1</t>
+    <t id="5">Gate from %1(sector) to %2(sector) success opened</t>
+    <t id="6">Gate from %1(sector) to %2(sector) success closed</t>    
+  </page>
+
+  <page id="94898934" title="Dialog better call" descr="" voice="no">
+    <t id="1">Communication management</t>
+    <t id="2">I need to contact Dal Busta</t>
+    <t id="3">I need to contact Boso Ta</t>
+    <t id="4">Connecting...</t>
+    <t id="5">Connection lost</t>
+    <t id="6">Dal Busta here. I am listening - what do you need?</t>
+    <t id="7">Boso Ta here. Ah, the long-range channel works. What do you wish to discuss?</t>
+    <t id="8">End the dialog</t>
+    <t id="9">Glad we talked. Boso Ta out.</t>
+  </page>  
+
+  <page id="94898935" title="Dialog pagination" descr="" voice="no">
+    <t id="1">Back</t>
+    <t id="2">Previous page</t>
+    <t id="3">Next page</t>
+  </page>
+
+  <page id="94898936" title="Modules station" descr="" voice="no">
+    <t id="1">Advanced Wide Area Sensor Array</t>
+    <t id="2">Advanced Sensor Array</t>
+    <t id="3">A modified sensor array featuring an increased scanning range (450 km), a reinforced hull and improved secrecy. Designed for long-range surveillance and reconnaissance in dangerous sectors.</t>
+  </page>
+
+  <page id="94898937" title="Quests" descr="" voice="no">
+    <t id="1">Gate control module</t>
+    <t id="2">After the completion of the Genesis Project, Boso Ta found scientific records about gate control in the Torus archive. With their help, it was possible to create a blueprint: {94898936,1}. Boso Ta asks you to contact him to transfer this technology to you.</t>
+    <t id="3">Blueprint: {94898936,1}</t>
+  </page>
+
+  <page id="94898938" title="Boso Ta dialog: discovery" descr="Conversation about the data found in the Torus archive after the Genesis Project" voice="no">
+    <t id="1">At last! Breaching the Torus archive paid off twice. Beneath layers of terraforming reports I found structures that should not be there: not maps, not logs — protocols. Protocols for communicating with the gates.</t>
+    <t id="3">That was the belief. But the gates respond to requests — which means they can be spoken to. Your advanced sensor array turned out to be more than a sensor: its lattice is tuned to the same carrier frequency the gates use. It is not an observation device. It is an antenna. A key.</t>
+    <t id="5">Build such an array to my specifications, and we will be able to do more than listen to the network — we will be able to command it. The blueprint is ready, take it. And touch the settings carefully: we do not know who is listening on the other side.</t>
+    <t id="6">Ask about the discovery in the Torus archive</t>
+    <t id="7">Ask what he proposes</t>
+    <t id="8">Receive {94898937,3}</t>
+    <t id="9">End conversation</t>
+  </page>
+
+  <page id="94898939" title="Tax system" descr="Tax collection summaries from sales in Empire sectors" voice="no">
+    <t id="1">Tax collection</t>
+    <t id="2">Taxes collected from sales in your sectors.</t>
+  </page>
+
+  <page id="94898940" title="QZ Explore Sector" descr="Player ship orders: systematic sector exploration from center outward (satellites / probes)" voice="no">
+    <t id="1">Explore sector - satellites</t>
+    <t id="2">Explore sector - probes</t>
+    <t id="3">Sector</t>
+    <t id="4">Max radius</t>
+    <t id="6">Attack enemies</t>
+    <t id="7">Advanced satellites (mk2)</t>
+    <t id="8">Cargo hold empty: flying to the nearest friendly port for device resupply</t>
+    <t id="9">Systematically explores the sector: the ship flies concentric rings from the sector center up to the max radius, revealing everything within its radar range. Optionally deploys the selected device type. Repeats until cancelled.</t>
+    <t id="10">No known friendly port with a ship trader yet: continuing exploration</t>
+    <t id="11">Purchased %1 devices at %2</t>
+    <t id="12">Exploration resupply</t>
+    <t id="13">Deploy devices</t>
+  </page>
+</language>

@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<aiscript name="lib.qz.explore.resupply" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="aiscripts.xsd" version="1">
+  <!-- Закупка устройств: поиск БЛИЖАЙШЕЙ станции (сектор -> кластер ->
+       галактика), полёт, стыковка (run_script order.dock), покупка
+       выбранного устройства до полной загрузки трюма, отстыковка.
+       Выполняется ТОЛЬКО вне цикла витков - полёт на станцию не
+       перебивается витками (канон протестированной версии). -->
+  <params>
+    <param name="devware" required="true" comment="Ware to buy (satellite/probe)"/>
+    <param name="devcategory" required="true" comment="deployablecategory of the device"/>
+    <param name="targetsector" required="true" comment="Sector currently being explored"/>
+    <param name="attackenemies" default="false" comment="Pursue enemies during flight"/>
+    <param name="pursuedistance" default="0m" comment="Pursue distance"/>
+    <param name="debugchance" default="0"/>
+  </params>
+  <!-- Выход: success - true если закупка состоялась. -->
+  <attention min="unknown">
+    <actions>
+
+      <set_value name="$success" exact="false"/>
+
+      <!-- 1. Поиск станции-поставщика: сектор -> кластер -> галактика,
+           БЛИЖАЙШАЯ. Условия: торговец кораблей (может снарядить наш
+           класс), НЕ враждебная. knownto не фильтруем: buy list
+           открытий - движок сам отрефузит невозможное. -->
+      <create_list name="$resupplystations"/>
+      <find_station name="$resupplystations" canequipclass="this.assignedcontrolled.class" hascontrolentity="controlpost.shiptrader" space="$targetsector" multiple="true">
+        <match_relation_to object="this.assignedcontrolled" relation="neutral" comparison="ge"/>
+      </find_station>
+      <do_if value="not $resupplystations.count">
+        <find_station name="$resupplystations" canequipclass="this.assignedcontrolled.class" hascontrolentity="controlpost.shiptrader" space="$targetsector.cluster" multiple="true">
+          <match_relation_to object="this.assignedcontrolled" relation="neutral" comparison="ge"/>
+        </find_station>
+      </do_if>
+      <do_if value="not $resupplystations.count">
+        <find_station name="$resupplystations" canequipclass="this.assignedcontrolled.class" hascontrolentity="controlpost.shiptrader" space="player.galaxy" multiple="true">
+          <match_relation_to object="this.assignedcontrolled" relation="neutral" comparison="ge"/>
+        </find_station>
+      </do_if>
+
+      <!-- 2. Ничего не найдено (не открыто ни одного порта) - выход без
+           закупки, caller продолжит исследование. -->
+      <do_if value="not $resupplystations.count">
+        <debug_text text="'QZ lib: no known friendly shipyard/equip port, continue exploring'"/>
+        <write_to_logbook category="general" title="{94898940,12}" text="{94898940,10}"/>
+        <remove_value name="$resupplystations"/>
+        <return value="$success"/>
+      </do_if>
+
+      <sort_list list="$resupplystations" sortbydistanceto="this.assignedcontrolled"/>
+      <set_value name="$resupplystation" exact="$resupplystations.{1}"/>
+      <remove_value name="$resupplystations"/>
+      <debug_text text="'QZ lib: resupply at %s (%s)'.[@$resupplystation.knownname, @$resupplystation.sector.knownname]"/>
+
+      <!-- 3. Полёт к станции. ВАЖНО: pursuetargets=true ОБЯЗАТЕЛЬНО -
+           move.generic мгновенно отказывает для объекта в другом секторе
+           при pursuetargets=false ("not allowed to pursue"). -->
+      <run_script name="'move.generic'" result="$movesuccess">
+        <param name="destination" value="$resupplystation"/>
+        <param name="activepatrol" value="$attackenemies"/>
+        <param name="targetclasses" value="[class.ship]"/>
+        <param name="pursuetargets" value="true"/>
+        <param name="pursuedistance" value="$pursuedistance"/>
+        <param name="debugchance" value="$debugchance"/>
+      </run_script>
+
+      <!-- 4. Стыковка: run_script 'order.dock' - канонический
+           БЛОКИРУЮЩИЙ вызов полного цикла стыковки (ваниль использует
+           его для дронов, escape pods, mining.collect.drone): сам
+           выполняет полёт, request_docking, move_docking и ОЖИДАНИЕ
+           докировки. Никаких ручных request/move_docking/wait-циклов. -->
+      <do_if value="$movesuccess">
+        <run_script name="'order.dock'" result="$dockresult">
+          <param name="destination" value="$resupplystation"/>
+          <param name="internalorder" value="true"/>
+          <param name="debugchance" value="$debugchance"/>
+        </run_script>
+        <debug_text text="'QZ lib: order.dock returned %s'.[$dockresult]"/>
+
+        <!-- 5. Покупка на стыковке: устройства выбранного типа до
+             полной загрузки трюма. Ключ таблицы - через промежуточную
+             переменную (dot-выражение в литерале table[...] не парсится
+             движком). -->
+        <do_if value="$dockresult and this.ship.dock">
+          <set_value name="$buyware" exact="$devware"/>
+          <set_value name="$buyamount" exact="this.assignedcontrolled.ammostorage.deployable.capacity"/>
+          <set_value name="$buytable" exact="table[]"/>
+          <set_value name="$buytable.{$buyware}" exact="$buyamount"/>
+          <set_value name="$buyprice" exact="$resupplystation.buildprice.{$buyware} * $buyamount"/>
+          <add_build_to_modify_ship object="$resupplystation" buildobject="this.ship" ammo="$buytable" price="$buyprice" result="$buildsuccess" immediate="true" internal="true"/>
+          <do_if value="$buildsuccess">
+            <debug_text text="'QZ lib: bought %s x %s at %s'.[$buyamount, $buyware, @$resupplystation.knownname]"/>
+            <write_to_logbook money="-$buyprice" category="general" title="{94898940,12}" text="{94898940,11}.[$buyamount, @$resupplystation.knownname]"/>
+            <set_value name="$success" exact="true"/>
+          </do_if>
+          <do_else>
+            <debug_text text="'QZ lib: build order for devices failed at %s'.[@$resupplystation.knownname]" filter="error"/>
+          </do_else>
+          <!-- Отстыковка. -->
+          <undock ship="this.ship"/>
+        </do_if>
+        <do_else>
+          <debug_text text="'QZ lib: docking failed, continue exploring'"/>
+        </do_else>
+      </do_if>
+      <do_else>
+        <debug_text text="'QZ lib: could not fly to resupply station, continue exploring'"/>
+      </do_else>
+
+      <remove_value name="$resupplystation"/>
+      <remove_value name="$buytable"/>
+      <remove_value name="$buyprice"/>
+
+      <return value="$success"/>
+
+    </actions>
+  </attention>
+</aiscript>

@@ -1,0 +1,60 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<diff>
+  <add sel="/macros/macro[@name='Cluster_29_macro']/connections">
+    <connection name="coe_SE_Cluster_29_s001_connection" ref="sectors">
+      <offset>
+        <position x="1000000" y="0" z="-1000000" />
+      </offset>
+      <macro ref="coe_SE_Cluster_29_s001_macro" connection="cluster" />
+    </connection>
+    <connection name="Cluster_29_s001_r001_coe_re_definition_hash_13779883_connection" ref="regions">
+      <offset>
+        <position x="1000000" y="0" z="-1000000" />
+      </offset>
+      <macro name="Cluster_29_s001_r001_coe_re_definition_hash_13779883_macro">
+        <component connection="cluster" ref="standardregion" />
+        <properties>
+          <region ref="coe_re_definition_hash_13779883" />
+        </properties>
+      </macro>
+    </connection>
+    <!-- Супермагистраль Хатиква III <-> Хатиква II (coe_SE_Cluster_29_s001).
+         Двери на местах старых ускорителей, по ДВЕ на сектор
+         (разнесены 10 км поперёк оси, канон SHCon11/SHCon12):
+         II: старт z022, финиш z010; III: старт z002, финиш z001.
+         Позиция = середина между зонами каждой трубы.
+         Привязка по ванильной семантике: ref=entrypoint -> зона СТАРТА
+         (connection=exitpoint1 зоны), ref=exitpoint -> зона ФИНИША
+         (connection=entrypoint1 зоны). -->
+    <connection name="coe_SH_Cluster_29_s001_s002_connection" ref="sechighways">
+      <offset>
+        <position x="40694050" y="0" z="13088776" />
+      </offset>
+      <macro ref="coe_SH_Cluster_29_s001_s002_macro" connection="cluster">
+        <connections>
+          <connection ref="entrypoint">
+            <macro path="../../coe_SE_Cluster_29_s001_connection/coe_ZO_Cluster_29_s001_z022_connection" connection="exitpoint1" />
+          </connection>
+          <connection ref="exitpoint">
+            <macro path="../../Cluster_29_Sector002_connection/coe_ZO_Cluster_29_Sector002_z001_connection" connection="entrypoint1" />
+          </connection>
+        </connections>
+      </macro>
+    </connection>
+    <connection name="coe_SH_Cluster_29_s002_s001_connection" ref="sechighways">
+      <offset>
+        <position x="40689105" y="0" z="13102937" />
+      </offset>
+      <macro ref="coe_SH_Cluster_29_s002_s001_macro" connection="cluster">
+        <connections>
+          <connection ref="entrypoint">
+            <macro path="../../Cluster_29_Sector002_connection/coe_ZO_Cluster_29_Sector002_z002_connection" connection="exitpoint1" />
+          </connection>
+          <connection ref="exitpoint">
+            <macro path="../../coe_SE_Cluster_29_s001_connection/coe_ZO_Cluster_29_s001_z010_connection" connection="entrypoint1" />
+          </connection>
+        </connections>
+      </macro>
+    </connection>
+  </add>
+</diff>

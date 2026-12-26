@@ -1,0 +1,401 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<macros xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <macro name="coe_ZO_c001_s001_z006_macro" class="zone">
+    <component ref="standardzone" />
+    <connections>
+      <connection ref="Highway02Connection01_gate">
+        <offset>
+          <position x="-39482.4921875" y="0" z="-9901.8330078125" />
+        </offset>
+      </connection>
+      <connection ref="Highway01Connection02_gate">
+        <offset>
+          <position x="-40482.4921875" y="0" z="-9901.8330078125" />
+        </offset>
+      </connection>
+      <connection name="coe_GA_g001_c001_s001_z006_Cluster_14_Sector001_z001_connection" ref="gates">
+        <offset>
+          <position x="4428.0126953125" y="500" z="11862.2890625" />
+          <quaternion qx="0" qy="-1" qz="0" qw="0" />
+        </offset>
+        <macro ref="props_gates_anc_gate_macro" connection="space" />
+      </connection>
+    </connections>
+  </macro>
+  <macro name="coe_ZO_c001_s001_z007_macro" class="zone">
+    <component ref="standardzone" />
+    <connections>
+      <connection ref="Highway01Connection01_gate">
+        <offset>
+          <position x="3928.0090332031" y="0" z="11863.6171875" />
+        </offset>
+      </connection>
+      <connection ref="Highway02Connection02_gate">
+        <offset>
+          <position x="4928.0087890625" y="0" z="11855.560546875" />
+        </offset>
+      </connection>
+      <connection name="coe_GA_g001_c001_s001_z007_Cluster_13_Sector001_z001_connection" ref="gates">
+        <offset>
+          <position x="-39982.49609375" y="500" z="-9901.8251953125" />
+          <quaternion qx="0" qy="0" qz="0" qw="1" />
+        </offset>
+        <macro ref="props_gates_anc_gate_macro" connection="space" />
+      </connection>
+    </connections>
+  </macro>
+  <macro name="coe_ZO_c001_s001_z013_macro" class="zone">
+    <component ref="standardzone" />
+    <connections>
+      <connection name="coe_GA_g001_c001_s001_z013_c002_s002_z010_connection" ref="gates">
+        <offset>
+          <position x="0" y="1000" z="0" />
+          <rotation yaw="90" pitch="0" roll="0" />
+        </offset>
+        <macro ref="props_gates_anc_gate_macro" connection="space" />
+      </connection>
+    </connections>
+  </macro>
+  <macro name="coe_ZO_c001_s001_z014_macro" class="zone">
+    <component ref="standardzone" />
+    <connections />
+  </macro>
+  <macro name="coe_ZO_c001_s001_z015_macro" class="zone">
+    <component ref="standardzone" />
+    <connections />
+  </macro>
+  <macro name="coe_ZO_c001_s001_z016_macro" class="zone">
+    <component ref="standardzone" />
+    <connections />
+  </macro>
+  <macro name="coe_ZO_c001_s001_z017_macro" class="zone">
+    <component ref="standardzone" />
+    <connections />
+  </macro>
+  <macro name="coe_ZO_c001_s001_z018_macro" class="zone">
+    <component ref="standardzone" />
+    <connections />
+  </macro>
+  <!-- Двери горизонтальных магистралей коридор <-> врата z013 (Гнев II):
+       полосы +Z/-Z по 5 км от оси трассы, двери в 10 км от врат и
+       за западным краем вертикального коридора (x=-14000). -->
+  <macro name="coe_ZO_c001_s001_z019_macro" class="zone">
+    <component ref="standardzone" />
+    <connections />
+  </macro>
+  <macro name="coe_ZO_c001_s001_z020_macro" class="zone">
+    <component ref="standardzone" />
+    <connections />
+  </macro>
+  <macro name="coe_ZO_c001_s001_z021_macro" class="zone">
+    <component ref="standardzone" />
+    <connections />
+  </macro>
+  <macro name="coe_ZO_c001_s001_z022_macro" class="zone">
+    <component ref="standardzone" />
+    <connections />
+  </macro>
+  <macro name="coe_ZO_c002_s001_z010_macro" class="zone">
+    <component ref="standardzone" />
+    <connections />
+  </macro>
+  <macro name="coe_ZO_c002_s001_z011_macro" class="zone">
+    <component ref="standardzone" />
+    <connections />
+  </macro>
+  <!-- Двери старта супермагистралей (смещены на 10 км поперёк оси от
+       зон ускорителей): s001 z031 - старт s001->s002, z032 - старт s001->s003. -->
+  <macro name="coe_ZO_c002_s001_z031_macro" class="zone">
+    <component ref="standardzone" />
+    <connections />
+  </macro>
+  <macro name="coe_ZO_c002_s001_z032_macro" class="zone">
+    <component ref="standardzone" />
+    <connections />
+  </macro>
+  <macro name="coe_ZO_c002_s001_z012_macro" class="zone">
+    <component ref="standardzone" />
+    <connections />
+  </macro>
+  <macro name="coe_ZO_c002_s001_z013_macro" class="zone">
+    <component ref="standardzone" />
+    <connections />
+  </macro>
+  <macro name="coe_ZO_c002_s001_z014_macro" class="zone">
+    <component ref="standardzone" />
+    <connections />
+  </macro>
+  <macro name="coe_ZO_c002_s001_z015_macro" class="zone">
+    <component ref="standardzone" />
+    <connections />
+  </macro>
+  <macro name="coe_ZO_c002_s001_z016_macro" class="zone">
+    <component ref="standardzone" />
+    <connections />
+  </macro>
+  <macro name="coe_ZO_c002_s001_z017_macro" class="zone">
+    <component ref="standardzone" />
+    <connections />
+  </macro>
+  <macro name="coe_ZO_c002_s001_z018_macro" class="zone">
+    <component ref="standardzone" />
+    <connections />
+  </macro>
+  <macro name="coe_ZO_c002_s001_z019_macro" class="zone">
+    <component ref="standardzone" />
+    <connections />
+  </macro>
+  <macro name="coe_ZO_c002_s001_z020_macro" class="zone">
+    <component ref="standardzone" />
+    <connections />
+  </macro>
+  <macro name="coe_ZO_c002_s002_z010_macro" class="zone">
+    <component ref="standardzone" />
+    <connections>
+      <connection name="coe_GA_g001_c002_s002_z010_c001_s001_z013_connection" ref="gates">
+        <offset>
+          <position x="0" y="1000" z="0" />
+          <rotation yaw="300" pitch="0" roll="0" />
+        </offset>
+        <macro ref="props_gates_anc_gate_macro" connection="space" />
+      </connection>
+    </connections>
+  </macro>
+  <macro name="coe_ZO_c002_s002_z011_macro" class="zone">
+    <component ref="standardzone" />
+    <connections />
+  </macro>
+  <macro name="coe_ZO_c002_s002_z021_macro" class="zone">
+    <component ref="standardzone" />
+    <connections />
+  </macro>
+  <!-- Двери старта супермагистралей: s002 z032 - старт s002->s001,
+       z033 - старт s002->s003 (смещены на 10 км поперёк оси). -->
+  <macro name="coe_ZO_c002_s002_z032_macro" class="zone">
+    <component ref="standardzone" />
+    <connections />
+  </macro>
+  <macro name="coe_ZO_c002_s002_z033_macro" class="zone">
+    <component ref="standardzone" />
+    <connections />
+  </macro>
+  <macro name="coe_ZO_c002_s002_z022_macro" class="zone">
+    <component ref="standardzone" />
+    <connections />
+  </macro>
+  <macro name="coe_ZO_c002_s002_z023_macro" class="zone">
+    <component ref="standardzone" />
+    <connections />
+  </macro>
+  <macro name="coe_ZO_c002_s002_z024_macro" class="zone">
+    <component ref="standardzone" />
+    <connections />
+  </macro>
+  <macro name="coe_ZO_c002_s002_z025_macro" class="zone">
+    <component ref="standardzone" />
+    <connections />
+  </macro>
+  <macro name="coe_ZO_c002_s002_z026_macro" class="zone">
+    <component ref="standardzone" />
+    <connections />
+  </macro>
+  <macro name="coe_ZO_c002_s002_z027_macro" class="zone">
+    <component ref="standardzone" />
+    <connections />
+  </macro>
+  <macro name="coe_ZO_c002_s002_z028_macro" class="zone">
+    <component ref="standardzone" />
+    <connections />
+  </macro>
+  <macro name="coe_ZO_c002_s002_z029_macro" class="zone">
+    <component ref="standardzone" />
+    <connections />
+  </macro>
+  <macro name="coe_ZO_c002_s002_z030_macro" class="zone">
+    <component ref="standardzone" />
+    <connections />
+  </macro>
+  <macro name="coe_ZO_c002_s002_z031_macro" class="zone">
+    <component ref="standardzone" />
+    <connections>
+      <connection name="coe_GA_g001_c002_s002_z031_c003_s001_z006_connection" ref="gates">
+        <offset>
+          <position x="0" y="1000" z="0" />
+          <rotation yaw="60" pitch="0" roll="0" />
+        </offset>
+        <macro ref="props_gates_anc_gate_macro" connection="space" />
+      </connection>
+    </connections>
+  </macro>
+  <macro name="coe_ZO_c002_s003_z010_macro" class="zone">
+    <component ref="standardzone" />
+    <connections />
+  </macro>
+  <macro name="coe_ZO_c002_s003_z020_macro" class="zone">
+    <component ref="standardzone" />
+    <connections />
+  </macro>
+  <!-- Двери старта супермагистралей: s003 z030 - старт s003->s001,
+       z031 - старт s003->s002 (смещены на 10 км поперёк оси). -->
+  <macro name="coe_ZO_c002_s003_z030_macro" class="zone">
+    <component ref="standardzone" />
+    <connections />
+  </macro>
+  <macro name="coe_ZO_c002_s003_z031_macro" class="zone">
+    <component ref="standardzone" />
+    <connections />
+  </macro>
+  <macro name="coe_ZO_c002_s003_z021_macro" class="zone">
+    <component ref="standardzone" />
+    <connections />
+  </macro>
+  <macro name="coe_ZO_c002_s003_z022_macro" class="zone">
+    <component ref="standardzone" />
+    <connections />
+  </macro>
+  <macro name="coe_ZO_c002_s003_z023_macro" class="zone">
+    <component ref="standardzone" />
+    <connections />
+  </macro>
+  <macro name="coe_ZO_c002_s003_z024_macro" class="zone">
+    <component ref="standardzone" />
+    <connections />
+  </macro>
+  <macro name="coe_ZO_c002_s003_z025_macro" class="zone">
+    <component ref="standardzone" />
+    <connections />
+  </macro>
+  <macro name="coe_ZO_c002_s003_z026_macro" class="zone">
+    <component ref="standardzone" />
+    <connections />
+  </macro>
+  <macro name="coe_ZO_c002_s003_z027_macro" class="zone">
+    <component ref="standardzone" />
+    <connections />
+  </macro>
+  <macro name="coe_ZO_c002_s003_z028_macro" class="zone">
+    <component ref="standardzone" />
+    <connections />
+  </macro>
+  <macro name="coe_ZO_c002_s003_z029_macro" class="zone">
+    <component ref="standardzone" />
+    <connections />
+  </macro>
+  <macro name="coe_ZO_c003_s001_z006_macro" class="zone">
+    <component ref="standardzone" />
+    <connections>
+      <connection name="coe_GA_g001_c003_s001_z006_c002_s002_z031_connection" ref="gates">
+        <offset>
+          <position x="0" y="1000" z="0" />
+          <rotation yaw="230" pitch="0" roll="0" />
+        </offset>
+        <macro ref="props_gates_anc_gate_macro" connection="space" />
+      </connection>
+    </connections>
+  </macro>
+  <macro name="coe_ZO_c003_s001_z007_macro" class="zone">
+    <component ref="standardzone" />
+    <connections />
+  </macro>
+  <macro name="coe_ZO_c003_s001_z008_macro" class="zone">
+    <component ref="standardzone" />
+    <connections />
+  </macro>
+  <macro name="coe_ZO_c003_s001_z009_macro" class="zone">
+    <component ref="standardzone" />
+    <connections />
+  </macro>
+  <macro name="coe_ZO_c003_s001_z010_macro" class="zone">
+    <component ref="standardzone" />
+    <connections />
+  </macro>
+  <macro name="coe_ZO_c003_s001_z011_macro" class="zone">
+    <component ref="standardzone" />
+    <connections />
+  </macro>
+  <macro name="coe_ZO_c003_s001_z012_macro" class="zone">
+    <component ref="standardzone" />
+    <connections>
+      <connection name="coe_GA_g001_c003_s001_z012_Cluster_706_Sector001_z001_connection" ref="gates">
+        <offset>
+          <position x="0" y="1000" z="0" />
+          <rotation yaw="180" pitch="0" roll="0" />
+        </offset>
+        <macro ref="props_gates_anc_gate_macro" connection="space">
+          <properties>
+            <state active="false" />
+          </properties>
+        </macro>
+      </connection>
+    </connections>
+  </macro>
+  <macro name="coe_ZO_c003_s001_z013_macro" class="zone">
+    <component ref="standardzone" />
+    <connections>
+      <connection name="coe_GA_g001_c003_s001_z013_Cluster_41_Sector001_z001_connection" ref="gates">
+        <offset>
+          <position x="0" y="1000" z="0" />
+          <rotation yaw="300" pitch="0" roll="0" />
+        </offset>
+        <macro ref="props_gates_anc_gate_macro" connection="space">
+          <properties>
+            <state active="false" />
+          </properties>
+        </macro>
+      </connection>
+    </connections>
+  </macro>
+  <macro name="coe_ZO_Cluster_29_s001_z010_macro" class="zone">
+    <component ref="standardzone" />
+    <connections />
+  </macro>
+  <!-- Дверь старта II->III, смещена на 10 км от z010 поперёк оси трубы. -->
+  <macro name="coe_ZO_Cluster_29_s001_z022_macro" class="zone">
+    <component ref="standardzone" />
+    <connections />
+  </macro>
+  <macro name="coe_ZO_Cluster_29_s001_z011_macro" class="zone">
+    <component ref="standardzone" />
+    <connections />
+  </macro>
+  <macro name="coe_ZO_Cluster_29_s001_z012_macro" class="zone">
+    <component ref="standardzone" />
+    <connections />
+  </macro>
+  <macro name="coe_ZO_Cluster_29_s001_z013_macro" class="zone">
+    <component ref="standardzone" />
+    <connections />
+  </macro>
+  <macro name="coe_ZO_Cluster_29_s001_z014_macro" class="zone">
+    <component ref="standardzone" />
+    <connections />
+  </macro>
+  <macro name="coe_ZO_Cluster_29_s001_z015_macro" class="zone">
+    <component ref="standardzone" />
+    <connections />
+  </macro>
+  <macro name="coe_ZO_Cluster_29_s001_z016_macro" class="zone">
+    <component ref="standardzone" />
+    <connections />
+  </macro>
+  <macro name="coe_ZO_Cluster_29_s001_z017_macro" class="zone">
+    <component ref="standardzone" />
+    <connections />
+  </macro>
+  <macro name="coe_ZO_Cluster_29_s001_z018_macro" class="zone">
+    <component ref="standardzone" />
+    <connections />
+  </macro>
+  <macro name="coe_ZO_Cluster_29_s001_z019_macro" class="zone">
+    <component ref="standardzone" />
+    <connections />
+  </macro>
+  <macro name="coe_ZO_Cluster_29_s001_z020_macro" class="zone">
+    <component ref="standardzone" />
+    <connections />
+  </macro>
+  <macro name="coe_ZO_Cluster_29_s001_z021_macro" class="zone">
+    <component ref="standardzone" />
+    <connections />
+  </macro>
+</macros>

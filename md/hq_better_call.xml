@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="utf-8"?>
+<mdscript name="HQ_Better_Call" xmlns:xsi="http://w3.org" xsi:noNamespaceSchemaLocation="md.xsd">
+  <cues>
+
+    <cue name="HQ_Better_Call_Setup">
+      <conditions>
+        <event_cue_signalled cue="md.Setup.Start" />
+      </conditions>
+      <actions>
+        <set_value name="$DalBusta" exact="md.$PersistentCharacters.$DalBusta"/>
+        <set_value name="$BosoTa" exact="md.$PersistentCharacters.$BosoTa"/>
+      </actions>
+      <cues>
+        <!-- Перехват разговора с менеджером HQ. next_section default -
+             возврат "Назад" из дочерних секций. -->
+        <cue name="HQ_Better_Call_Contact_Manager_Handler" instantiate="true">
+          <conditions>
+            <check_any>
+              <event_conversation_started conversation="default" />
+              <event_conversation_returned_to_section section="default" />
+              <event_conversation_next_section section="default" />
+              <event_conversation_started conversation="Speak_" />
+              <event_conversation_returned_to_section section="Speak_" />
+            </check_any>
+            <check_value value="event.object.controlpost == controlpost.manager" />
+            <check_value value="event.object.station.isheadquarters" />
+            <check_value value="event.object.station.isplayerowned" />
+          </conditions>
+          <actions>
+            <run_actions ref="md.QZ_Lib_Menu.QZ_RegisterConversationMenuOption">
+              <param name="OptionKey" value="'ContactManagerMenu'"/>
+              <param name="SignalCue" value="HQ_Better_Call_Contact_Manager_Menu_Handler"/>
+            </run_actions>
+          </actions>
+        </cue>
+
+        <!-- Пункт "Управление связью" в меню менеджера. -->
+        <cue name="HQ_Better_Call_Contact_Manager_Menu_Handler" instantiate="true">
+          <conditions>
+            <event_cue_signalled />
+          </conditions>
+          <actions>
+            <add_player_choice_sub text="{94898934,1}" section="HQ_Better_Call_Select_Contact" />
+          </actions>
+        </cue>
+
+        <!-- Выбор абонента. Звонок разыгрывается внутри разговора с
+             менеджером: канал Speak_ - неинтерактивная трансляция,
+             выборы в неё не добавляются. -->
+        <cue name="HQ_Better_Call_Select_Contact_Handler" instantiate="true">
+          <conditions>
+            <check_any>
+              <event_conversation_next_section section="HQ_Better_Call_Select_Contact" />
+              <event_conversation_returned_to_section section="HQ_Better_Call_Select_Contact" />
+            </check_any>
+          </conditions>
+          <actions>
+            <add_player_choice_sub text="{94898934,3}" section="HQ_Better_Call_Action_BosoTa" />
+            <add_player_choice_sub text="{94898934,2}" section="HQ_Better_Call_Action_DalBusta" />
+            <add_player_choice_return position="bottom_right" text="{94898935,1}" />
+          </actions>
+        </cue>
+
+        <!-- Звонок Дал Буста: реплики только при next_section, меню -
+             через signal_cue_instantly. -->
+        <cue name="HQ_Better_Call_Action_DalBusta_Handler" instantiate="true">
+          <conditions>
+            <check_any>
+              <event_conversation_next_section section="HQ_Better_Call_Action_DalBusta" />
+              <event_conversation_returned_to_section section="HQ_Better_Call_Action_DalBusta" />
+            </check_any>
+          </conditions>
+          <actions>
+            <do_if value="event.name == 'event_conversation_next_section'">
+              <add_npc_line speaker="event.object" page="94898934" line="4" />
+              <do_if value="$DalBusta != null and $DalBusta.exists">
+                <add_npc_line speaker="$DalBusta" page="94898934" line="6" />
+              </do_if>
+              <do_else>
+                <add_npc_line speaker="event.object" page="94898934" line="5" />
+              </do_else>
+            </do_if>
+            <do_if value="$DalBusta != null and $DalBusta.exists">
+              <signal_cue_instantly cue="HQ_Better_Call_DalBusta_Choices" />
+            </do_if>
+            <do_else>
+              <add_player_choice_return position="bottom_right" text="{94898935,1}" />
+            </do_else>
+          </actions>
+        </cue>
+
+        <cue name="HQ_Better_Call_DalBusta_Choices" instantiate="true">
+          <conditions>
+            <event_cue_signalled />
+          </conditions>
+          <actions>
+            <add_player_choice text="{94898934,8}" position="bottom_right" section="HQ_Better_Call_After_Call" choiceparam="$DalBusta" />
+          </actions>
+        </cue>
+
+        <!-- Звонок Босо Та. Маркер 'back' в choiceparam: возврат из меню
+             врат - реплики звонка не повторяем. -->
+        <cue name="HQ_Better_Call_Action_BosoTa_Handler" instantiate="true">
+          <conditions>
+            <check_any>
+              <event_conversation_next_section section="HQ_Better_Call_Action_BosoTa" />
+              <event_conversation_returned_to_section section="HQ_Better_Call_Action_BosoTa" />
+            </check_any>
+          </conditions>
+          <actions>
+            <debug_text text="'QZ bosota handler: name=' + event.name + ', param2=' + event.param2"/>
+            <do_if value="not (typeof event.param2 == datatype.list and event.param2.{1} == 'back')">
+              <do_if value="event.name == 'event_conversation_next_section'">
+                <add_npc_line speaker="event.object" page="94898934" line="4" />
+                <do_if value="$BosoTa != null and $BosoTa.exists">
+                  <add_npc_line speaker="$BosoTa" page="94898934" line="7" />
+                </do_if>
+                <do_else>
+                  <add_npc_line speaker="event.object" page="94898934" line="5" />
+                </do_else>
+              </do_if>
+            </do_if>
+            <do_if value="$BosoTa != null and $BosoTa.exists">
+              <signal_cue_instantly cue="HQ_Better_Call_BosoTa_Choices" />
+            </do_if>
+            <do_else>
+              <add_player_choice_return position="bottom_right" text="{94898935,1}" />
+            </do_else>
+          </actions>
+        </cue>
+
+        <!-- Меню Босо Та: пункт квеста радара (пока жива миссия),
+             управление вратами, завершение звонка. -->
+        <cue name="HQ_Better_Call_BosoTa_Choices" instantiate="true">
+          <conditions>
+            <event_cue_signalled />
+          </conditions>
+          <actions>
+            <do_if value="@md.Mission_Advanced_Radar_Dish.Mission_Advanced_Radar_Dish_Start_Mission.hasmission">
+              <debug_text text="'QZ radar: adding quest choice to BosoTa call menu'"/>
+              <add_player_choice_sub text="{94898938,6}" section="Mission_Advanced_Radar_Dish_Conv_Sensor" />
+            </do_if>
+            <add_player_choice_sub text="{94898933,1}" section="HQ_Gate_Management_Select_Gate" />
+            <add_player_choice text="{94898934,8}" position="bottom_right" section="HQ_Better_Call_After_Call" choiceparam="$BosoTa" />
+          </actions>
+        </cue>
+
+        <!-- Завершение звонка: прощание звонящегося (choiceparam) и
+             cancel_conversation. -->
+        <cue name="HQ_Better_Call_After_Call_Handler" instantiate="true">
+          <conditions>
+            <event_conversation_next_section section="HQ_Better_Call_After_Call" />
+          </conditions>
+          <actions>
+            <do_if value="event.param2 != null and event.param2.exists">
+              <add_npc_line speaker="event.param2" page="94898934" line="9" />
+            </do_if>
+            <cancel_conversation actor="event.object" />
+          </actions>
+        </cue>
+
+      </cues>
+    </cue>
+
+  </cues>
+</mdscript>

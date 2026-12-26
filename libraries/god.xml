@@ -1,0 +1,29 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<diff>
+  <add sel="/god/stations">
+    <station id="coe_st_cluster_29_s001_st001" race="argon" owner="argon" type="factory">
+      <quotas>
+        <quota galaxy="1" sector="1" />
+      </quotas>
+      <location class="zone" macro="coe_zo_cluster_29_s001_z020_macro" matchextension="false" />
+      <station>
+        <select faction="argon" tags="[defence]" />
+        <loadout>
+          <level exact="1.0" />
+        </loadout>
+      </station>
+    </station>
+    <station id="coe_st_cluster_29_s001_st002" race="argon" owner="argon" type="factory">
+      <quotas>
+        <quota galaxy="1" sector="1" />
+      </quotas>
+      <location class="zone" macro="coe_zo_cluster_29_s001_z021_macro" matchextension="false" />
+      <station>
+        <select faction="argon" tags="[factory]" />
+        <loadout>
+          <level exact="1.0" />
+        </loadout>
+      </station>
+    </station>
+  </add>
+</diff>

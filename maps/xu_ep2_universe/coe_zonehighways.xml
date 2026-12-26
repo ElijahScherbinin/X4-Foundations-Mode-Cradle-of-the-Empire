@@ -1,0 +1,387 @@
+<?xml version="1.0" encoding="utf-8"?>
+<macros xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <macro name="coe_ZOH_c001_s001_hightway_002_macro" class="highway">
+    <component ref="standardzonehighway" />
+    <connections>
+      <connection ref="entrypoint">
+        <offset>
+          <position x="-12353.7021484375" y="0" z="-102809.1015625" />
+        </offset>
+      </connection>
+      <connection ref="exitpoint">
+        <offset>
+          <position x="-12353.7021484375" y="0" z="127184.1640625" />
+        </offset>
+      </connection>
+    </connections>
+    <properties>
+      <boundaries>
+        <boundary class="splinetube">
+          <splineposition x="-12353.6416015625" y="0" z="-102809.109375" tx="-7.48399997974047e-07" ty="0" tz="1" weight="0" inlength="0" outlength="6385.490234375" />
+          <splineposition x="-12353.6533203125" y="0" z="-78650.375" tx="3.25799987876962e-07" ty="0" tz="1" weight="1" inlength="6385.47998046875" outlength="35119.1015625" />
+          <splineposition x="-12353.671875" y="0" z="26706.91015625" tx="8.02700014901347e-07" ty="0" tz="1" weight="1" inlength="35119.1015625" outlength="27418.400390625" />
+          <splineposition x="-12353.68359375" y="0" z="108962.09375" tx="2.7099999897473e-06" ty="0" tz="1" weight="1" inlength="27418.400390625" outlength="4407.35986328125" />
+          <splineposition x="-12353.85546875" y="0" z="127190.8984375" tx="-1.27011999211391e-05" ty="0" tz="1" weight="0" inlength="4407.35986328125" outlength="0" />
+          <size r="200" />
+        </boundary>
+      </boundaries>
+      <controls>
+        <linear>
+          <time />
+        </linear>
+        <angular>
+          <roll />
+        </angular>
+      </controls>
+      <configuration ref="ringlocalhighwayconfiguration" ring="1" />
+    </properties>
+  </macro>
+  <macro name="coe_ZOH_c001_s001_hightway_001_macro" class="highway">
+    <component ref="standardzonehighway" />
+    <connections>
+      <connection ref="entrypoint">
+        <offset>
+          <position x="-5765.8310546875" y="0" z="126268.90625" />
+        </offset>
+      </connection>
+      <connection ref="exitpoint">
+        <offset>
+          <position x="-5765.8310546875" y="0" z="-103732.421875" />
+        </offset>
+      </connection>
+    </connections>
+    <properties>
+      <boundaries>
+        <boundary class="splinetube">
+          <splineposition x="-5765.8310546875" y="0" z="126268.90625" tx="3.19049991048814e-06" ty="0" tz="-1" weight="0" inlength="0" outlength="7216.5400390625" />
+          <splineposition x="-5765.72412109375" y="0" z="107119.28125" tx="1.18335001388914e-05" ty="0" tz="-1" weight="1" inlength="4716.5400390625" outlength="27418.400390625" />
+          <splineposition x="-5765.712890625" y="0" z="24864.08984375" tx="1.50999994730228e-07" ty="0" tz="-1" weight="1" inlength="27418.400390625" outlength="35119.1015625" />
+          <splineposition x="-5765.697265625" y="0" z="-80493.1953125" tx="1.1047000043618e-06" ty="0" tz="-1" weight="1" inlength="35119.1015625" outlength="6080.39990234375" />
+          <splineposition x="-5765.8310546875" y="0" z="-103732.421875" tx="-7.85239990364062e-06" ty="0" tz="-1" weight="0" inlength="8579.41015625" outlength="0" />
+          <size r="200" />
+        </boundary>
+      </boundaries>
+      <controls>
+        <linear>
+          <time />
+        </linear>
+        <angular>
+          <roll />
+        </angular>
+      </controls>
+      <configuration ref="ringlocalhighwayconfiguration" ring="1" />
+    </properties>
+  </macro>
+      <macro name="coe_ZOH_c001_s001_hightway_003_macro" class="highway">
+    <component ref="standardzonehighway" />
+    <connections>
+      <connection ref="entrypoint">
+        <offset>
+          <position x="60205" y="-10" z="0" />
+        </offset>
+      </connection>
+      <connection ref="exitpoint">
+        <offset>
+          <position x="-60205" y="0" z="0" />
+        </offset>
+      </connection>
+    </connections>
+    <properties>
+      <boundaries>
+        <boundary class="splinetube">
+          <splineposition x="60205" y="0" z="-10" tx="-1" ty="0" tz="0" weight="0" inlength="0" outlength="15051" />
+          <splineposition x="30102" y="0" z="0" tx="-1" ty="0" tz="0" weight="1" inlength="15051" outlength="15051" />
+          <splineposition x="0" y="0" z="0" tx="-1" ty="0" tz="0" weight="1" inlength="15051" outlength="15051" />
+          <splineposition x="-30102" y="0" z="0" tx="-1" ty="0" tz="0" weight="1" inlength="15051" outlength="15051" />
+          <splineposition x="-60205" y="0" z="0" tx="-1" ty="0" tz="0" weight="0" inlength="15051" outlength="0" />
+          <size r="200" />
+        </boundary>
+      </boundaries>
+      <controls>
+        <linear>
+          <time />
+        </linear>
+        <angular>
+          <roll />
+        </angular>
+      </controls>
+      <configuration ref="ringlocalhighwayconfiguration" ring="1" />
+    </properties>
+  </macro>
+  <macro name="coe_ZOH_c001_s001_hightway_004_macro" class="highway">
+    <component ref="standardzonehighway" />
+    <connections>
+      <connection ref="entrypoint">
+        <offset>
+          <position x="-60205" y="0" z="-10" />
+        </offset>
+      </connection>
+      <connection ref="exitpoint">
+        <offset>
+          <position x="60205" y="0" z="0" />
+        </offset>
+      </connection>
+    </connections>
+    <properties>
+      <boundaries>
+        <boundary class="splinetube">
+          <splineposition x="-60205" y="-10" z="0" tx="1" ty="0" tz="0" weight="0" inlength="0" outlength="15051" />
+          <splineposition x="-30102" y="0" z="0" tx="1" ty="0" tz="0" weight="1" inlength="15051" outlength="15051" />
+          <splineposition x="0" y="0" z="0" tx="1" ty="0" tz="0" weight="1" inlength="15051" outlength="15051" />
+          <splineposition x="30102" y="0" z="0" tx="1" ty="0" tz="0" weight="1" inlength="15051" outlength="15051" />
+          <splineposition x="60205" y="0" z="0" tx="1" ty="0" tz="0" weight="0" inlength="15051" outlength="0" />
+          <size r="200" />
+        </boundary>
+      </boundaries>
+      <controls>
+        <linear>
+          <time />
+        </linear>
+        <angular>
+          <roll />
+        </angular>
+      </controls>
+      <configuration ref="ringlocalhighwayconfiguration" ring="1" />
+    </properties>
+  </macro>          
+    <macro name="coe_ZOH_c002_s001_01_macro" class="highway">
+    <component ref="standardzonehighway" />
+    <connections>
+      <connection ref="entrypoint">
+        <offset>
+          <position x="-84239" y="-10" z="-44109" />
+        </offset>
+      </connection>
+      <connection ref="exitpoint">
+        <offset>
+          <position x="82424" y="0" z="45448" />
+        </offset>
+      </connection>
+    </connections>
+    <properties>
+      <boundaries>
+        <boundary class="splinetube">
+          <splineposition x="-84239" y="-10" z="-44109" tx="0.0008699" ty="0" tz="0.9999996" weight="0" inlength="0" outlength="14822" />
+          <splineposition x="-80517" y="0" z="-11382" tx="0.2369546" ty="0" tz="0.9715207" weight="1" inlength="14822" outlength="12944" />
+          <splineposition x="-70019" y="0" z="15398" tx="0.4962014" ty="0" tz="0.8682074" weight="1" inlength="12944" outlength="11876" />
+          <splineposition x="-53656" y="0" z="36105" tx="0.7329187" ty="0" tz="0.6803162" weight="1" inlength="11876" outlength="11603" />
+          <splineposition x="-32340" y="0" z="50613" tx="0.9001716" ty="0" tz="0.4355353" weight="1" inlength="11603" outlength="11990" />
+          <splineposition x="-6981" y="0" z="58793" tx="0.9835351" ty="0" tz="0.1807172" weight="1" inlength="11990" outlength="12844" />
+          <splineposition x="21509" y="0" z="60520" tx="0.9986606" ty="0" tz="-0.0517401" weight="1" inlength="12844" outlength="13991" />
+          <splineposition x="52219" y="0" z="55668" tx="0.9678964" ty="0" tz="-0.2513494" weight="1" inlength="13991" outlength="15319" />
+          <splineposition x="84239" y="0" z="44109" tx="0.9078118" ty="0" tz="-0.4193777" weight="0" inlength="15319" outlength="0" />
+          <size r="200" />
+</boundary>
+      </boundaries>
+      <controls>
+        <linear>
+          <time />
+        </linear>
+        <angular>
+          <roll />
+        </angular>
+      </controls>
+      <configuration ref="ringlocalhighwayconfiguration" ring="1" />
+    </properties>
+  </macro>
+    <macro name="coe_ZOH_c002_s001_02_macro" class="highway">
+    <component ref="standardzonehighway" />
+    <connections>
+      <connection ref="entrypoint">
+        <offset>
+          <position x="89094" y="-10" z="52149" />
+        </offset>
+      </connection>
+      <connection ref="exitpoint">
+        <offset>
+          <position x="-89546" y="0" z="-49939" />
+        </offset>
+      </connection>
+    </connections>
+    <properties>
+      <boundaries>
+        <boundary class="splinetube">
+          <splineposition x="89094" y="-10" z="52149" tx="-0.9078118" ty="0" tz="0.4193777" weight="0" inlength="0" outlength="16490" />
+          <splineposition x="54534" y="0" z="64331" tx="-0.9719459" ty="0" tz="0.2352046" weight="1" inlength="16490" outlength="14889" />
+          <splineposition x="21728" y="0" z="68634" tx="-0.9998873" ty="0" tz="0.0150118" weight="1" inlength="14889" outlength="13657" />
+          <splineposition x="-8446" y="0" z="65394" tx="-0.9720494" ty="0" tz="-0.2347765" weight="1" inlength="13657" outlength="12887" />
+          <splineposition x="-35110" y="0" z="54948" tx="-0.8702125" ty="0" tz="-0.4926766" weight="1" inlength="12887" outlength="12696" />
+          <splineposition x="-57385" y="0" z="37633" tx="-0.6921136" ty="0" tz="-0.7217886" weight="1" inlength="12696" outlength="13180" />
+          <splineposition x="-74393" y="0" z="13788" tx="-0.4624399" ty="0" tz="-0.8866506" weight="1" inlength="13180" outlength="14374" />
+          <splineposition x="-85255" y="0" z="-16252" tx="-0.2213753" ty="0" tz="-0.9751887" weight="1" inlength="14374" outlength="16245" />
+          <splineposition x="-89094" y="0" z="-52149" tx="-0.0008699" ty="0" tz="-0.9999996" weight="0" inlength="16245" outlength="0" />
+          <size r="200" />
+</boundary>
+      </boundaries>
+      <controls>
+        <linear>
+          <time />
+        </linear>
+        <angular>
+          <roll />
+        </angular>
+      </controls>
+      <configuration ref="ringlocalhighwayconfiguration" ring="1" />
+    </properties>
+  </macro>
+            <macro name="coe_ZOH_c002_s002_01_macro" class="highway">
+    <component ref="standardzonehighway" />
+    <connections>
+      <connection ref="entrypoint">
+        <offset>
+          <position x="-91946" y="-10" z="52004" />
+        </offset>
+      </connection>
+      <connection ref="exitpoint">
+        <offset>
+          <position x="90149" y="0" z="-53382" />
+        </offset>
+      </connection>
+    </connections>
+    <properties>
+      <boundaries>
+        <boundary class="splinetube">
+          <splineposition x="-91946" y="-10" z="52004" tx="-0.0008699" ty="0" tz="-0.9999996" weight="0" inlength="0" outlength="16612" />
+          <splineposition x="-87963" y="0" z="15304" tx="0.2263276" ty="0" tz="-0.9740512" weight="1" inlength="16612" outlength="14706" />
+          <splineposition x="-76598" y="0" z="-15335" tx="0.4723536" ty="0" tz="-0.8814091" weight="1" inlength="14706" outlength="13519" />
+          <splineposition x="-58825" y="0" z="-39557" tx="0.70291" ty="0" tz="-0.7112788" weight="1" inlength="13519" outlength="13064" />
+          <splineposition x="-35623" y="0" z="-57008" tx="0.8780639" ty="0" tz="-0.4785434" weight="1" inlength="13064" outlength="13284" />
+          <splineposition x="-7969" y="0" z="-67333" tx="0.975654" ty="0" tz="-0.2193153" weight="1" inlength="13284" outlength="14067" />
+          <splineposition x="23162" y="0" z="-70177" tx="0.9995146" ty="0" tz="0.0311553" weight="1" inlength="14067" outlength="15300" />
+          <splineposition x="56793" y="0" z="-65186" tx="0.9675276" ty="0" tz="0.2527654" weight="1" inlength="15300" outlength="16894" />
+          <splineposition x="91946" y="0" z="-52004" tx="0.8984237" ty="0" tz="0.4391296" weight="0" inlength="16894" outlength="0" />
+          <size r="200" />
+</boundary>
+      </boundaries>
+      <controls>
+        <linear>
+          <time />
+        </linear>
+        <angular>
+          <roll />
+        </angular>
+      </controls>
+      <configuration ref="ringlocalhighwayconfiguration" ring="1" />
+    </properties>
+  </macro>
+    <macro name="coe_ZOH_c002_s002_02_macro" class="highway">
+    <component ref="standardzonehighway" />
+    <connections>
+      <connection ref="entrypoint">
+        <offset>
+          <position x="82527" y="-10" z="-51062" />
+        </offset>
+      </connection>
+      <connection ref="exitpoint">
+        <offset>
+          <position x="-82978" y="0" z="48842" />
+        </offset>
+      </connection>
+    </connections>
+    <properties>
+      <boundaries>
+        <boundary class="splinetube">
+          <splineposition x="82527" y="-10" z="-51062" tx="-0.8984237" ty="0" tz="-0.4391296" weight="0" inlength="0" outlength="15406" />
+          <splineposition x="50399" y="0" z="-62889" tx="-0.9708803" ty="0" tz="-0.2395651" weight="1" inlength="15406" outlength="13814" />
+          <splineposition x="19943" y="0" z="-66731" tx="-1" ty="0" tz="-0.0002721" weight="1" inlength="13814" outlength="12698" />
+          <splineposition x="-8035" y="0" z="-63065" tx="-0.9643961" ty="0" tz="0.2644619" weight="1" inlength="12698" outlength="12109" />
+          <splineposition x="-32727" y="0" z="-52373" tx="-0.8512281" ty="0" tz="0.5247959" weight="1" inlength="12109" outlength="12088" />
+          <splineposition x="-53329" y="0" z="-35135" tx="-0.6683759" ty="0" tz="0.7438237" weight="1" inlength="12088" outlength="12646" />
+          <splineposition x="-69034" y="0" z="-11829" tx="-0.4444198" ty="0" tz="0.8958187" weight="1" inlength="12646" outlength="13758" />
+          <splineposition x="-79035" y="0" z="17063" tx="-0.2132458" ty="0" tz="0.9769986" weight="1" inlength="13758" outlength="15380" />
+          <splineposition x="-82527" y="0" z="51062" tx="0.0008699" ty="0" tz="0.9999996" weight="0" inlength="15380" outlength="0" />
+          <size r="200" />
+</boundary>
+      </boundaries>
+      <controls>
+        <linear>
+          <time />
+        </linear>
+        <angular>
+          <roll />
+        </angular>
+      </controls>
+      <configuration ref="ringlocalhighwayconfiguration" ring="1" />
+    </properties>
+  </macro>
+    <macro name="coe_ZOH_c002_s003_01_macro" class="highway">
+    <component ref="standardzonehighway" />
+    <connections>
+      <connection ref="entrypoint">
+        <offset>
+          <position x="3304" y="-10" z="101266" />
+        </offset>
+      </connection>
+      <connection ref="exitpoint">
+        <offset>
+          <position x="-1054" y="0" z="-100597" />
+        </offset>
+      </connection>
+    </connections>
+    <properties>
+      <boundaries>
+        <boundary class="splinetube">
+          <splineposition x="3304" y="-10" z="101266" tx="0.9078118" ty="0" tz="-0.4193777" weight="0" inlength="0" outlength="15944" />
+          <splineposition x="33162" y="0" z="82189" tx="0.7549255" ty="0" tz="-0.6558106" weight="1" inlength="15944" outlength="14347" />
+          <splineposition x="53876" y="0" z="57951" tx="0.5252373" ty="0" tz="-0.8509558" weight="1" inlength="14347" outlength="13545" />
+          <splineposition x="65636" y="0" z="30242" tx="0.246445" ty="0" tz="-0.9691568" weight="1" inlength="13545" outlength="13339" />
+          <splineposition x="68628" y="0" z="750" tx="-0.0445016" ty="0" tz="-0.9990093" weight="1" inlength="13339" outlength="13549" />
+          <splineposition x="63042" y="0" z="-28835" tx="-0.3198296" ty="0" tz="-0.9474751" weight="1" inlength="13549" outlength="14079" />
+          <splineposition x="49065" y="0" z="-56825" tx="-0.5623152" ty="0" tz="-0.826923" weight="1" inlength="14079" outlength="14940" />
+          <splineposition x="26887" y="0" z="-81532" tx="-0.7588178" ty="0" tz="-0.6513029" weight="1" inlength="14940" outlength="16231" />
+          <splineposition x="-3304" y="0" z="-101266" tx="-0.8984237" ty="0" tz="-0.4391296" weight="0" inlength="16231" outlength="0" />
+          <size r="200" />
+</boundary>
+      </boundaries>
+      <controls>
+        <linear>
+          <time />
+        </linear>
+        <angular>
+          <roll />
+        </angular>
+      </controls>
+      <configuration ref="ringlocalhighwayconfiguration" ring="1" />
+    </properties>
+  </macro>
+    <macro name="coe_ZOH_c002_s003_02_macro" class="highway">
+    <component ref="standardzonehighway" />
+    <connections>
+      <connection ref="entrypoint">
+        <offset>
+          <position x="1260" y="-10" z="-110248" />
+        </offset>
+      </connection>
+      <connection ref="exitpoint">
+        <offset>
+          <position x="1005" y="0" z="109629" />
+        </offset>
+      </connection>
+    </connections>
+    <properties>
+      <boundaries>
+        <boundary class="splinetube">
+          <splineposition x="1260" y="-10" z="-110248" tx="0.8984237" ty="0" tz="0.4391296" weight="0" inlength="0" outlength="17507" />
+          <splineposition x="33697" y="0" z="-88769" tx="0.7494949" ty="0" tz="0.6620101" weight="1" inlength="17507" outlength="15935" />
+          <splineposition x="56731" y="0" z="-61872" tx="0.5345879" ty="0" tz="0.8451129" weight="1" inlength="15935" outlength="15027" />
+          <splineposition x="70384" y="0" z="-31397" tx="0.2726884" ty="0" tz="0.9621024" weight="1" inlength="15027" outlength="14625" />
+          <splineposition x="74680" y="0" z="817" tx="-0.0115635" ty="0" tz="0.9999331" weight="1" inlength="14625" outlength="14627" />
+          <splineposition x="69641" y="0" z="32928" tx="-0.294729" ty="0" tz="0.9555809" weight="1" inlength="14627" outlength="15034" />
+          <splineposition x="55289" y="0" z="63097" tx="-0.5535649" ty="0" tz="0.832806" weight="1" inlength="15034" outlength="15943" />
+          <splineposition x="31648" y="0" z="89484" tx="-0.7639963" ty="0" tz="0.6452206" weight="1" inlength="15943" outlength="17510" />
+          <splineposition x="-1260" y="0" z="110248" tx="-0.9078118" ty="0" tz="0.4193777" weight="0" inlength="17510" outlength="0" />
+          <size r="200" />
+</boundary>
+      </boundaries>
+      <controls>
+        <linear>
+          <time />
+        </linear>
+        <angular>
+          <roll />
+        </angular>
+      </controls>
+      <configuration ref="ringlocalhighwayconfiguration" ring="1" />
+    </properties>
+  </macro>
+</macros>

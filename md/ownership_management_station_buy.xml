@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<mdscript name="Ownership_Management_Station_Buy" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="md.xsd">
+    <cues>
+        
+        <cue name="Ownership_Management_Station_Buy_Contact_Manager_Handler" instantiate="true">
+        <conditions>
+            <check_any>
+                <event_conversation_started conversation="default" />
+                <event_conversation_returned_to_section section="default" />
+                <!-- (канон gmc_madscientist:177) -->
+                <event_conversation_next_section section="default" />
+                <event_conversation_started conversation="Speak_" />
+                <event_conversation_returned_to_section section="Speak_" />
+            </check_any>
+            <check_all>
+                <check_value value="event.object.controlpost == controlpost.manager" />
+                <check_value value="not event.object.station.isplayerowned" />
+                <check_value value="not event.object.station.isfactionheadquarters" />
+            </check_all>
+        </conditions>
+        <actions>
+            <run_actions ref="md.QZ_Lib_Menu.QZ_RegisterConversationMenuOption">
+                <param name="OptionKey" value="'StationBuyContactManagerMenu'"/>
+                <param name="SignalCue" value="Ownership_Management_Station_Buy_Contact_Manager_Menu_Handler"/>
+            </run_actions>
+        </actions>
+        </cue>
+
+        <cue name="Ownership_Management_Station_Buy_Contact_Manager_Menu_Handler" instantiate="true">
+            <conditions>
+                <event_cue_signalled />
+            </conditions>
+            <actions>
+                <add_player_choice_sub text="{94898930,1}" section="Ownership_Management_Station_Buy_Action_Offer" />
+            </actions>
+        </cue>
+
+        <cue name="Ownership_Management_Station_Buy_Action_Offer_Handler" instantiate="true">
+            <conditions>
+                <check_any>
+                    <event_conversation_next_section section="Ownership_Management_Station_Buy_Action_Offer"/>
+                    <event_conversation_returned_to_section section="Ownership_Management_Station_Buy_Action_Offer"/>
+                </check_any>
+            </conditions>
+            <actions>
+                <set_value name="$StationPrice" exact="event.object.container.value" />
+                <set_value name="$CargoPrice" exact="0ct" />
+                <do_for_each name="$Ware" in="event.object.container.cargo.table.keys.list">
+                    <set_value name="$CargoPrice" exact="(event.object.container.cargo.{$Ware}.count * $Ware.maxprice)ct" operation="add"/>
+                </do_for_each>
+                <set_value name="$BuildPlotPrice" exact="event.object.station.buildplot.price" />
+                <create_list name="$AverageRelativePricesOfProducts" />
+                <do_for_each name="$Ware" in="event.object.container.products.list">
+                    <set_value name="$AverageRelativePriceOfProduct" exact="0f" />
+                    <find_station_by_true_owner name="$StationsProducingWare" faction="event.object.station.owner" space="player.galaxy" multiple="true">
+                        <match_products wares="$Ware"/>
+                    </find_station_by_true_owner>
+                    <do_for_each name="$Station" in="$StationsProducingWare">
+                        <find_sell_offer result="$Trade" seller="$Station" wares="$Ware" />
+                        <do_if value="$Trade != null">
+                            <set_value name="$AverageRelativePriceOfProduct" exact="$Trade.relativeprice" operation="add" />
+                        </do_if>
+                        <do_else>
+                            <set_value name="$AverageRelativePriceOfProduct" exact="0.0f" operation="add" />
+                        </do_else>
+                    </do_for_each>
+                    <do_if value="$StationsProducingWare.count gt 1">
+                        <set_value name="$AverageRelativePriceOfProduct" exact="$AverageRelativePriceOfProduct / ($StationsProducingWare.count)f" />
+                    </do_if>
+                    <do_else>
+                        <set_value name="$AverageRelativePriceOfProduct" exact="1.0f" />
+                    </do_else>
+                    <append_to_list name="$AverageRelativePricesOfProducts" exact="$AverageRelativePriceOfProduct" />
+                    <remove_value name="$AverageRelativePriceOfProduct" />
+                </do_for_each>
+                <set_value name="$MaxRelativePriceOfAnyProduct" exact="$AverageRelativePricesOfProducts.max" />
+                <clear_list list="$AverageRelativePricesOfProducts" />
+                <do_if value="$MaxRelativePriceOfAnyProduct lt 0">
+                    <set_value name="$MaxRelativePriceOfAnyProduct" exact="0" />
+                </do_if>
+                <set_value name="$FinalPrice" exact="(($StationPrice + $CargoPrice + $BuildPlotPrice) ^ (1+($MaxRelativePriceOfAnyProduct/10)))ct" />
+                <add_player_choice_sub text="{94898931,1}.[$FinalPrice.formatted.{'%1cs %Cr'}]" position="1" choiceparam="[event.object.station.owner, $FinalPrice]" section="Ownership_Management_Station_Buy_Action_Buy"/>
+                <!-- sell-скрипт): переход в корневое меню менеджера; хук выше   -->
+                <!-- ловит next_section default и перерисовывает корень.         -->
+                <debug_text text="'QZ buy offer: drawing Back, price=' + $FinalPrice"/>
+                <add_player_choice_sub text="{94898935,1}" section="default" choiceparam="['back']" position="bottom_right"/>
+            </actions>
+        </cue>
+        
+        <cue name="Ownership_Management_Station_Buy_Action_Buy_Handler" instantiate="true">
+            <conditions>
+                <check_any>
+                    <event_conversation_next_section section="Ownership_Management_Station_Buy_Action_Buy"/>
+                    <event_conversation_returned_to_section section="Ownership_Management_Station_Buy_Action_Buy"/>
+                </check_any>
+            </conditions>
+            <actions>
+                <set_value name="$cash" exact="(event.param2.{2})ct" />
+                <do_if value="(player.money)ct lt $cash">
+                    <set_value name="$LogText" exact="{94898931,4}.[event.object.container.name, event.object.container.sector.name, $cash.formatted.{'%s'}]" />
+                    <show_notification text="$LogText" priority="100" />
+                </do_if>
+                <do_else>
+                    <set_value name="$LogTitle" exact="{94898931,2}.[event.param2.{1}.name]" />
+                    <set_value name="$LogText" exact="{94898931,3}.[event.object.container.name, event.object.container.sector.name, event.param2.{1}.name, $cash.formatted.{'%s'}]" />
+                    <write_to_logbook money="-$cash" title="$LogTitle" category="upkeep" text="$LogText"/>
+                    <show_notification text="$LogText" priority="1" />
+                    <reward_player money="-$cash"/>
+                    <set_value name="$Station" exact="event.object.station" />
+                    <set_value name="$Faction" exact="faction.player" />
+                    <run_actions ref="md.LIB_Generic.TransferStationOwnership">
+                        <param name="Station" value="$Station"/>
+                        <param name="Faction" value="$Faction"/>
+                    </run_actions>
+                    <set_build_plot x="$Station.buildplot.max.x" y="$Station.buildplot.max.y" z="$Station.buildplot.max.z" paid="true" object="$Station" />
+                </do_else>
+            </actions>
+        </cue>
+
+    </cues>
+</mdscript>

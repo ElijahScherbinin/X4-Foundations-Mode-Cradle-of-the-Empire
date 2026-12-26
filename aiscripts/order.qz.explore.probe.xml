@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8"?>
+<aiscript name="order.qz.explore.probe" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="aiscripts.xsd" version="3">
+  <order id="QZ_ExploreSectorProbe" name="{94898940,2}" description="{94898940,9}" category="mining" infinite="true" allowinloop="false">
+    <params>
+      <param name="targetsector" type="sector" text="{94898940,3}" required="true" default="null" comment="Sector to explore"/>
+      <param name="radius" type="length" default="200km" text="{94898940,4}" comment="Max radius from sector center">
+        <input_param name="min" value="50km"/>
+        <input_param name="max" value="1000km"/>
+        <input_param name="step" value="50km"/>
+      </param>
+      <param name="deploydevices" type="bool" default="true" text="{94898940,13}" comment="Deploy probes at ring points and resupply them"/>
+      <param name="attackenemies" type="bool" default="false" text="{94898940,6}" comment="Actively pursue enemies during the sweep"/>
+      <param name="debugchance" type="bool" default="0" advanced="true" text="{1041, 10086}" comment="Print debug output">
+        <input_param name="truevalue" value="100"/>
+      </param>
+    </params>
+    <requires>
+      <match shiptype="shiptype.lasertower" negate="true"/>
+      <match class="class.spacesuit" negate="true"/>
+    </requires>
+  </order>
+  <init>
+    <set_order_syncpoint_reached order="this.ship.order"/>
+    <!-- Отдельная pilot-переменная: маршрут зондового поиска не
+         конфликтует со спутниковым. -->
+    <do_if value="not this.ship.pilot.$qz_probe_range?">
+      <set_value name="this.ship.pilot.$qz_probe_range" exact="0m"/>
+    </do_if>
+  </init>
+  <interrupts>
+    <handler ref="SectorChangeHandler"/>
+    <handler ref="TargetInvalidHandler"/>
+    <handler ref="AttackHandler"/>
+    <handler ref="MissileLockHandler" />
+    <handler ref="ScannedHandler"/>
+    <handler ref="InspectedHandler"/>
+    <handler ref="FoundAbandonedHandler"/>
+    <handler ref="FoundLockboxHandler"/>
+    <handler ref="ResupplyHandler"/>
+  </interrupts>
+  <attention min="unknown">
+    <actions>
+
+      <!-- Устройство этой команды: исследовательский зонд (64km). -->
+      <set_value name="$devmacro" exact="macro.eq_arg_resourceprobe_01_macro"/>
+      <set_value name="$devware" exact="ware.resourceprobe_01"/>
+      <set_value name="$devrange" exact="64km"/>
+      <set_value name="$devcategory" exact="deployablecategory.resourceprobe"/>
+
+      <!-- Восстановление после прерывания закупки: если нас прервали
+           (SectorChangeHandler abort_called_scripts) во время
+           стыковки/закупки, корабль остаётся в доке. Докупаем до полной
+           загрузки НА МЕСТЕ и отстыковываем (канон спутниковой
+           команды). -->
+      <do_if value="this.ship.dock">
+        <do_if value="this.ship.dock.container">
+          <set_value name="$recoverystation" exact="@this.ship.dock.container"/>
+          <do_if value="this.assignedcontrolled.ammostorage.{$devcategory}.count lt this.assignedcontrolled.ammostorage.deployable.capacity">
+            <set_value name="$buyware" exact="$devware"/>
+            <set_value name="$buyamount" exact="this.assignedcontrolled.ammostorage.deployable.capacity - this.assignedcontrolled.ammostorage.{$devcategory}.count"/>
+            <set_value name="$buytable" exact="table[]"/>
+            <set_value name="$buytable.{$buyware}" exact="$buyamount"/>
+            <set_value name="$buyprice" exact="$recoverystation.buildprice.{$buyware} * $buyamount"/>
+            <add_build_to_modify_ship object="$recoverystation" buildobject="this.ship" ammo="$buytable" price="$buyprice" result="$buildsuccess" immediate="true" internal="true"/>
+            <do_if value="$buildsuccess">
+              <debug_text text="'QZ probe: recovered purchase %s x %s at %s'.[$buyamount, $buyware, @$recoverystation.knownname]"/>
+            </do_if>
+          </do_if>
+          <undock ship="this.ship"/>
+          <remove_value name="$recoverystation"/>
+          <remove_value name="$buytable"/>
+          <remove_value name="$buyprice"/>
+        </do_if>
+      </do_if>
+
+      <set_command command="command.movetozone" param="$targetsector"/>
+
+      <do_if value="not $targetsector">
+        <debug_text text="'QZ probe: no target sector, aborting.'" filter="error"/>
+        <resume label="cleanup"/>
+      </do_if>
+
+      <do_if value="$attackenemies">
+        <set_value name="$pursuedistance" exact="this.assignedcontrolled.maxradarrange"/>
+      </do_if>
+      <do_else>
+        <set_value name="$pursuedistance" exact="0m"/>
+      </do_else>
+
+      <set_value name="$maxradius" exact="$radius"/>
+      <set_value name="$step" exact="[this.assignedcontrolled.maxradarrange, 20km].max"/>
+
+      <debug_text text="'QZ probe: sector=%s, maxradius=%sm, step=%sm, radar=%sm'.[$targetsector.idcode, $maxradius, $step, this.assignedcontrolled.maxradarrange]" chance="$debugchance"/>
+
+      <label name="start"/>
+
+      <set_value name="$ringradius" exact="this.ship.pilot.$qz_probe_range"/>
+      <set_value name="$pointscount" exact="[($ringradius * 2.0f * 3.14159f / $step)i, 1].max"/>
+      <debug_text text="'QZ probe: ring radius=%sm points=%s'.[$ringradius, $pointscount]" chance="$debugchance"/>
+
+      <run_script name="'lib.qz.explore.ring'" result="$lastpoint">
+        <param name="targetsector" value="$targetsector"/>
+        <param name="devmacro" value="$devmacro"/>
+        <param name="devcategory" value="$devcategory"/>
+        <param name="devrange" value="$devrange"/>
+        <param name="ringradius" value="$ringradius"/>
+        <param name="step" value="$step"/>
+        <param name="pointscount" value="$pointscount"/>
+        <param name="deploydevices" value="$deploydevices"/>
+        <param name="attackenemies" value="$attackenemies"/>
+        <param name="pursuedistance" value="$pursuedistance"/>
+        <param name="debugchance" value="$debugchance"/>
+      </run_script>
+
+      <do_if value="$deploydevices and $lastpoint == -1">
+        <run_script name="'lib.qz.explore.resupply'" result="$resupplyok">
+          <param name="devware" value="$devware"/>
+          <param name="devcategory" value="$devcategory"/>
+          <param name="targetsector" value="$targetsector"/>
+          <param name="attackenemies" value="$attackenemies"/>
+          <param name="pursuedistance" value="$pursuedistance"/>
+          <param name="debugchance" value="$debugchance"/>
+        </run_script>
+        <do_if value="not $resupplyok">
+          <wait exact="1min"/>
+        </do_if>
+        <resume label="start"/>
+      </do_if>
+
+      <do_if value="($ringradius + $step) gt $maxradius">
+        <set_value name="this.ship.pilot.$qz_probe_range" exact="0m"/>
+        <wait exact="1min"/>
+      </do_if>
+      <do_else>
+        <set_value name="this.ship.pilot.$qz_probe_range" exact="[$ringradius + $step, $maxradius].min"/>
+      </do_else>
+      <resume label="start"/>
+
+      <label name="cleanup"/>
+      <remove_value name="this.ship.pilot.$qz_probe_range"/>
+
+    </actions>
+  </attention>
+</aiscript>

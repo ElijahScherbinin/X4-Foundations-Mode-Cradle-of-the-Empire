@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8"?>
+<diff>
+  <add sel="/defaults">
+    <dataset macro="coe_CL_c001_macro">
+      <properties>
+        <identification name="{94898927,1}" description="{94898927,2}" image="enc_cluster01" />
+        <area factionlogic="false" />
+        <system>
+          <space environment="{1042,12011}(Clear Space)" />
+        </system>
+      </properties>
+    </dataset>
+    <dataset macro="coe_SE_c001_s001_macro">
+      <properties>
+        <identification name="{94898927,3}" description="{94898927,4}" />
+        <area sunlight="1.2" economy="1.0" security="1.0" tags="allowrandomanomaly" />
+        <system />
+      </properties>
+    </dataset>
+    <dataset macro="coe_CL_c002_macro">
+      <properties>
+        <identification name="{94898927,5}" description="{94898927,6}" image="enc_cluster01" />
+        <area factionlogic="false" />
+        <system>
+          <space environment="{1042,12041}(Asteroids)" />
+          <suns>
+            <sun class="{1042,13041}(White Dwarf)" />
+          </suns>
+          <planets>
+            <planet name="{94898928,1}(Aegis)" class="{1042,14021}(Ringed Super Earth)"
+              geology="{1042,15131}(Forest)" atmosphere="{1042,11071}(Nitrogen/Oxygen)"
+              population="{1042,10021}" maxpopulation="10503850000"
+              settlements="{1042,16071}(Megalopolis)" part="planet001c">
+              <moons>
+                <moon name="{94898928,2}(Luna)" geology="{1042,15091}(Craters)"
+                  atmosphere="{1042,11071}(Nitrogen/Oxygen)"
+                  population="{1042,10021}" maxpopulation="7363850000"
+                  settlements="{1042,16051}(Densely Populated)"
+                  part="sphere003" />
+              </moons>
+            </planet>
+          </planets>
+        </system>
+      </properties>
+    </dataset>
+    <dataset macro="coe_SE_c002_s001_macro">
+      <properties>
+        <identification name="{94898927,7}" description="{94898927,8}" />
+        <resourceareas>
+          <resourcearea amount="3" ref="sphere_large_helium_high_average" />
+          <resourcearea amount="2" ref="sphere_medium_helium_medium_veryfast" />
+          <resourcearea amount="3" ref="sphere_large_hydrogen_high_average" />
+          <resourcearea amount="2" ref="sphere_medium_hydrogen_medium_veryfast" />
+          <resourcearea amount="3" ref="sphere_large_methane_high_average" />
+          <resourcearea amount="2" ref="sphere_medium_methane_medium_veryfast" />
+          <resourcearea amount="3" ref="sphere_large_ore_high_average" />
+          <resourcearea amount="2" ref="sphere_medium_ore_medium_veryfast" />
+          <resourcearea amount="3" ref="sphere_large_silicon_high_average" />
+          <resourcearea amount="2" ref="sphere_medium_silicon_medium_veryfast" />
+          <resourcearea amount="3" ref="sphere_large_ice_high_average" />
+          <resourcearea amount="2" ref="sphere_medium_ice_medium_veryfast" />
+          <resourcearea amount="1" ref="sphere_medium_nividium_low_average" />
+        </resourceareas>
+        <area sunlight="2.8" economy="0.8" security="0.8" />
+        <worlds>
+          <world part="planet001c" />
+        </worlds>
+        <system />
+      </properties>
+    </dataset>
+    <dataset macro="coe_SE_c002_s002_macro">
+      <properties>
+        <identification name="{94898927,9}" description="{94898927,10}" />
+        <resourceareas>
+          <resourcearea amount="3" ref="sphere_large_rawscrap_high_veryslow" />
+          <resourcearea amount="6" ref="sphere_small_rawscrap_medium_average" />
+          <resourcearea amount="9" ref="sphere_small_rawscrap_low_veryfast" />
+          <resourcearea amount="3" ref="sphere_small_rawkhaakscrap_medium_average" />
+        </resourceareas>
+        <area sunlight="1.8" economy="0.8" security="0.8" />
+        <system />
+      </properties>
+    </dataset>
+    <dataset macro="coe_SE_c002_s003_macro">
+      <properties>
+        <identification name="{94898927,11}" description="{94898927,12}" />
+        <resourceareas>
+          <resourcearea amount="6" ref="sphere_large_helium_veryhigh_average" />
+          <resourcearea amount="4" ref="sphere_medium_helium_high_veryfast" />
+          <resourcearea amount="6" ref="sphere_large_hydrogen_veryhigh_average" />
+          <resourcearea amount="4" ref="sphere_medium_hydrogen_high_veryfast" />
+          <resourcearea amount="6" ref="sphere_large_methane_veryhigh_average" />
+          <resourcearea amount="4" ref="sphere_medium_methane_high_veryfast" />
+          <resourcearea amount="6" ref="sphere_large_ore_veryhigh_average" />
+          <resourcearea amount="4" ref="sphere_medium_ore_high_veryfast" />
+          <resourcearea amount="6" ref="sphere_large_silicon_veryhigh_average" />
+          <resourcearea amount="4" ref="sphere_medium_silicon_high_veryfast" />
+          <resourcearea amount="6" ref="sphere_large_ice_veryhigh_average" />
+          <resourcearea amount="4" ref="sphere_medium_ice_veryhigh_veryfast" />
+          <resourcearea amount="2" ref="sphere_medium_nividium_medium_average" />
+        </resourceareas>
+        <area sunlight="2.0" economy="0.8" security="0.8" />
+        <worlds>
+          <world part="sphere003" />
+        </worlds>
+        <system />
+      </properties>
+    </dataset>
+    <dataset macro="coe_CL_c003_macro">
+      <properties>
+        <identification name="{94898927,13}" description="{94898927,14}" image="enc_cluster404" />
+        <area factionlogic="false" />
+        <system>
+          <space environment="{1042,12011}(Clear Space)" />
+          <suns>
+            <sun class="{1042,13021}(Yellow Dwarf)" />
+            <sun class="{1042,13181}(Neutron Star)" />
+          </suns>
+        </system>
+      </properties>
+    </dataset>
+    <dataset macro="coe_SE_c003_s001_macro">
+      <properties>
+        <identification name="{94898927,15}" description="{94898927,16}" />
+        <area sunlight="9.99" economy="0.8" security="0.8" />
+        <system />
+      </properties>
+    </dataset>
+    <dataset macro="coe_SE_Cluster_29_s001_macro">
+      <properties>
+        <identification name="{94898927,17}" description="{94898927,18}" image="enc_cluster01" />
+        <resourceareas>
+        <resourcearea amount="2" ref="sphere_medium_helium_medium_veryslow" />
+        <resourcearea amount="2" ref="sphere_medium_hydrogen_medium_veryslow" />
+        <resourcearea amount="1" ref="sphere_medium_methane_medium_veryslow" />
+        <resourcearea amount="1" ref="sphere_tiny_ore_high_slow" />
+        <resourcearea amount="1" ref="sphere_tiny_ore_medium_average" />
+        <resourcearea amount="1" ref="sphere_tiny_ore_low_fast" />
+        <resourcearea amount="2" ref="sphere_tiny_silicon_high_slow" />
+        <resourcearea amount="3" ref="sphere_tiny_silicon_medium_average" />
+        <resourcearea amount="1" ref="sphere_tiny_silicon_low_fast" />
+        <resourcearea amount="2" ref="sphere_tiny_ice_medium_average" />
+        <resourcearea amount="1" ref="sphere_tiny_ice_low_fast" />
+        </resourceareas>
+        <area sunlight="2.2" economy="0.8" security="0.8" factionlogic="true" tags="allowrandomanomaly" />
+        <system />
+      </properties>
+    </dataset>
+  </add>
+</diff>

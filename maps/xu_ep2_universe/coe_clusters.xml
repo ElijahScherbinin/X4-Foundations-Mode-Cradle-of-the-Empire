@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="utf-8"?>
+<macros>
+  <macro name="coe_CL_c001_macro" class="cluster">
+    <component ref="standardcluster" />
+    <connections>
+      <connection name="coe_SE_c001_s001_connection" ref="sectors">
+        <offset>
+          <position x="0" y="0" z="0" />
+        </offset>
+        <macro ref="coe_SE_c001_s001_macro" connection="cluster" />
+      </connection>
+      <connection ref="content">
+        <macro>
+          <component connection="space" ref="Cluster_02" />
+        </macro>
+      </connection>
+    </connections>
+  </macro>
+  <macro name="coe_CL_c002_macro" class="cluster">
+    <component ref="standardcluster" />
+    <connections>
+      <connection name="coe_SE_c002_s001_connection" ref="sectors">
+        <offset>
+          <position x="-1000000" y="0" z="1000000" />
+        </offset>
+        <macro ref="coe_SE_c002_s001_macro" connection="cluster" />
+      </connection>
+      <connection name="c002_s001_r001_coe_re_resouces_hash_33249715_connection" ref="regions">
+        <offset>
+          <position x="-1000000" y="-5000" z="1000000" />
+        </offset>
+        <macro name="c002_s001_r001_coe_re_resouces_hash_33249715_macro">
+          <component connection="cluster" ref="standardregion" />
+          <properties>
+            <region ref="coe_re_resouces_hash_33249715" />
+          </properties>
+        </macro>
+      </connection>
+      <connection name="coe_SE_c002_s002_connection" ref="sectors">
+        <offset>
+          <position x="-1000000" y="0" z="-1000000" />
+        </offset>
+        <macro ref="coe_SE_c002_s002_macro" connection="cluster" />
+      </connection>
+      <connection name="c002_s002_r001_coe_re_scrap_hash_75726667_connection" ref="regions">
+        <offset>
+          <position x="-1028947" y="-10000" z="-1013158" />
+        </offset>
+        <macro name="c002_s002_r001_coe_re_scrap_hash_75726667_macro">
+          <component connection="cluster" ref="standardregion" />
+          <properties>
+            <region ref="coe_re_scrap_hash_75726667" />
+          </properties>
+        </macro>
+      </connection>
+      <connection name="coe_SE_c002_s003_connection" ref="sectors">
+        <offset>
+          <position x="1000000" y="0" z="0" />
+        </offset>
+        <macro ref="coe_SE_c002_s003_macro" connection="cluster" />
+      </connection>
+      <connection name="c002_s003_r001_coe_re_resoucesmain_hash_33249715_connection" ref="regions">
+        <offset>
+          <position x="1000000" y="-10000" z="0" />
+        </offset>
+        <macro name="c002_s003_r001_coe_re_resoucesmain_hash_33249715_macro">
+          <component connection="cluster" ref="standardregion" />
+          <properties>
+            <region ref="coe_re_resoucesmain_hash_33249715" />
+          </properties>
+        </macro>
+      </connection>
+      <!-- Супермагистрали вместо внутрикластерных ускорителей.
+           Двери: пара «зона ускорителя» (финиш) + «зона старта»
+           (смещена 10 км поперёк оси). Привязка по ванильной семантике:
+           ref=entrypoint -> зона СТАРТА (exitpoint1 зоны),
+           ref=exitpoint -> зона ФИНИША (entrypoint1 зоны).
+           A: s001.z031/z010 <-> s002.z032/z011
+           B: s001.z032/z011 <-> s003.z030/z010
+           C: s002.z033/z021 <-> s003.z031/z020 -->
+      <connection name="coe_SH_c002_s001_s002_connection" ref="sechighways">
+        <offset>
+          <position x="-999318" y="0" z="-9055" />
+        </offset>
+        <macro ref="coe_SH_c002_s001_s002_macro" connection="cluster">
+          <connections>
+            <connection ref="entrypoint">
+              <macro path="../../coe_SE_c002_s001_connection/coe_ZO_c002_s001_z031_connection" connection="exitpoint1" />
+            </connection>
+            <connection ref="exitpoint">
+              <macro path="../../coe_SE_c002_s002_connection/coe_ZO_c002_s002_z011_connection" connection="entrypoint1" />
+            </connection>
+          </connections>
+        </macro>
+      </connection>
+      <connection name="coe_SH_c002_s002_s001_connection" ref="sechighways">
+        <offset>
+          <position x="-989318" y="0" z="-9127" />
+        </offset>
+        <macro ref="coe_SH_c002_s002_s001_macro" connection="cluster">
+          <connections>
+            <connection ref="entrypoint">
+              <macro path="../../coe_SE_c002_s002_connection/coe_ZO_c002_s002_z032_connection" connection="exitpoint1" />
+            </connection>
+            <connection ref="exitpoint">
+              <macro path="../../coe_SE_c002_s001_connection/coe_ZO_c002_s001_z010_connection" connection="entrypoint1" />
+            </connection>
+          </connections>
+        </macro>
+      </connection>
+      <connection name="coe_SH_c002_s001_s003_connection" ref="sechighways">
+        <offset>
+          <position x="-986" y="0" z="489791" />
+        </offset>
+        <macro ref="coe_SH_c002_s001_s003_macro" connection="cluster">
+          <connections>
+            <connection ref="entrypoint">
+              <macro path="../../coe_SE_c002_s001_connection/coe_ZO_c002_s001_z032_connection" connection="exitpoint1" />
+            </connection>
+            <connection ref="exitpoint">
+              <macro path="../../coe_SE_c002_s003_connection/coe_ZO_c002_s003_z010_connection" connection="entrypoint1" />
+            </connection>
+          </connections>
+        </macro>
+      </connection>
+      <connection name="coe_SH_c002_s003_s001_connection" ref="sechighways">
+        <offset>
+          <position x="3259" y="0" z="498846" />
+        </offset>
+        <macro ref="coe_SH_c002_s003_s001_macro" connection="cluster">
+          <connections>
+            <connection ref="entrypoint">
+              <macro path="../../coe_SE_c002_s003_connection/coe_ZO_c002_s003_z030_connection" connection="exitpoint1" />
+            </connection>
+            <connection ref="exitpoint">
+              <macro path="../../coe_SE_c002_s001_connection/coe_ZO_c002_s001_z011_connection" connection="entrypoint1" />
+            </connection>
+          </connections>
+        </macro>
+      </connection>
+      <connection name="coe_SH_c002_s002_s003_connection" ref="sechighways">
+        <offset>
+          <position x="2171" y="0" z="-502232" />
+        </offset>
+        <macro ref="coe_SH_c002_s002_s003_macro" connection="cluster">
+          <connections>
+            <connection ref="entrypoint">
+              <macro path="../../coe_SE_c002_s002_connection/coe_ZO_c002_s002_z033_connection" connection="exitpoint1" />
+            </connection>
+            <connection ref="exitpoint">
+              <macro path="../../coe_SE_c002_s003_connection/coe_ZO_c002_s003_z020_connection" connection="entrypoint1" />
+            </connection>
+          </connections>
+        </macro>
+      </connection>
+      <connection name="coe_SH_c002_s003_s002_connection" ref="sechighways">
+        <offset>
+          <position x="-2171" y="0" z="-493223" />
+        </offset>
+        <macro ref="coe_SH_c002_s003_s002_macro" connection="cluster">
+          <connections>
+            <connection ref="entrypoint">
+              <macro path="../../coe_SE_c002_s003_connection/coe_ZO_c002_s003_z031_connection" connection="exitpoint1" />
+            </connection>
+            <connection ref="exitpoint">
+              <macro path="../../coe_SE_c002_s002_connection/coe_ZO_c002_s002_z021_connection" connection="entrypoint1" />
+            </connection>
+          </connections>
+        </macro>
+      </connection>
+      <connection ref="content">
+        <macro>
+          <component connection="space" ref="Cluster_01" />
+        </macro>
+      </connection>
+    </connections>
+  </macro>
+  <macro name="coe_CL_c003_macro" class="cluster">
+    <component ref="standardcluster" />
+    <connections>
+      <connection name="coe_SE_c003_s001_connection" ref="sectors">
+        <offset>
+          <position x="0" y="0" z="0" />
+        </offset>
+        <macro ref="coe_SE_c003_s001_macro" connection="cluster" />
+      </connection>
+      <connection ref="content">
+        <macro>
+          <component connection="space" ref="Cluster_405" />
+        </macro>
+      </connection>
+    </connections>
+  </macro>
+</macros>

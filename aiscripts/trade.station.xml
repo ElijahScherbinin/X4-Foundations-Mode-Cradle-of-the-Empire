@@ -1,0 +1,22 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<diff>
+  <!-- Налоговый хук #2: станционная автоторговля (основной поток экономики).
+       this.station продаёт $finalamount единиц $tradeware покупателю
+       $finalbuyoffer.buyer; после успешного execute_trade запись в
+       global.$QZ_Tax_Log для md/qz_tax_system.xml. -->
+  <add sel="/aiscript/attention/actions/do_if[@value='$selloffer.exists']/execute_trade" pos="after">
+    <do_if value="$traderesult and @$finalbuyoffer.unitprice and this.station.owner != faction.player and this.station.sector.owner == faction.player">
+      <do_if value="not global.$QZ_Tax_Log?">
+        <set_value name="global.$QZ_Tax_Log" exact="[[this.station, @$finalbuyoffer.unitprice * $finalamount, $tradeware.name, player.age]]"/>
+      </do_if>
+      <do_else>
+        <create_list name="$QZTaxEntryS"/>
+        <append_to_list name="$QZTaxEntryS" exact="this.station"/>
+        <append_to_list name="$QZTaxEntryS" exact="@$finalbuyoffer.unitprice * $finalamount"/>
+        <append_to_list name="$QZTaxEntryS" exact="$tradeware.name"/>
+        <append_to_list name="$QZTaxEntryS" exact="player.age"/>
+        <append_to_list name="global.$QZ_Tax_Log" exact="$QZTaxEntryS"/>
+      </do_else>
+    </do_if>
+  </add>
+</diff>

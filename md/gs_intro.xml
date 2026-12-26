@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<diff xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="md.xsd">
+  <!-- Gamestart "Wayward Scion": открываем на карте наш сектор
+       coe_SE_Cluster_29_s001 (Имперский предел II): добавляем его в
+       $InitialMap (сектор известен с самого старта) и в
+       UncoverAllStations (все станции сектора видны). Оригинальные
+       списки сохранены. -->
+  <replace sel="/mdscript/cues/cue[@name='Start']/actions/set_value[@name='$InitialMap']">
+    <set_value name="$InitialMap" exact="[macro.cluster_29_sector001_macro,
+                                         macro.cluster_29_sector002_macro,
+                                         macro.cluster_14_sector001_macro,
+                                         macro.cluster_07_sector001_macro,
+                                         macro.cluster_08_sector001_macro,
+                                         macro.cluster_34_sector001_macro,
+                                         macro.cluster_13_sector001_macro,
+                                         macro.cluster_12_sector001_macro,
+                                         macro.coe_SE_c001_s001_macro,
+                                         macro.coe_SE_Cluster_29_s001_macro]"/>
+  </replace>
+  <replace sel="/mdscript/cues/cue[@name='Start']/actions/run_actions[@ref='md.LIB_Generic.UncoverMap_SectorsAndGates']/param[@name='UncoverAllStations']">
+    <param name="UncoverAllStations" value="[macro.cluster_29_sector001_macro,
+                                             macro.cluster_29_sector002_macro,
+                                             macro.cluster_14_sector001_macro,
+                                             macro.cluster_07_sector001_macro,
+                                             macro.coe_SE_c001_s001_macro,
+                                             macro.coe_SE_Cluster_29_s001_macro]"/>
+  </replace>
+</diff>

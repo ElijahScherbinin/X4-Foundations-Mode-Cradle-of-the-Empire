@@ -1,0 +1,633 @@
+<?xml version="1.0" encoding="utf-8"?>
+<macros>
+  <macro name="coe_SE_c001_s001_macro" class="sector">
+    <component ref="standardsector" />
+    <connections>
+      <connection name="coe_ZO_c001_s001_z006_connection" ref="zones">
+        <offset>
+          <position x="45571.9921875" y="0" z="108137.7109375" />
+        </offset>
+        <macro ref="coe_ZO_c001_s001_z006_macro" connection="sector" />
+      </connection>
+      <connection name="coe_ZO_c001_s001_z007_connection" ref="zones">
+        <offset>
+          <position x="89982.4921875" y="0" z="-100098.1640625" />
+        </offset>
+        <macro ref="coe_ZO_c001_s001_z007_macro" connection="sector" />
+      </connection>
+      <connection name="coe_ZO_c001_s001_z008_hightway_connection" ref="zonehighways">
+        <offset>
+          <position x="62853.703125" y="0" z="-7190.8930664062" />
+        </offset>
+        <macro ref="coe_ZOH_c001_s001_hightway_002_macro" connection="sector">
+          <connections>
+            <connection ref="entrypoint">
+              <macro path="../../coe_ZO_c001_s001_z006_connection" connection="Highway02Connection01_gate" />
+            </connection>
+            <connection ref="exitpoint">
+              <macro path="../../coe_ZO_c001_s001_z007_connection" connection="Highway02Connection02_gate" />
+            </connection>
+          </connections>
+        </macro>
+      </connection>
+      <connection name="coe_ZO_c001_s001_z009_hightway_connection" ref="zonehighways">
+        <offset>
+          <position x="55265.83203125" y="0" z="-6267.576171875" />
+        </offset>
+        <macro ref="coe_ZOH_c001_s001_hightway_001_macro" connection="sector">
+          <connections>
+            <connection ref="exitpoint">
+              <macro path="../../coe_ZO_c001_s001_z006_connection" connection="Highway01Connection02_gate" />
+            </connection>
+            <connection ref="entrypoint">
+              <macro path="../../coe_ZO_c001_s001_z007_connection" connection="Highway01Connection01_gate" />
+            </connection>
+          </connections>
+        </macro>
+      </connection>
+      <connection name="coe_ZO_c001_s001_z013_connection" ref="zones">
+        <offset>
+          <position x="-90909" y="0" z="0" />
+        </offset>
+        <macro ref="coe_ZO_c001_s001_z013_macro" connection="sector" />
+      </connection>
+      <connection name="coe_ZO_c001_s001_z019_connection" ref="zones">
+        <offset>
+          <position x="39501" y="0" z="20000" />
+        </offset>
+        <macro ref="coe_ZO_c001_s001_z019_macro" connection="sector" />
+      </connection>
+      <connection name="coe_ZO_c001_s001_z020_connection" ref="zones">
+        <offset>
+          <position x="-80909" y="0" z="20000" />
+        </offset>
+        <macro ref="coe_ZO_c001_s001_z020_macro" connection="sector" />
+      </connection>
+      <connection name="coe_ZO_c001_s001_z021_connection" ref="zones">
+        <offset>
+          <position x="-80909" y="0" z="-20000" />
+        </offset>
+        <macro ref="coe_ZO_c001_s001_z021_macro" connection="sector" />
+      </connection>
+      <connection name="coe_ZO_c001_s001_z022_connection" ref="zones">
+        <offset>
+          <position x="39501" y="0" z="-20000" />
+        </offset>
+        <macro ref="coe_ZO_c001_s001_z022_macro" connection="sector" />
+      </connection>
+      <!-- Горизонтальная пара коридор <-> врата z013: FORWARD по +Z
+           (курс на запад, право = +Z), REVERSE по -Z. Коннекты: свободные
+           пары Highway03/04. -->
+      <connection name="coe_ZO_c001_s001_z019_hightway_connection" ref="zonehighways">
+        <offset>
+          <position x="-20704" y="0" z="20000" />
+        </offset>
+        <macro ref="coe_ZOH_c001_s001_hightway_003_macro" connection="sector">
+          <connections>
+            <connection ref="entrypoint">
+              <macro path="../../coe_ZO_c001_s001_z019_connection" connection="Highway03Connection01_gate" />
+            </connection>
+            <connection ref="exitpoint">
+              <macro path="../../coe_ZO_c001_s001_z020_connection" connection="Highway03Connection02_gate" />
+            </connection>
+          </connections>
+        </macro>
+      </connection>
+      <connection name="coe_ZO_c001_s001_z021_hightway_connection" ref="zonehighways">
+        <offset>
+          <position x="-20704" y="0" z="-20000" />
+        </offset>
+        <macro ref="coe_ZOH_c001_s001_hightway_004_macro" connection="sector">
+          <connections>
+            <connection ref="entrypoint">
+              <macro path="../../coe_ZO_c001_s001_z021_connection" connection="Highway04Connection01_gate" />
+            </connection>
+            <connection ref="exitpoint">
+              <macro path="../../coe_ZO_c001_s001_z022_connection" connection="Highway04Connection02_gate" />
+            </connection>
+          </connections>
+        </macro>
+      </connection>
+      <connection name="coe_ZO_c001_s001_z014_connection" ref="zones">
+        <offset>
+          <position x="-111804" y="0" z="0" />
+        </offset>
+        <macro ref="coe_ZO_c001_s001_z014_macro" connection="sector" />
+      </connection>
+      <connection name="coe_ZO_c001_s001_z015_connection" ref="zones">
+        <offset>
+          <position x="0" y="0" z="0" />
+        </offset>
+        <macro ref="coe_ZO_c001_s001_z015_macro" connection="sector" />
+      </connection>
+      <connection name="coe_ZO_c001_s001_z016_connection" ref="zones">
+        <offset>
+          <position x="111804" y="0" z="0" />
+        </offset>
+        <macro ref="coe_ZO_c001_s001_z016_macro" connection="sector" />
+      </connection>
+      <connection name="coe_ZO_c001_s001_z017_connection" ref="zones">
+        <offset>
+          <position x="-111804" y="0" z="111804" />
+        </offset>
+        <macro ref="coe_ZO_c001_s001_z017_macro" connection="sector" />
+      </connection>
+      <connection name="coe_ZO_c001_s001_z018_connection" ref="zones">
+        <offset>
+          <position x="0" y="0" z="111804" />
+        </offset>
+        <macro ref="coe_ZO_c001_s001_z018_macro" connection="sector" />
+      </connection>
+    </connections>
+  </macro>
+  <macro name="coe_SE_c002_s001_macro" class="sector">
+    <component ref="standardsector" />
+    <connections>
+      <connection name="coe_ZO_c002_s001_z010_connection" ref="zones">
+        <offset>
+          <position x="11364" y="0" z="-225000" />
+        </offset>
+        <macro ref="coe_ZO_c002_s001_z010_macro" connection="sector" />
+      </connection>
+      <connection name="coe_ZO_c002_s001_z011_connection" ref="zones">
+        <offset>
+          <position x="184091" y="0" z="-122727" />
+        </offset>
+        <macro ref="coe_ZO_c002_s001_z011_macro" connection="sector" />
+      </connection>
+      <connection name="coe_ZO_c002_s001_z031_connection" ref="zones">
+        <offset>
+          <position x="1364.3" y="0" z="-224927.5" />
+        </offset>
+        <macro ref="coe_ZO_c002_s001_z031_macro" connection="sector" />
+      </connection>
+      <connection name="coe_ZO_c002_s001_z032_connection" ref="zones">
+        <offset>
+          <position x="179847" y="0" z="-131781.7" />
+        </offset>
+        <macro ref="coe_ZO_c002_s001_z032_macro" connection="sector" />
+      </connection>
+      <connection name="coe_ZO_c002_s001_z012_connection" ref="zones">
+        <offset>
+          <position x="-150000" y="0" z="-150000" />
+        </offset>
+        <macro ref="coe_ZO_c002_s001_z012_macro" connection="sector" />
+      </connection>
+      <connection name="coe_ZO_c002_s001_z013_connection" ref="zones">
+        <offset>
+          <position x="0" y="0" z="-150000" />
+        </offset>
+        <macro ref="coe_ZO_c002_s001_z013_macro" connection="sector" />
+      </connection>
+      <connection name="coe_ZO_c002_s001_z014_connection" ref="zones">
+        <offset>
+          <position x="150000" y="0" z="-150000" />
+        </offset>
+        <macro ref="coe_ZO_c002_s001_z014_macro" connection="sector" />
+      </connection>
+      <connection name="coe_ZO_c002_s001_z015_connection" ref="zones">
+        <offset>
+          <position x="-150000" y="0" z="0" />
+        </offset>
+        <macro ref="coe_ZO_c002_s001_z015_macro" connection="sector" />
+      </connection>
+      <connection name="coe_ZO_c002_s001_z016_connection" ref="zones">
+        <offset>
+          <position x="0" y="0" z="0" />
+        </offset>
+        <macro ref="coe_ZO_c002_s001_z016_macro" connection="sector" />
+      </connection>
+      <connection name="coe_ZO_c002_s001_z017_connection" ref="zones">
+        <offset>
+          <position x="150000" y="0" z="0" />
+        </offset>
+        <macro ref="coe_ZO_c002_s001_z017_macro" connection="sector" />
+      </connection>
+      <connection name="coe_ZO_c002_s001_z018_connection" ref="zones">
+        <offset>
+          <position x="-150000" y="0" z="150000" />
+        </offset>
+        <macro ref="coe_ZO_c002_s001_z018_macro" connection="sector" />
+      </connection>
+      <connection name="coe_ZO_c002_s001_z019_connection" ref="zones">
+        <offset>
+          <position x="0" y="0" z="150000" />
+        </offset>
+        <macro ref="coe_ZO_c002_s001_z019_macro" connection="sector" />
+      </connection>
+      <connection name="coe_ZO_c002_s001_z020_connection" ref="zones">
+        <offset>
+          <position x="150000" y="0" z="150000" />
+        </offset>
+        <macro ref="coe_ZO_c002_s001_z020_macro" connection="sector" />
+      </connection>
+      <!-- Транзитные дуги Трон: воронки SH Гнев <-> Радость (прогиб 30 км) -->
+      <connection name="coe_ZO_c002_s001_z010_z032_hightway_connection" ref="zonehighways">
+        <offset>
+          <position x="95608" y="0" z="-175891" />
+        </offset>
+        <macro ref="coe_ZOH_c002_s001_01_macro" connection="sector">
+          <connections>
+            <connection ref="entrypoint">
+              <macro path="../../coe_ZO_c002_s001_z010_connection" connection="Highway01Connection01_gate" />
+            </connection>
+            <connection ref="exitpoint">
+              <macro path="../../coe_ZO_c002_s001_z032_connection" connection="Highway01Connection02_gate" />
+            </connection>
+          </connections>
+        </macro>
+      </connection>
+      <connection name="coe_ZO_c002_s001_z011_z031_hightway_connection" ref="zonehighways">
+        <offset>
+          <position x="90458" y="0" z="-172779" />
+        </offset>
+        <macro ref="coe_ZOH_c002_s001_02_macro" connection="sector">
+          <connections>
+            <connection ref="entrypoint">
+              <macro path="../../coe_ZO_c002_s001_z011_connection" connection="Highway02Connection01_gate" />
+            </connection>
+            <connection ref="exitpoint">
+              <macro path="../../coe_ZO_c002_s001_z031_connection" connection="Highway02Connection02_gate" />
+            </connection>
+          </connections>
+        </macro>
+      </connection>
+    </connections>
+  </macro>
+  <macro name="coe_SE_c002_s002_macro" class="sector">
+    <component ref="standardsector" />
+    <connections>
+      <connection name="coe_ZO_c002_s002_z010_connection" ref="zones">
+        <offset>
+          <position x="152273" y="0" z="-122727" />
+        </offset>
+        <macro ref="coe_ZO_c002_s002_z010_macro" connection="sector" />
+      </connection>
+      <connection name="coe_ZO_c002_s002_z011_connection" ref="zones">
+        <offset>
+          <position x="0" y="0" z="206818" />
+        </offset>
+        <macro ref="coe_ZO_c002_s002_z011_macro" connection="sector" />
+      </connection>
+      <connection name="coe_ZO_c002_s002_z021_connection" ref="zones">
+        <offset>
+          <position x="179546" y="0" z="106818" />
+        </offset>
+        <macro ref="coe_ZO_c002_s002_z021_macro" connection="sector" />
+      </connection>
+      <connection name="coe_ZO_c002_s002_z032_connection" ref="zones">
+        <offset>
+          <position x="9999.7" y="0" z="206745.5" />
+        </offset>
+        <macro ref="coe_ZO_c002_s002_z032_macro" connection="sector" />
+      </connection>
+      <connection name="coe_ZO_c002_s002_z033_connection" ref="zones">
+        <offset>
+          <position x="183887.9" y="0" z="97809.8" />
+        </offset>
+        <macro ref="coe_ZO_c002_s002_z033_macro" connection="sector" />
+      </connection>
+      <connection name="coe_ZO_c002_s002_z022_connection" ref="zones">
+        <offset>
+          <position x="-150000" y="0" z="-150000" />
+        </offset>
+        <macro ref="coe_ZO_c002_s002_z022_macro" connection="sector" />
+      </connection>
+      <connection name="coe_ZO_c002_s002_z023_connection" ref="zones">
+        <offset>
+          <position x="0" y="0" z="-150000" />
+        </offset>
+        <macro ref="coe_ZO_c002_s002_z023_macro" connection="sector" />
+      </connection>
+      <connection name="coe_ZO_c002_s002_z024_connection" ref="zones">
+        <offset>
+          <position x="150000" y="0" z="-150000" />
+        </offset>
+        <macro ref="coe_ZO_c002_s002_z024_macro" connection="sector" />
+      </connection>
+      <connection name="coe_ZO_c002_s002_z025_connection" ref="zones">
+        <offset>
+          <position x="-150000" y="0" z="0" />
+        </offset>
+        <macro ref="coe_ZO_c002_s002_z025_macro" connection="sector" />
+      </connection>
+      <connection name="coe_ZO_c002_s002_z026_connection" ref="zones">
+        <offset>
+          <position x="0" y="0" z="0" />
+        </offset>
+        <macro ref="coe_ZO_c002_s002_z026_macro" connection="sector" />
+      </connection>
+      <connection name="coe_ZO_c002_s002_z027_connection" ref="zones">
+        <offset>
+          <position x="150000" y="0" z="0" />
+        </offset>
+        <macro ref="coe_ZO_c002_s002_z027_macro" connection="sector" />
+      </connection>
+      <connection name="coe_ZO_c002_s002_z028_connection" ref="zones">
+        <offset>
+          <position x="-150000" y="0" z="150000" />
+        </offset>
+        <macro ref="coe_ZO_c002_s002_z028_macro" connection="sector" />
+      </connection>
+      <connection name="coe_ZO_c002_s002_z029_connection" ref="zones">
+        <offset>
+          <position x="0" y="0" z="150000" />
+        </offset>
+        <macro ref="coe_ZO_c002_s002_z029_macro" connection="sector" />
+      </connection>
+      <connection name="coe_ZO_c002_s002_z030_connection" ref="zones">
+        <offset>
+          <position x="150000" y="0" z="150000" />
+        </offset>
+        <macro ref="coe_ZO_c002_s002_z030_macro" connection="sector" />
+      </connection>
+      <connection name="coe_ZO_c002_s002_z031_connection" ref="zones">
+        <offset>
+          <position x="-120455" y="0" z="-79545" />
+        </offset>
+        <macro ref="coe_ZO_c002_s002_z031_macro" connection="sector" />
+      </connection>
+      <!-- Транзитные дуги Гнев: воронки SH Трон <-> Радость (прогиб 30 км) -->
+      <connection name="coe_ZO_c002_s002_z011_z033_hightway_connection" ref="zonehighways">
+        <offset>
+          <position x="91942" y="0" z="149814" />
+        </offset>
+        <macro ref="coe_ZOH_c002_s002_01_macro" connection="sector">
+          <connections>
+            <connection ref="entrypoint">
+              <macro path="../../coe_ZO_c002_s002_z011_connection" connection="Highway01Connection01_gate" />
+            </connection>
+            <connection ref="exitpoint">
+              <macro path="../../coe_ZO_c002_s002_z033_connection" connection="Highway01Connection02_gate" />
+            </connection>
+          </connections>
+        </macro>
+      </connection>
+      <connection name="coe_ZO_c002_s002_z021_z032_hightway_connection" ref="zonehighways">
+        <offset>
+          <position x="92527" y="0" z="155684" />
+        </offset>
+        <macro ref="coe_ZOH_c002_s002_02_macro" connection="sector">
+          <connections>
+            <connection ref="entrypoint">
+              <macro path="../../coe_ZO_c002_s002_z021_connection" connection="Highway02Connection01_gate" />
+            </connection>
+            <connection ref="exitpoint">
+              <macro path="../../coe_ZO_c002_s002_z032_connection" connection="Highway02Connection02_gate" />
+            </connection>
+          </connections>
+        </macro>
+      </connection>
+    </connections>
+  </macro>
+  <macro name="coe_SE_c002_s003_macro" class="sector">
+    <component ref="standardsector" />
+    <connections>
+      <connection name="coe_ZO_c002_s003_z010_connection" ref="zones">
+        <offset>
+          <position x="-181818" y="0" z="111364" />
+        </offset>
+        <macro ref="coe_ZO_c002_s003_z010_macro" connection="sector" />
+      </connection>
+      <connection name="coe_ZO_c002_s003_z020_connection" ref="zones">
+        <offset>
+          <position x="-179546" y="0" z="-102273" />
+        </offset>
+        <macro ref="coe_ZO_c002_s003_z020_macro" connection="sector" />
+      </connection>
+      <connection name="coe_ZO_c002_s003_z030_connection" ref="zones">
+        <offset>
+          <position x="-177574" y="0" z="120418.7" />
+        </offset>
+        <macro ref="coe_ZO_c002_s003_z030_macro" connection="sector" />
+      </connection>
+      <connection name="coe_ZO_c002_s003_z031_connection" ref="zones">
+        <offset>
+          <position x="-183887.9" y="0" z="-93264.8" />
+        </offset>
+        <macro ref="coe_ZO_c002_s003_z031_macro" connection="sector" />
+      </connection>
+      <connection name="coe_ZO_c002_s003_z021_connection" ref="zones">
+        <offset>
+          <position x="-150000" y="0" z="-150000" />
+        </offset>
+        <macro ref="coe_ZO_c002_s003_z021_macro" connection="sector" />
+      </connection>
+      <connection name="coe_ZO_c002_s003_z022_connection" ref="zones">
+        <offset>
+          <position x="0" y="0" z="-150000" />
+        </offset>
+        <macro ref="coe_ZO_c002_s003_z022_macro" connection="sector" />
+      </connection>
+      <connection name="coe_ZO_c002_s003_z023_connection" ref="zones">
+        <offset>
+          <position x="150000" y="0" z="-150000" />
+        </offset>
+        <macro ref="coe_ZO_c002_s003_z023_macro" connection="sector" />
+      </connection>
+      <connection name="coe_ZO_c002_s003_z024_connection" ref="zones">
+        <offset>
+          <position x="-150000" y="0" z="0" />
+        </offset>
+        <macro ref="coe_ZO_c002_s003_z024_macro" connection="sector" />
+      </connection>
+      <connection name="coe_ZO_c002_s003_z025_connection" ref="zones">
+        <offset>
+          <position x="0" y="0" z="0" />
+        </offset>
+        <macro ref="coe_ZO_c002_s003_z025_macro" connection="sector" />
+      </connection>
+      <connection name="coe_ZO_c002_s003_z026_connection" ref="zones">
+        <offset>
+          <position x="150000" y="0" z="0" />
+        </offset>
+        <macro ref="coe_ZO_c002_s003_z026_macro" connection="sector" />
+      </connection>
+      <connection name="coe_ZO_c002_s003_z027_connection" ref="zones">
+        <offset>
+          <position x="-150000" y="0" z="150000" />
+        </offset>
+        <macro ref="coe_ZO_c002_s003_z027_macro" connection="sector" />
+      </connection>
+      <connection name="coe_ZO_c002_s003_z028_connection" ref="zones">
+        <offset>
+          <position x="0" y="0" z="150000" />
+        </offset>
+        <macro ref="coe_ZO_c002_s003_z028_macro" connection="sector" />
+      </connection>
+      <connection name="coe_ZO_c002_s003_z029_connection" ref="zones">
+        <offset>
+          <position x="150000" y="0" z="150000" />
+        </offset>
+        <macro ref="coe_ZO_c002_s003_z029_macro" connection="sector" />
+      </connection>
+      <!-- Транзитные дуги Радость: воронки SH Трон <-> Гнев (прогиб 30 км) -->
+      <connection name="coe_ZO_c002_s003_z010_z031_hightway_connection" ref="zonehighways">
+        <offset>
+          <position x="-180583" y="0" z="8001" />
+        </offset>
+        <macro ref="coe_ZOH_c002_s003_01_macro" connection="sector">
+          <connections>
+            <connection ref="entrypoint">
+              <macro path="../../coe_ZO_c002_s003_z010_connection" connection="Highway01Connection01_gate" />
+            </connection>
+            <connection ref="exitpoint">
+              <macro path="../../coe_ZO_c002_s003_z031_connection" connection="Highway01Connection02_gate" />
+            </connection>
+          </connections>
+        </macro>
+      </connection>
+      <connection name="coe_ZO_c002_s003_z020_z030_hightway_connection" ref="zonehighways">
+        <offset>
+          <position x="-176314" y="0" z="10171" />
+        </offset>
+        <macro ref="coe_ZOH_c002_s003_02_macro" connection="sector">
+          <connections>
+            <connection ref="entrypoint">
+              <macro path="../../coe_ZO_c002_s003_z020_connection" connection="Highway02Connection01_gate" />
+            </connection>
+            <connection ref="exitpoint">
+              <macro path="../../coe_ZO_c002_s003_z030_connection" connection="Highway02Connection02_gate" />
+            </connection>
+          </connections>
+        </macro>
+      </connection>
+    </connections>
+  </macro>
+  <macro name="coe_SE_c003_s001_macro" class="sector">
+    <component ref="standardsector" />
+    <connections>
+      <connection name="coe_ZO_c003_s001_z006_connection" ref="zones">
+        <offset>
+          <position x="87121" y="0" z="51768" />
+        </offset>
+        <macro ref="coe_ZO_c003_s001_z006_macro" connection="sector" />
+      </connection>
+      <connection name="coe_ZO_c003_s001_z007_connection" ref="zones">
+        <offset>
+          <position x="-111804" y="0" z="0" />
+        </offset>
+        <macro ref="coe_ZO_c003_s001_z007_macro" connection="sector" />
+      </connection>
+      <connection name="coe_ZO_c003_s001_z008_connection" ref="zones">
+        <offset>
+          <position x="0" y="0" z="0" />
+        </offset>
+        <macro ref="coe_ZO_c003_s001_z008_macro" connection="sector" />
+      </connection>
+      <connection name="coe_ZO_c003_s001_z009_connection" ref="zones">
+        <offset>
+          <position x="111804" y="0" z="0" />
+        </offset>
+        <macro ref="coe_ZO_c003_s001_z009_macro" connection="sector" />
+      </connection>
+      <connection name="coe_ZO_c003_s001_z010_connection" ref="zones">
+        <offset>
+          <position x="-111804" y="0" z="111804" />
+        </offset>
+        <macro ref="coe_ZO_c003_s001_z010_macro" connection="sector" />
+      </connection>
+      <connection name="coe_ZO_c003_s001_z011_connection" ref="zones">
+        <offset>
+          <position x="0" y="0" z="111804" />
+        </offset>
+        <macro ref="coe_ZO_c003_s001_z011_macro" connection="sector" />
+      </connection>
+      <connection name="coe_ZO_c003_s001_z012_connection" ref="zones">
+        <offset>
+          <position x="1263" y="0" z="103535" />
+        </offset>
+        <macro ref="coe_ZO_c003_s001_z012_macro" connection="sector" />
+      </connection>
+      <connection name="coe_ZO_c003_s001_z013_connection" ref="zones">
+        <offset>
+          <position x="70707" y="0" z="-58081" />
+        </offset>
+        <macro ref="coe_ZO_c003_s001_z013_macro" connection="sector" />
+      </connection>
+    </connections>
+  </macro>
+  <macro name="coe_SE_Cluster_29_s001_macro" class="sector">
+    <component ref="standardsector" />
+    <connections>
+      <connection name="coe_ZO_Cluster_29_s001_z010_connection" ref="zones">
+        <offset>
+          <position x="-10405" y="0" z="231503" />
+        </offset>
+        <macro ref="coe_ZO_Cluster_29_s001_z010_macro" connection="sector" />
+      </connection>
+      <connection name="coe_ZO_Cluster_29_s001_z022_connection" ref="zones">
+        <offset>
+          <position x="-7108.7" y="0" z="222061.9" />
+        </offset>
+        <macro ref="coe_ZO_Cluster_29_s001_z022_macro" connection="sector" />
+      </connection>
+      <connection name="coe_ZO_Cluster_29_s001_z011_connection" ref="zones">
+        <offset>
+          <position x="-150000" y="0" z="-150000" />
+        </offset>
+        <macro ref="coe_ZO_Cluster_29_s001_z011_macro" connection="sector" />
+      </connection>
+      <connection name="coe_ZO_Cluster_29_s001_z012_connection" ref="zones">
+        <offset>
+          <position x="0" y="0" z="-150000" />
+        </offset>
+        <macro ref="coe_ZO_Cluster_29_s001_z012_macro" connection="sector" />
+      </connection>
+      <connection name="coe_ZO_Cluster_29_s001_z013_connection" ref="zones">
+        <offset>
+          <position x="150000" y="0" z="-150000" />
+        </offset>
+        <macro ref="coe_ZO_Cluster_29_s001_z013_macro" connection="sector" />
+      </connection>
+      <connection name="coe_ZO_Cluster_29_s001_z014_connection" ref="zones">
+        <offset>
+          <position x="-150000" y="0" z="0" />
+        </offset>
+        <macro ref="coe_ZO_Cluster_29_s001_z014_macro" connection="sector" />
+      </connection>
+      <connection name="coe_ZO_Cluster_29_s001_z015_connection" ref="zones">
+        <offset>
+          <position x="0" y="0" z="0" />
+        </offset>
+        <macro ref="coe_ZO_Cluster_29_s001_z015_macro" connection="sector" />
+      </connection>
+      <connection name="coe_ZO_Cluster_29_s001_z016_connection" ref="zones">
+        <offset>
+          <position x="150000" y="0" z="0" />
+        </offset>
+        <macro ref="coe_ZO_Cluster_29_s001_z016_macro" connection="sector" />
+      </connection>
+      <connection name="coe_ZO_Cluster_29_s001_z017_connection" ref="zones">
+        <offset>
+          <position x="-150000" y="0" z="150000" />
+        </offset>
+        <macro ref="coe_ZO_Cluster_29_s001_z017_macro" connection="sector" />
+      </connection>
+      <connection name="coe_ZO_Cluster_29_s001_z018_connection" ref="zones">
+        <offset>
+          <position x="0" y="0" z="150000" />
+        </offset>
+        <macro ref="coe_ZO_Cluster_29_s001_z018_macro" connection="sector" />
+      </connection>
+      <connection name="coe_ZO_Cluster_29_s001_z019_connection" ref="zones">
+        <offset>
+          <position x="150000" y="0" z="150000" />
+        </offset>
+        <macro ref="coe_ZO_Cluster_29_s001_z019_macro" connection="sector" />
+      </connection>
+      <connection name="coe_ZO_Cluster_29_s001_z020_connection" ref="zones">
+        <offset>
+          <position x="0" y="0" z="0" />
+        </offset>
+        <macro ref="coe_ZO_Cluster_29_s001_z020_macro" connection="sector" />
+      </connection>
+      <connection name="coe_ZO_Cluster_29_s001_z021_connection" ref="zones">
+        <offset>
+          <position x="78000" y="0" z="150000" />
+        </offset>
+        <macro ref="coe_ZO_Cluster_29_s001_z021_macro" connection="sector" />
+      </connection>
+    </connections>
+  </macro>
+</macros>
