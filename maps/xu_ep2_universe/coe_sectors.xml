@@ -53,25 +53,25 @@
 			</connection>
 			<connection name="coe_ZO_c001_s001_z019_connection" ref="zones">
 				<offset>
-					<position x="39501" y="0" z="20000" />
+					<position x="39501" y="0" z="500" />
 				</offset>
 				<macro ref="coe_ZO_c001_s001_z019_macro" connection="sector" />
 			</connection>
 			<connection name="coe_ZO_c001_s001_z020_connection" ref="zones">
 				<offset>
-					<position x="-80909" y="0" z="20000" />
+					<position x="-80909" y="0" z="500" />
 				</offset>
 				<macro ref="coe_ZO_c001_s001_z020_macro" connection="sector" />
 			</connection>
 			<connection name="coe_ZO_c001_s001_z021_connection" ref="zones">
 				<offset>
-					<position x="-80909" y="0" z="-20000" />
+					<position x="-80909" y="0" z="-500" />
 				</offset>
 				<macro ref="coe_ZO_c001_s001_z021_macro" connection="sector" />
 			</connection>
 			<connection name="coe_ZO_c001_s001_z022_connection" ref="zones">
 				<offset>
-					<position x="39501" y="0" z="-20000" />
+					<position x="39501" y="0" z="-500" />
 				</offset>
 				<macro ref="coe_ZO_c001_s001_z022_macro" connection="sector" />
 			</connection>
@@ -80,7 +80,7 @@
            пары Highway03/04. -->
 			<connection name="coe_ZO_c001_s001_z019_hightway_connection" ref="zonehighways">
 				<offset>
-					<position x="-20704" y="0" z="20000" />
+					<position x="-20704" y="0" z="500" />
 				</offset>
 				<macro ref="coe_ZOH_c001_s001_hightway_003_macro" connection="sector">
 					<connections>
@@ -95,7 +95,7 @@
 			</connection>
 			<connection name="coe_ZO_c001_s001_z021_hightway_connection" ref="zonehighways">
 				<offset>
-					<position x="-20704" y="0" z="-20000" />
+					<position x="-20704" y="0" z="-500" />
 				</offset>
 				<macro ref="coe_ZOH_c001_s001_hightway_004_macro" connection="sector">
 					<connections>
