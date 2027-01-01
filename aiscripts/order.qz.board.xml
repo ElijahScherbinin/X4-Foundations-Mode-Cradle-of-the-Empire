@@ -31,14 +31,14 @@
         <input_param name="max" value="5"/>
         <input_param name="step" value="1"/>
       </param>
-      <param name="approach" type="number" default="90" text="{94898945,16}" comment="Pod launch readiness 20-90">
+      <param name="approach" type="number" default="100" text="{94898945,16}" comment="Pod launch readiness 20-100">
         <input_param name="min" value="20"/>
-        <input_param name="max" value="90"/>
+        <input_param name="max" value="100"/>
         <input_param name="step" value="5"/>
       </param>
-      <param name="insertion" type="number" default="90" text="{94898945,17}" comment="Hull cutting start 20-90">
+      <param name="insertion" type="number" default="100" text="{94898945,17}" comment="Hull cutting start 20-100">
         <input_param name="min" value="20"/>
-        <input_param name="max" value="90"/>
+        <input_param name="max" value="100"/>
         <input_param name="step" value="5"/>
       </param>
       <param name="debugchance" type="bool" default="0" advanced="true" text="{1041, 10086}" comment="Print debug output">
@@ -109,9 +109,8 @@
       </do_if>
       <remove_value name="$marinecount"/>
 
-      <!-- 3. Поиск цели: любые корабли кроме принадлежащих игроку,
-           не докованы, в радиусе от центра сектора.
-           Классы и назначения из галочек. -->
+      <!-- 3. Поиск цели: враги и соперники, не докованы, в радиусе от
+           центра сектора. Классы и назначения из галочек. -->
       <label name="findtarget"/>
 
       <set_value name="$target" exact="null"/>
@@ -166,23 +165,17 @@
           <set_value name="$skip" exact="false"/>
           <do_if value="$cand.isplayerowned">
             <set_value name="$skip" exact="true"/>
-            <debug_text text="'QZ board: skip %s (%s): player owned.'.[@$cand.idcode, @$cand.knownname]"/>
-          </do_if>
-          <do_if value="not $skip and not $cand.canbeattacked">
-            <set_value name="$skip" exact="true"/>
-            <debug_text text="'QZ board: skip %s (%s): cannot be attacked.'.[@$cand.idcode, @$cand.knownname]"/>
           </do_if>
           <do_if value="not $skip and @$cand.boardingoperations.count">
             <do_for_each name="$op" in="$cand.boardingoperations">
               <do_if value="$op.attackers.count and not this.assignedcontrolled.hasrelation.enemy.{$op.attackers.{1}.owner}">
                 <set_value name="$skip" exact="true"/>
-                <debug_text text="'QZ board: skip %s (%s): already being boarded by friendly.'.[@$cand.idcode, @$cand.knownname]"/>
               </do_if>
             </do_for_each>
           </do_if>
           <do_if value="not $skip">
             <set_value name="$target" exact="$cand"/>
-            <debug_text text="'QZ board: set target %s %s from loop (owner=%s mayattack=%s canbeattacked=%s hull=%s)'.[@$target.idcode, @$target.knownname, @$target.owner, this.assignedcontrolled.mayattack.{$target}, @$target.canbeattacked, @$target.hullpercentage]"/>
+            <debug_text text="'QZ board: set target %s %s from loop'.[@$target.idcode, @$target.knownname]"/>
           </do_if>
           <remove_value name="$skip"/>
           <remove_value name="$cand"/>
@@ -190,8 +183,7 @@
       </do_all>
       <remove_value name="$candidates"/>
 
-      <do_if value="$target == null">
-        <debug_text text="'QZ board: no eligible targets, waiting.'"/>
+      <do_if value="not $target?">
         <wait exact="30s"/>
         <resume label="findtarget"/>
       </do_if>
@@ -229,12 +221,6 @@
       <do_if value="@$target.boardingoperations.count">
         <resume label="waitoperation"/>
       </do_if>
-      <do_if value="@$target.exists">
-        <debug_text text="'QZ board: wait done, target %s exists operational=%s owner=%s playerowned=%s hull=%s shiporder=%s'.[@$target.idcode, @$target.isoperational, @$target.owner, @$target.isplayerowned, @$target.hullpercentage, if @this.assignedcontrolled.order then this.assignedcontrolled.order.id else 'none']"/>
-      </do_if>
-      <do_else>
-        <debug_text text="'QZ board: wait done, target no longer exists.'"/>
-      </do_else>
 
       <!-- 7. Пополнение десанта при включённой опции и нехватке. -->
       <do_if value="$replenish">

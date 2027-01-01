@@ -19,114 +19,36 @@
         <set_value name="$Behavior" exact="$Pilot.$qz_board_behavior"/>
         <debug_text text="'QZ board md: ship %s, target %s, approach %s, insertion %s, behavior %s'.[@$Ship.idcode, @$Target.idcode, @$Approach, @$Insertion, @$Behavior]"/>
 
-        <do_if value="not @$Target or not @$Ship">
+        <do_if value="not $Target? or not $Ship?">
           <debug_text text="'QZ board md: missing ship or target, aborting.'" filter="error"/>
           <cancel_cue cue="this"/>
         </do_if>
-        <do_else>
-          <create_boarding_operation faction="$Ship.owner" target="$Target" result="$Operation" approach="$Approach" insertion="$Insertion"/>
-          <debug_text text="'QZ board md: operation created: %s'.[ @$Operation ]"/>
-          <do_if value="not @$Operation">
-            <debug_text text="'QZ board md: failed to create boarding operation, aborting.'" filter="error"/>
-            <cancel_cue cue="this"/>
-          </do_if>
-          <do_else>
-            <set_value name="$MarineTiers" exact="entityrole.marine.tiers"/>
 
-            <set_value name="$MarineAmounts" exact="[0,0,0]"/>
-            <set_value name="$Marines" exact="$Ship.people.marines.list"/>
-            <do_all exact="$Marines.count" counter="$i">
-              <set_value name="$TierLevel" exact="entityrole.marine.tier.{$Ship.people.{$Marines.{$i}}.combinedskill}.level"/>
-              <do_all exact="$MarineTiers.count" counter="$k">
-                <do_if value="$TierLevel == $MarineTiers.{$k}">
-                  <set_value name="$MarineAmounts.{$k}" operation="add"/>
-                  <break />
-                </do_if>
-              </do_all>
-            </do_all>
+        <create_boarding_operation faction="$Ship.owner" target="$Target" result="$Operation" approach="$Approach" insertion="$Insertion"/>
+        <debug_text text="'QZ board md: operation created: %s'.[ @$Operation ]"/>
 
-            <add_boarding_attacker attacker="$Ship" operation="$Operation" behavior="$Behavior">
-              <!--Skills match the tiers of marines-->
-              <marines amounts="$MarineAmounts" skills="$MarineTiers"/>
-            </add_boarding_attacker>
-            <debug_text text="'Adding attacker: ' + $Ship + ' ' + $Ship.knownname + ' with marines amounts by tier ' + $MarineAmounts"/>
+        <set_value name="$MarineTiers" exact="entityrole.marine.tiers"/>
 
-            <start_boarding_operation operation="$Operation"/>
-            <debug_text text="'QZ board md: operation started. attackers=' + $Operation.attackers.count + ' allmarinesdispatched=' + $Operation.allmarinesdispatched + ' shipmarines=' + $Ship.people.marines.count"/>
-          </do_else>
-        </do_else>
-      </actions>
-      <cues>
-        <cue name="QZ_Boarding_Status" instantiate="true" checkinterval="10s">
-          <actions>
-            <do_if value="$Operation.exists">
-              <do_if value="$Target.exists">
-                <find_object_component name="$StatusTurrets" object="$Target" class="class.turret" checkoperational="false" multiple="true"/>
-              </do_if>
-              <do_else>
-                <set_value name="$StatusTurrets" exact="[]"/>
-              </do_else>
-              <set_value name="$StatusTurretOp" exact="0"/>
-              <do_all exact="$StatusTurrets.count" counter="$ti">
-                <do_if value="$StatusTurrets.{$ti}.isoperational">
-                  <set_value name="$StatusTurretOp" operation="add"/>
-                </do_if>
-              </do_all>
-              <debug_text text="'QZ board md: status op=' + $Operation + ' phase=' + $Operation.boardingphase + ' ap=' + $Operation.boardingapproachthreshold + ' ins=' + $Operation.boardinginsertionthreshold + ' target=' + @$Target.idcode + ' hull=' + (if $Target.exists then $Target.hullpercentage else -1) + ' owner=' + (if $Target.exists then $Target.owner else 'null') + ' op=' + (if $Target.exists then @$Target.isoperational else false) + ' mayattack=' + (if $Target.exists and $Ship.exists then $Ship.mayattack.{$Target} else false) + ' canbeattacked=' + (if $Target.exists then $Target.canbeattacked else false) + ' turrets=' + $StatusTurretOp + '/' + $StatusTurrets.count + ' dist=' + (if $Target.exists and $Ship.exists then $Ship.distanceto.{$Target} else -1) + ' shipphase=' + (if $Ship.exists then $Ship.boardingbehaviour else 'null') + ' shiporder=' + (if @$Ship.order then $Ship.order.id else 'none') + ' allmarinesdispatched=' + $Operation.allmarinesdispatched + ' attacking=' + $Operation.attackers.count + ' pods=' + $Operation.approachingpods.count + ' inf/fight/killed=' + $Operation.marines.infiltrating.count + '/' + $Operation.marines.fighting.count + '/' + $Operation.marines.killed.count + ' shipmarines=' + (if $Ship.exists then $Ship.people.marines.count else -1)"/>
+        <set_value name="$MarineAmounts" exact="[0,0,0]"/>
+        <set_value name="$Marines" exact="$Ship.people.marines.list"/>
+        <do_all exact="$Marines.count" counter="$i">
+          <set_value name="$TierLevel" exact="entityrole.marine.tier.{$Ship.people.{$Marines.{$i}}.combinedskill}.level"/>
+          <do_all exact="$MarineTiers.count" counter="$k">
+            <do_if value="$TierLevel == $MarineTiers.{$k}">
+              <set_value name="$MarineAmounts.{$k}" operation="add"/>
+              <break />
             </do_if>
-          </actions>
-        </cue>
-        <cue name="QZ_Boarding_Phase_Changed" instantiate="true">
-          <conditions>
-            <event_boarding_phase_changed operation="$Operation"/>
-          </conditions>
-          <actions>
-            <debug_text text="'QZ board md: PHASE ' + event.param3 + ' -> ' + event.param2 + ' op=' + $Operation + ' target=' + @$Target.idcode + ' hull=' + $Target.hullpercentage + ' owner=' + $Target.owner + ' op=' + @$Target.isoperational + ' pods=' + $Operation.approachingpods.count"/>
-          </actions>
-        </cue>
-        <cue name="QZ_Boarding_Signal_MoveToLaunch" instantiate="true">
-          <conditions>
-            <event_object_signalled object="$Target" param="$Operation" param2="'boarding__movetolaunch_boardingpods'"/>
-          </conditions>
-          <actions>
-            <debug_text text="'QZ board md: SIGNAL movetolaunch target=' + @$Target.idcode + ' shiporder=' + (if @$Ship.order then $Ship.order.id else 'none')"/>
-          </actions>
-        </cue>
-        <cue name="QZ_Boarding_Signal_LaunchPods" instantiate="true">
-          <conditions>
-            <event_object_signalled object="$Target" param="$Operation" param2="'boarding__launch_boardingpods'"/>
-          </conditions>
-          <actions>
-            <debug_text text="'QZ board md: SIGNAL launch_boardingpods target=' + @$Target.idcode + ' launcher=' + event.param3.$launcher + ' num=' + event.param3.$nummarineslaunching + ' tiers=' + event.param3.$marinetieramounts"/>
-          </actions>
-        </cue>
-        <cue name="QZ_Boarding_Pod_Started" instantiate="true">
-          <conditions>
-            <event_object_signalled object="$Target" param="$Operation" param2="'boarding__podstarted'"/>
-          </conditions>
-          <actions>
-            <debug_text text="'QZ board md: POD STARTED ' + event.param3 + ' target=' + @$Target.idcode + ' pods=' + $Operation.approachingpods.count"/>
-          </actions>
-        </cue>
-        <cue name="QZ_Boarding_Pod_Attached" instantiate="true">
-          <conditions>
-            <event_object_signalled object="$Target" param="$Operation" param2="'boarding__podattached'"/>
-          </conditions>
-          <actions>
-            <debug_text text="'QZ board md: POD ATTACHED ' + event.param3 + ' target=' + @$Target.idcode + ' inf=' + $Operation.marines.infiltrating.count"/>
-          </actions>
-        </cue>
-        <cue name="QZ_Boarding_Operation_Removed">
-          <conditions>
-            <event_boarding_operation_removed operation="$Operation"/>
-          </conditions>
-          <delay exact="1ms"/>
-          <actions>
-            <debug_text text="'QZ board md: OPERATION REMOVED op=' + event.param + ' target=' + @$Target.idcode + ' targetexists=' + @$Target.exists + ' targetop=' + (if $Target.exists then @$Target.isoperational else false) + ' owner=' + (if $Target.exists then $Target.owner else 'null') + ' playerowned=' + (if $Target.exists then @$Target.isplayerowned else false) + ' hull=' + (if $Target.exists then $Target.hullpercentage else -1) + ' targetmarines=' + (if $Target.exists then $Target.people.marines.count else -1) + ' shipmarines=' + (if $Ship.exists then $Ship.people.marines.count else -1) + ' shiporder=' + (if @$Ship.order then $Ship.order.id else 'none')"/>
-            <cancel_cue cue="parent"/>
-          </actions>
-        </cue>
-      </cues>
+          </do_all>
+        </do_all>
+
+        <add_boarding_attacker attacker="$Ship" operation="$Operation" behavior="$Behavior">
+          <!--Skills match the tiers of marines-->
+          <marines amounts="$MarineAmounts" skills="$MarineTiers"/>
+        </add_boarding_attacker>
+
+        <start_boarding_operation operation="$Operation"/>
+        <debug_text text="'QZ board md: operation started.'"/>
+      </actions>
     </cue>
   </cues>
 </mdscript>
