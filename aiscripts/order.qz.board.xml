@@ -58,6 +58,7 @@
   </interrupts>
   <init>
     <set_order_syncpoint_reached order="this.ship.order"/>
+    <debug_text text="'QZ board settings: sector=%s radius=%s sizes S/M/L/XL=%s/%s/%s/%s purposes T/M/F/B=%s/%s/%s/%s replenish=%s minmarines=%s behavior=%s approach=%s insertion=%s'.[$targetsector.knownname, $radius, $attack_s, $attack_m, $attack_l, $attack_xl, $attack_transport, $attack_mining, $attack_combat, $attack_builder, $replenish, $minmarines, $behavior, $approach, $insertion]" chance="$debugchance"/>
   </init>
   <attention min="unknown">
     <actions>
@@ -98,11 +99,7 @@
       </do_if>
 
       <!-- 2. Без десанта абордаж невозможен. -->
-      <set_value name="$marinetiers" exact="entityrole.marine.tiers"/>
-      <set_value name="$marinecount" exact="0"/>
-      <do_all exact="$marinetiers.count" counter="$ti">
-        <set_value name="$marinecount" operation="add" exact="this.assignedcontrolled.boardingmarines.{$marinetiers.{$ti}}.count"/>
-      </do_all>
+      <set_value name="$marinecount" exact="this.assignedcontrolled.people.marines.count"/>
       <do_if value="$marinecount == 0">
         <debug_text text="'QZ board: no marines on board.'"/>
         <write_to_logbook category="general" title="{94898945,1}" text="{94898945,33}"/>
@@ -188,10 +185,7 @@
 
       <!-- 7. Пополнение десанта при включённой опции и нехватке. -->
       <do_if value="$replenish">
-        <set_value name="$marinecount" exact="0"/>
-        <do_all exact="$marinetiers.count" counter="$ti">
-          <set_value name="$marinecount" operation="add" exact="this.assignedcontrolled.boardingmarines.{$marinetiers.{$ti}}.count"/>
-        </do_all>
+        <set_value name="$marinecount" exact="this.assignedcontrolled.people.marines.count"/>
         <do_if value="$marinecount le $minmarines">
           <debug_text text="'QZ board: marines low, resupplying.'"/>
           <run_script name="'lib.qz.board.resupply'" result="$resupplied">

@@ -111,6 +111,7 @@
     <t id="13">Deploy devices</t>
   </page>
   <page id="94898945" title="QZ Boarding" descr="Player ship commands: board targets in sector" voice="no">
+    <t id="1">Board</t>
     <t id="5">Attack S ships</t>
     <t id="6">Attack M ships</t>
     <t id="7">Attack L ships</t>

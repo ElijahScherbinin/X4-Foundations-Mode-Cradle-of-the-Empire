@@ -58,11 +58,7 @@
         <set_value name="$success" exact="true"/>
 
         <!-- Текущее число морпехов. -->
-        <set_value name="$tiers" exact="entityrole.marine.tiers"/>
-        <set_value name="$count" exact="0"/>
-        <do_all exact="$tiers.count" counter="$ti">
-          <set_value name="$count" operation="add" exact="this.assignedcontrolled.boardingmarines.{$tiers.{$ti}}.count"/>
-        </do_all>
+        <set_value name="$count" exact="this.assignedcontrolled.people.marines.count"/>
 
         <!-- Морпехи станции (crew pool станции - marine role). -->
         <set_value name="$stationmarines" exact="$resupplystation.people.marines.list"/>
@@ -76,17 +72,11 @@
               <set_value name="$picked" operation="add" exact="1"/>
             </do_if>
           </do_all>
-          <set_value name="$before" exact="0"/>
-          <do_all exact="$tiers.count" counter="$ti">
-            <set_value name="$before" operation="add" exact="this.assignedcontrolled.boardingmarines.{$tiers.{$ti}}.count"/>
-          </do_all>
+          <set_value name="$before" exact="$count"/>
           <transfer_people object="this.assignedcontrolled" otherobject="$resupplystation" result="$transferred">
             <existing_people people="$picklist"/>
           </transfer_people>
-          <set_value name="$after" exact="0"/>
-          <do_all exact="$tiers.count" counter="$ti">
-            <set_value name="$after" operation="add" exact="this.assignedcontrolled.boardingmarines.{$tiers.{$ti}}.count"/>
-          </do_all>
+          <set_value name="$after" exact="this.assignedcontrolled.people.marines.count"/>
           <debug_text text="'QZ board resupply: marines %s -> %s (station pool %s).'.[$before, $after, @$stationmarines.count]"/>
           <write_to_logbook category="general" title="{94898945,12}" text="{94898945,30}"/>
           <remove_value name="$need"/>
@@ -98,7 +88,6 @@
           <remove_value name="$stationmarines"/>
         </do_if>
         <remove_value name="$count"/>
-        <remove_value name="$tiers"/>
         <undock ship="this.ship"/>
       </do_if>
       <remove_value name="$resupplystation"/>
