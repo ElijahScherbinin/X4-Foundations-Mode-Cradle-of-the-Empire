@@ -26,7 +26,11 @@
         <input_param name="max" value="225"/>
         <input_param name="step" value="1"/>
       </param>
-      <param name="behavior" type="boardingbehaviour" default="boardingbehaviour.attackescorts" text="{94898945,15}" comment="Behaviour when suppressing target"/>
+      <param name="behavior" type="number" default="1" text="{94898945,15}" comment="1=attack escorts 2=engines 3=turrets 4=disable 5=keep distance">
+        <input_param name="min" value="1"/>
+        <input_param name="max" value="5"/>
+        <input_param name="step" value="1"/>
+      </param>
       <param name="approach" type="number" default="50" text="{94898945,16}" comment="Pod launch readiness 20-90">
         <input_param name="min" value="20"/>
         <input_param name="max" value="90"/>
@@ -58,7 +62,6 @@
   <attention min="unknown">
     <actions>
 
-      <set_command command="command.none"/>
 
       <!-- 1. Списки классов размеров и назначений из галочек. -->
       <set_value name="$sizes" exact="[]"/>
@@ -117,13 +120,13 @@
       <create_list name="$candidates"/>
       <do_all exact="$sizes.count" counter="$si">
         <find_ship name="$foundships" space="$targetsector" multiple="true" checkoperational="true" docked="false" class="$sizes.{$si}" radius="$radius" x="0" z="0">
-          <match_relation_to object="this.assignedcontrolled" relation="foe" comparison="ge"/>
+          <match_relation_to object="this.assignedcontrolled" relation="enemy" comparison="ge"/>
           <append_to_list name="$candidates" exact="$foundships.{$index}"/>
         </find_ship>
       </do_all>
       <do_if value="$purposes.count">
         <find_ship name="$foundships2" space="$targetsector" multiple="true" checkoperational="true" docked="false" class="class.ship" radius="$radius" x="0" z="0">
-          <match_relation_to object="this.assignedcontrolled" relation="foe" comparison="ge"/>
+          <match_relation_to object="this.assignedcontrolled" relation="enemy" comparison="ge"/>
           <do_all exact="$foundships2.count" counter="$fi">
             <do_all exact="$purposes.count" counter="$pi">
               <do_if value="@foundships2.{$fi}.primarypurpose == $purposes.{$pi}">
@@ -174,7 +177,7 @@
 
       <!-- 5. Запрос операции абордажа у md.qz_boarding (инструкции
            create/add/start доступны только в md). -->
-      <signal_objects object="this.assignedcontrolled" param="this.assignedcontrolled" param2="'qz_boarding_start'" param3="table[ $target = $target, $approach = $approach, $insertion = $insertion, $behavior = $behavior ]"/>
+      <signal_objects object="player.galaxy" param="this.assignedcontrolled" param2="'qz_boarding_start'" param3="table[ $target = $target, $approach = $approach, $insertion = $insertion, $behavior = if $behavior == 1 then boardingbehaviour.attackescorts else if $behavior == 2 then boardingbehaviour.targetengines else if $behavior == 3 then boardingbehaviour.targetturrets else if $behavior == 4 then boardingbehaviour.disabletarget else boardingbehaviour.maintaindistance ]"/>
 
       <!-- 6. Ждём исхода операции. -->
       <label name="waitoperation"/>

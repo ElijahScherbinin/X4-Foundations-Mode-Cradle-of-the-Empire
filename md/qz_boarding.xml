@@ -7,10 +7,10 @@
   <cues>
     <cue name="QZ_Boarding_Start" instantiate="true">
       <conditions>
-        <event_object_signalled param2="'qz_boarding_start'"/>
+        <event_object_signalled object="player.galaxy" param2="'qz_boarding_start'"/>
       </conditions>
       <actions>
-        <set_value name="$Ship" exact="event.object"/>
+        <set_value name="$Ship" exact="event.param"/>
         <set_value name="$Params" exact="event.param3"/>
         <set_value name="$Target" exact="$Params.$target"/>
         <set_value name="$Approach" exact="$Params.$approach"/>

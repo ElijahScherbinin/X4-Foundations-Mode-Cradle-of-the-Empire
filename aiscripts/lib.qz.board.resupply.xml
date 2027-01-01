@@ -45,7 +45,6 @@
       <run_script name="'move.generic'" result="$movesuccess">
         <param name="destination" value="$resupplystation"/>
         <param name="activepatrol" value="false"/>
-        <param name="startdocking" value="true"/>
       </run_script>
       <do_if value="not $movesuccess and not this.ship.docked">
         <debug_text text="'QZ board resupply: move failed.'"/>
