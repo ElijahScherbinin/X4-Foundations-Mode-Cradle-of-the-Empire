@@ -51,10 +51,22 @@
         <debug_text text="'QZ board md: operation started. attackers=' + $Operation.attackers.count + ' allmarinesdispatched=' + $Operation.allmarinesdispatched + ' shipmarines=' + $Ship.people.marines.count"/>
       </actions>
       <cues>
-        <cue name="QZ_Boarding_Status" checkinterval="10s">
+        <cue name="QZ_Boarding_Status" instantiate="true" checkinterval="10s">
           <actions>
             <do_if value="$Operation.exists">
-              <debug_text text="'QZ board md: status op=' + $Operation + ' phase=' + $Operation.boardingphase + ' target=' + @$Target.idcode + ' hull=' + (if $Target.exists then $Target.hullpercentage else -1) + ' owner=' + (if $Target.exists then $Target.owner else 'null') + ' op=' + (if $Target.exists then @$Target.isoperational else false) + ' shipphase=' + (if $Ship.exists then $Ship.boardingbehaviour else 'null') + ' shiporder=' + (if @$Ship.order then $Ship.order.id else 'none') + ' allmarinesdispatched=' + $Operation.allmarinesdispatched + ' attacking=' + $Operation.attackers.count + ' pods=' + $Operation.approachingpods.count + ' inf/fight/killed=' + $Operation.marines.infiltrating.count + '/' + $Operation.marines.fighting.count + '/' + $Operation.marines.killed.count + ' shipmarines=' + $Ship.people.marines.count"/>
+              <do_if value="$Target.exists">
+                <find_object_component name="$StatusTurrets" object="$Target" class="class.turret" checkoperational="false" multiple="true"/>
+              </do_if>
+              <do_else>
+                <set_value name="$StatusTurrets" exact="[]"/>
+              </do_else>
+              <set_value name="$StatusTurretOp" exact="0"/>
+              <do_all exact="$StatusTurrets.count" counter="$ti">
+                <do_if value="$StatusTurrets.{$ti}.isoperational">
+                  <set_value name="$StatusTurretOp" operation="add"/>
+                </do_if>
+              </do_all>
+              <debug_text text="'QZ board md: status op=' + $Operation + ' phase=' + $Operation.boardingphase + ' ap=' + $Operation.boardingapproachthreshold + ' ins=' + $Operation.boardinginsertionthreshold + ' target=' + @$Target.idcode + ' hull=' + (if $Target.exists then $Target.hullpercentage else -1) + ' owner=' + (if $Target.exists then $Target.owner else 'null') + ' op=' + (if $Target.exists then @$Target.isoperational else false) + ' mayattack=' + (if $Target.exists and $Ship.exists then $Ship.mayattack.{$Target} else false) + ' canbeattacked=' + (if $Target.exists then $Target.canbeattacked else false) + ' turrets=' + $StatusTurretOp + '/' + $StatusTurrets.count + ' dist=' + (if $Target.exists and $Ship.exists then $Ship.distanceto.{$Target} else -1) + ' shipphase=' + (if $Ship.exists then $Ship.boardingbehaviour else 'null') + ' shiporder=' + (if @$Ship.order then $Ship.order.id else 'none') + ' allmarinesdispatched=' + $Operation.allmarinesdispatched + ' attacking=' + $Operation.attackers.count + ' pods=' + $Operation.approachingpods.count + ' inf/fight/killed=' + $Operation.marines.infiltrating.count + '/' + $Operation.marines.fighting.count + '/' + $Operation.marines.killed.count + ' shipmarines=' + (if $Ship.exists then $Ship.people.marines.count else -1)"/>
             </do_if>
           </actions>
         </cue>
@@ -102,8 +114,9 @@
           <conditions>
             <event_boarding_operation_removed operation="$Operation"/>
           </conditions>
+          <delay exact="1ms"/>
           <actions>
-            <debug_text text="'QZ board md: OPERATION REMOVED op=' + event.param + ' target=' + @$Target.idcode + ' targetexists=' + @$Target.exists + ' targetop=' + (if $Target.exists then @$Target.isoperational else false) + ' owner=' + (if $Target.exists then $Target.owner else 'null') + ' playerowned=' + (if $Target.exists then @$Target.isplayerowned else false) + ' hull=' + (if $Target.exists then $Target.hullpercentage else -1) + ' shipmarines=' + $Ship.people.marines.count + ' shiporder=' + (if @$Ship.order then $Ship.order.id else 'none')"/>
+            <debug_text text="'QZ board md: OPERATION REMOVED op=' + event.param + ' target=' + @$Target.idcode + ' targetexists=' + @$Target.exists + ' targetop=' + (if $Target.exists then @$Target.isoperational else false) + ' owner=' + (if $Target.exists then $Target.owner else 'null') + ' playerowned=' + (if $Target.exists then @$Target.isplayerowned else false) + ' hull=' + (if $Target.exists then $Target.hullpercentage else -1) + ' targetmarines=' + (if $Target.exists then $Target.people.marines.count else -1) + ' shipmarines=' + (if $Ship.exists then $Ship.people.marines.count else -1) + ' shiporder=' + (if @$Ship.order then $Ship.order.id else 'none')"/>
             <cancel_cue cue="parent"/>
           </actions>
         </cue>
