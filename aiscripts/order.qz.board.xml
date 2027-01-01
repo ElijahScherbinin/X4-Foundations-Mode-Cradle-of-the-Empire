@@ -160,13 +160,13 @@
       <!-- 4. Исключаем цели, которые уже абордируют наши. -->
       <set_value name="$target" exact="null"/>
       <do_all exact="$candidates.count" counter="$ci">
-        <do_if value="not $target?">
+        <do_if value="$target == null">
           <set_value name="$cand" exact="$candidates.{$ci}"/>
           <set_value name="$skip" exact="false"/>
           <do_if value="$cand.isplayerowned">
             <set_value name="$skip" exact="true"/>
           </do_if>
-          <do_if value="@$cand.boardingoperations.count">
+          <do_if value="not $skip and @$cand.boardingoperations.count">
             <do_for_each name="$op" in="$cand.boardingoperations">
               <do_if value="$op.attackers.count and not this.assignedcontrolled.hasrelation.enemy.{$op.attackers.{1}.owner}">
                 <set_value name="$skip" exact="true"/>
@@ -175,6 +175,7 @@
           </do_if>
           <do_if value="not $skip">
             <set_value name="$target" exact="$cand"/>
+            <debug_text text="'QZ board: set target %s %s from loop'.[@$target.idcode, @$target.knownname]"/>
           </do_if>
           <remove_value name="$skip"/>
           <remove_value name="$cand"/>
