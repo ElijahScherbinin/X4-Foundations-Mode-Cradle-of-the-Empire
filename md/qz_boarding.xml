@@ -45,7 +45,8 @@
           <!--Skills match the tiers of marines-->
           <marines amounts="$MarineAmounts" skills="$MarineTiers"/>
         </add_boarding_attacker>
-
+        <debug_text text="'Adding attacker: ' + $Ship + ' ' + $Ship.knownname + ' with marines amounts by tier ' + $MarineAmounts"/>
+        
         <start_boarding_operation operation="$Operation"/>
         <debug_text text="'QZ board md: operation started.'"/>
       </actions>
