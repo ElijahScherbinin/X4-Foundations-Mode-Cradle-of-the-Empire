@@ -58,7 +58,7 @@
   </interrupts>
   <init>
     <set_order_syncpoint_reached order="this.ship.order"/>
-    <debug_text text="'QZ board settings: sector=%s radius=%s sizes S/M/L/XL=%s/%s/%s/%s purposes T/M/F/B=%s/%s/%s/%s replenish=%s minmarines=%s behavior=%s approach=%s insertion=%s'.[$targetsector.knownname, $radius, $attack_s, $attack_m, $attack_l, $attack_xl, $attack_transport, $attack_mining, $attack_combat, $attack_builder, $replenish, $minmarines, $behavior, $approach, $insertion]" chance="$debugchance"/>
+    <debug_text text="'QZ board settings: sector=%s radius=%s sizes S/M/L/XL=%s/%s/%s/%s purposes T/M/F/B=%s/%s/%s/%s replenish=%s minmarines=%s behavior=%s approach=%s insertion=%s'.[$targetsector.knownname, $radius, $attack_s, $attack_m, $attack_l, $attack_xl, $attack_transport, $attack_mining, $attack_combat, $attack_builder, $replenish, $minmarines, $behavior, $approach, $insertion]"/>
   </init>
   <attention min="unknown">
     <actions>
@@ -116,24 +116,40 @@
       <set_value name="$target" exact="null"/>
       <create_list name="$candidates"/>
       <do_all exact="$sizes.count" counter="$si">
-        <find_ship name="$foundships" space="$targetsector" multiple="true" checkoperational="true" docked="false" class="$sizes.{$si}" radius="$radius" x="0" z="0">
-          <match_relation_to object="this.assignedcontrolled" relation="enemy" comparison="ge"/>
-          <append_to_list name="$candidates" exact="$foundships.{$index}"/>
-        </find_ship>
-      </do_all>
-      <do_if value="$purposes.count">
-        <find_ship name="$foundships2" space="$targetsector" multiple="true" checkoperational="true" docked="false" class="class.ship" radius="$radius" x="0" z="0">
-          <match_relation_to object="this.assignedcontrolled" relation="enemy" comparison="ge"/>
-          <do_all exact="$foundships2.count" counter="$fi">
-            <do_all exact="$purposes.count" counter="$pi">
-              <do_if value="@foundships2.{$fi}.primarypurpose == $purposes.{$pi}">
-                <append_to_list name="$candidates" exact="$foundships2.{$fi}"/>
-              </do_if>
-            </do_all>
+        <do_if value="not $purposes.count">
+          <find_ship name="$foundships_size" space="$targetsector" multiple="true" checkoperational="true" docked="false" class="$sizes.{$si}" radius="$radius" x="0" z="0">
+            <match_relation_to object="this.assignedcontrolled" relation="enemy" comparison="ge"/>
+          </find_ship>
+          <do_all exact="$foundships_size.count" counter="$fi">
+            <append_to_list name="$candidates" exact="$foundships_size.{$fi}"/>
           </do_all>
-        </find_ship>
+          <remove_value name="$foundships_size"/>
+        </do_if>
+        <do_else>
+          <do_all exact="$purposes.count" counter="$pi">
+            <find_ship name="$foundships_sp" space="$targetsector" multiple="true" checkoperational="true" docked="false" class="$sizes.{$si}" primarypurpose="$purposes.{$pi}" radius="$radius" x="0" z="0">
+              <match_relation_to object="this.assignedcontrolled" relation="enemy" comparison="ge"/>
+            </find_ship>
+            <do_all exact="$foundships_sp.count" counter="$fi">
+              <append_to_list name="$candidates" exact="$foundships_sp.{$fi}"/>
+            </do_all>
+            <remove_value name="$foundships_sp"/>
+          </do_all>
+        </do_else>
+      </do_all>
+      <do_if value="not $sizes.count and $purposes.count">
+        <do_all exact="$purposes.count" counter="$pi">
+          <find_ship name="$foundships_p" space="$targetsector" multiple="true" checkoperational="true" docked="false" class="class.ship" primarypurpose="$purposes.{$pi}" radius="$radius" x="0" z="0">
+            <match_relation_to object="this.assignedcontrolled" relation="enemy" comparison="ge"/>
+          </find_ship>
+          <do_all exact="$foundships_p.count" counter="$fi">
+            <append_to_list name="$candidates" exact="$foundships_p.{$fi}"/>
+          </do_all>
+          <remove_value name="$foundships_p"/>
+        </do_all>
       </do_if>
 
+      <debug_text text="'QZ board: candidates found: %s'.[$candidates.count]" chance="$debugchance"/>
       <do_if value="not $candidates.count">
         <debug_text text="'QZ board: no targets in radius, waiting.'"/>
         <write_to_logbook category="general" title="{94898945,1}" text="{94898945,32}"/>
