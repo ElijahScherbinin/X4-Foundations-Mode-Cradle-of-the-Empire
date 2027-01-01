@@ -206,6 +206,12 @@
       <do_if value="@$target.boardingoperations.count">
         <resume label="waitoperation"/>
       </do_if>
+      <do_if value="@$target.exists">
+        <debug_text text="'QZ board: wait done, target %s exists operational=%s owner=%s playerowned=%s hull=%s shiporder=%s'.[@$target.idcode, @$target.isoperational, @$target.owner, @$target.isplayerowned, @$target.hullpercentage, if @this.assignedcontrolled.order then this.assignedcontrolled.order.id else 'none']"/>
+      </do_if>
+      <do_else>
+        <debug_text text="'QZ board: wait done, target no longer exists.'"/>
+      </do_else>
 
       <!-- 7. Пополнение десанта при включённой опции и нехватке. -->
       <do_if value="$replenish">
