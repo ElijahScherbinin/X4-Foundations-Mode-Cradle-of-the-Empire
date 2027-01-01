@@ -98,15 +98,29 @@
         <resume label="cleanup"/>
       </do_if>
 
+      <!-- 7. Пополнение десанта при включённой опции и нехватке. -->
+      <do_if value="$replenish">
+        <set_value name="$marinecount" exact="this.assignedcontrolled.people.marines.count"/>
+        <do_if value="$marinecount le $minmarines">
+          <debug_text text="'QZ board: marines low, resupplying.'"/>
+          <run_script name="'lib.qz.board.resupply'" result="$resupplied">
+            <param name="targetsector" value="$targetsector"/>
+            <param name="minmarines" value="$minmarines"/>
+            <param name="debugchance" value="$debugchance"/>
+          </run_script>
+        </do_if>
+        <remove_value name="$marinecount"/>
+      </do_if>
+
       <!-- 2. Без десанта абордаж невозможен. -->
       <set_value name="$marinecount" exact="this.assignedcontrolled.people.marines.count"/>
-      <do_if value="$marinecount == 0">
-        <debug_text text="'QZ board: no marines on board.'"/>
-        <write_to_logbook category="general" title="{94898945,1}" text="{94898945,33}"/>
-        <wait exact="30s"/>
-        <remove_value name="$marinecount"/>
-        <resume/>
-      </do_if>
+        <do_if value="$marinecount == 0">
+          <debug_text text="'QZ board: no marines on board.'"/>
+          <write_to_logbook category="general" title="{94898945,1}" text="{94898945,33}"/>
+          <wait exact="30s"/>
+          <remove_value name="$marinecount"/>
+          <resume/>
+        </do_if>
       <remove_value name="$marinecount"/>
 
       <!-- 3. Поиск цели: враги и соперники, не докованы, в радиусе от
@@ -209,28 +223,20 @@
       <do_elseif value="$behavior == 4">
         <set_value name="this.$qz_board_behavior" exact="boardingbehaviour.disabletarget"/>
       </do_elseif>
-      <do_else>
+      <do_elseif value="$behavior == 5">
         <set_value name="this.$qz_board_behavior" exact="boardingbehaviour.maintaindistance"/>
+      </do_elseif>
+      <do_else>
+        <set_value name="this.$qz_board_behavior" exact="boardingbehaviour.attackescorts"/>
       </do_else>
       <debug_text text="'QZ board: using behavior %s'.[this.$qz_board_behavior]"/>
       <signal_objects object="player.galaxy" param="this" param2="'qz_boarding_start'"/>
 
-      <!-- 6. Десант высажен: не ждём исход абордажа (операцией ведёт
-           движок) - даём 10s на запуск капсул и сразу продолжаем. -->
+      <!-- 6. Ждём исхода операции. -->
+      <label name="waitoperation"/>
       <wait exact="10s"/>
-
-      <!-- 7. Пополнение десанта при включённой опции и нехватке. -->
-      <do_if value="$replenish">
-        <set_value name="$marinecount" exact="this.assignedcontrolled.people.marines.count"/>
-        <do_if value="$marinecount le $minmarines">
-          <debug_text text="'QZ board: marines low, resupplying.'"/>
-          <run_script name="'lib.qz.board.resupply'" result="$resupplied">
-            <param name="targetsector" value="$targetsector"/>
-            <param name="minmarines" value="$minmarines"/>
-            <param name="debugchance" value="$debugchance"/>
-          </run_script>
-        </do_if>
-        <remove_value name="$marinecount"/>
+      <do_if value="@$target.boardingoperations.count">
+        <resume label="waitoperation"/>
       </do_if>
 
       <remove_value name="$target"/>
