@@ -4,10 +4,10 @@
        по размеру/типу, запуск абордажной операции (через md.qz_boarding),
        после захвата или отказа - продолжение патруля. Пополнение десанта
        на ближайшем дружественном порту при включённой опции. -->
-  <order id="QZ_Board" name="{94898945,1}" description="{94898945,28}" category="combat" infinite="true" allowinloop="false">
+  <order id="QZ_Board" name="{1041,421}" description="{1041,422}" category="combat" infinite="true" allowinloop="false">
     <params>
-      <param name="targetsector" type="sector" text="{94898945,3}" required="true" default="null" comment="Sector to patrol"/>
-      <param name="radius" type="length" default="200km" text="{94898945,4}" comment="Max radius from sector center">
+      <param name="targetsector" type="sector" text="{1041,10007}" required="true" default="null" comment="Sector to patrol"/>
+      <param name="radius" type="length" default="200km" text="{1041,10062}" comment="Max radius from sector center">
         <input_param name="min" value="50km"/>
         <input_param name="max" value="1000km"/>
         <input_param name="step" value="50km"/>
