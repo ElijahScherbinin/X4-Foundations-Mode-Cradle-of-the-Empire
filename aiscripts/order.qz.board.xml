@@ -215,12 +215,9 @@
       <debug_text text="'QZ board: using behavior %s'.[this.$qz_board_behavior]"/>
       <signal_objects object="player.galaxy" param="this" param2="'qz_boarding_start'"/>
 
-      <!-- 6. Ждём исхода операции. -->
-      <label name="waitoperation"/>
+      <!-- 6. Десант высажен: не ждём исход абордажа (операцией ведёт
+           движок) - даём 10s на запуск капсул и сразу продолжаем. -->
       <wait exact="10s"/>
-      <do_if value="@$target.boardingoperations.count">
-        <resume label="waitoperation"/>
-      </do_if>
 
       <!-- 7. Пополнение десанта при включённой опции и нехватке. -->
       <do_if value="$replenish">
