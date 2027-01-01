@@ -21,22 +21,22 @@
       <param name="attack_combat" type="bool" default="false" text="{94898945,11}" comment="Attack combat ships"/>
       <param name="attack_builder" type="bool" default="false" text="{94898945,12}" comment="Attack construction ships"/>
       <param name="replenish" type="bool" default="false" text="{94898945,13}" comment="Replenish marines"/>
-      <param name="minmarines" type="number" default="1" text="{94898945,14}" comment="Minimum marines count">
+      <param name="minmarines" type="number" default="100" text="{94898945,14}" comment="Minimum marines count">
         <input_param name="min" value="1"/>
         <input_param name="max" value="225"/>
         <input_param name="step" value="1"/>
       </param>
-      <param name="behavior" type="number" default="1" text="{94898945,15}" comment="1=attack escorts 2=engines 3=turrets 4=disable 5=keep distance">
+      <param name="behavior" type="number" default="5" text="{94898945,15}" comment="1=attack escorts 2=engines 3=turrets 4=disable 5=keep distance">
         <input_param name="min" value="1"/>
         <input_param name="max" value="5"/>
         <input_param name="step" value="1"/>
       </param>
-      <param name="approach" type="number" default="50" text="{94898945,16}" comment="Pod launch readiness 20-90">
+      <param name="approach" type="number" default="90" text="{94898945,16}" comment="Pod launch readiness 20-90">
         <input_param name="min" value="20"/>
         <input_param name="max" value="90"/>
         <input_param name="step" value="5"/>
       </param>
-      <param name="insertion" type="number" default="30" text="{94898945,17}" comment="Hull cutting start 20-90">
+      <param name="insertion" type="number" default="90" text="{94898945,17}" comment="Hull cutting start 20-90">
         <input_param name="min" value="20"/>
         <input_param name="max" value="90"/>
         <input_param name="step" value="5"/>
@@ -118,7 +118,6 @@
       <do_all exact="$sizes.count" counter="$si">
         <do_if value="not $purposes.count">
           <find_ship name="$foundships_size" space="$targetsector" multiple="true" checkoperational="true" docked="false" class="$sizes.{$si}" radius="$radius" x="0" z="0">
-            <match_relation_to object="this.assignedcontrolled" relation="enemy" comparison="ge"/>
           </find_ship>
           <do_all exact="$foundships_size.count" counter="$fi">
             <append_to_list name="$candidates" exact="$foundships_size.{$fi}"/>
@@ -128,7 +127,6 @@
         <do_else>
           <do_all exact="$purposes.count" counter="$pi">
             <find_ship name="$foundships_sp" space="$targetsector" multiple="true" checkoperational="true" docked="false" class="$sizes.{$si}" primarypurpose="$purposes.{$pi}" radius="$radius" x="0" z="0">
-              <match_relation_to object="this.assignedcontrolled" relation="enemy" comparison="ge"/>
             </find_ship>
             <do_all exact="$foundships_sp.count" counter="$fi">
               <append_to_list name="$candidates" exact="$foundships_sp.{$fi}"/>
@@ -140,7 +138,6 @@
       <do_if value="not $sizes.count and $purposes.count">
         <do_all exact="$purposes.count" counter="$pi">
           <find_ship name="$foundships_p" space="$targetsector" multiple="true" checkoperational="true" docked="false" class="class.ship" primarypurpose="$purposes.{$pi}" radius="$radius" x="0" z="0">
-            <match_relation_to object="this.assignedcontrolled" relation="enemy" comparison="ge"/>
           </find_ship>
           <do_all exact="$foundships_p.count" counter="$fi">
             <append_to_list name="$candidates" exact="$foundships_p.{$fi}"/>
@@ -149,7 +146,7 @@
         </do_all>
       </do_if>
 
-      <debug_text text="'QZ board: candidates found: %s'.[$candidates.count]" chance="$debugchance"/>
+      <debug_text text="'QZ board: candidates found: %s'.[$candidates.count]"/>
       <do_if value="not $candidates.count">
         <debug_text text="'QZ board: no targets in radius, waiting.'"/>
         <write_to_logbook category="general" title="{94898945,1}" text="{94898945,32}"/>
@@ -166,6 +163,9 @@
         <do_if value="not $target?">
           <set_value name="$cand" exact="$candidates.{$ci}"/>
           <set_value name="$skip" exact="false"/>
+          <do_if value="$cand.isplayerowned">
+            <set_value name="$skip" exact="true"/>
+          </do_if>
           <do_if value="@$cand.boardingoperations.count">
             <do_for_each name="$op" in="$cand.boardingoperations">
               <do_if value="$op.attackers.count and not this.assignedcontrolled.hasrelation.enemy.{$op.attackers.{1}.owner}">
@@ -186,11 +186,18 @@
         <wait exact="30s"/>
         <resume label="findtarget"/>
       </do_if>
-      <debug_text text="'QZ board: target %s %s'.[@$target.idcode, @$target.knownname]" chance="$debugchance"/>
+      <debug_text text="'QZ board: target %s %s'.[@$target.idcode, @$target.knownname]"/>
 
       <!-- 5. Запрос операции абордажа у md.qz_boarding (инструкции
            create/add/start доступны только в md). -->
-      <signal_objects object="player.galaxy" param="this.assignedcontrolled" param2="'qz_boarding_start'" param3="table[ $target = $target, $approach = $approach, $insertion = $insertion, $behavior = if $behavior == 1 then boardingbehaviour.attackescorts else if $behavior == 2 then boardingbehaviour.targetengines else if $behavior == 3 then boardingbehaviour.targetturrets else if $behavior == 4 then boardingbehaviour.disabletarget else boardingbehaviour.maintaindistance ]"/>
+            <!-- Настройки абордажа пишутся в $-переменные ПИЛОТА (запись в
+           чужой компонент запрещена); md получает пилота через param и
+           корабль через .ship. -->
+      <set_value name="this.$qz_board_target" exact="$target"/>
+      <set_value name="this.$qz_board_approach" exact="$approach"/>
+      <set_value name="this.$qz_board_insertion" exact="$insertion"/>
+      <set_value name="this.$qz_board_behavior" exact="if $behavior == 1 then boardingbehaviour.attackescorts else if $behavior == 2 then boardingbehaviour.targetengines else if $behavior == 3 then boardingbehaviour.targetturrets else if $behavior == 4 then boardingbehaviour.disabletarget else boardingbehaviour.maintaindistance"/>
+      <signal_objects object="player.galaxy" param="this" param2="'qz_boarding_start'"/>
 
       <!-- 6. Ждём исхода операции. -->
       <label name="waitoperation"/>

@@ -90,13 +90,13 @@
       <set_value name="$maxradius" exact="$radius"/>
       <set_value name="$step" exact="[this.assignedcontrolled.maxradarrange, 20km].max"/>
 
-      <debug_text text="'QZ probe: sector=%s, maxradius=%sm, step=%sm, radar=%sm'.[$targetsector.idcode, $maxradius, $step, this.assignedcontrolled.maxradarrange]" chance="$debugchance"/>
+      <debug_text text="'QZ probe: sector=%s, maxradius=%sm, step=%sm, radar=%sm'.[$targetsector.idcode, $maxradius, $step, this.assignedcontrolled.maxradarrange]"/>
 
       <label name="start"/>
 
       <set_value name="$ringradius" exact="this.ship.pilot.$qz_probe_range"/>
       <set_value name="$pointscount" exact="[($ringradius * 2.0f * 3.14159f / $step)i, 1].max"/>
-      <debug_text text="'QZ probe: ring radius=%sm points=%s'.[$ringradius, $pointscount]" chance="$debugchance"/>
+      <debug_text text="'QZ probe: ring radius=%sm points=%s'.[$ringradius, $pointscount]"/>
 
       <run_script name="'lib.qz.explore.ring'" result="$lastpoint">
         <param name="targetsector" value="$targetsector"/>

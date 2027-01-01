@@ -10,13 +10,13 @@
         <event_object_signalled object="player.galaxy" param2="'qz_boarding_start'"/>
       </conditions>
       <actions>
-        <set_value name="$Ship" exact="event.param"/>
-        <set_value name="$Params" exact="event.param3"/>
-        <set_value name="$Target" exact="$Params.$target"/>
-        <set_value name="$Approach" exact="$Params.$approach"/>
-        <set_value name="$Insertion" exact="$Params.$insertion"/>
-        <set_value name="$Behavior" exact="$Params.$behavior"/>
-        <debug_text text="'QZ board md: ship %s, target %s'.[@$Ship.idcode, @$Target.idcode]"/>
+        <set_value name="$Pilot" exact="event.param"/>
+        <set_value name="$Ship" exact="$Pilot.ship"/>
+        <set_value name="$Target" exact="$Pilot.$qz_board_target"/>
+        <set_value name="$Approach" exact="if $Pilot.$qz_board_approach? then $Pilot.$qz_board_approach else 50"/>
+        <set_value name="$Insertion" exact="if $Pilot.$qz_board_insertion? then $Pilot.$qz_board_insertion else 30"/>
+        <set_value name="$Behavior" exact="if $Pilot.$qz_board_behavior? then $Pilot.$qz_board_behavior else boardingbehaviour.attackescorts"/>
+        <debug_text text="'QZ board md: ship %s, target %s, approach %s, insertion %s, behavior %s'.[@$Ship.idcode, @$Target.idcode, @$Approach, @$Insertion, @$Behavior]"/>
 
         <do_if value="not $Target? or not $Ship?">
           <debug_text text="'QZ board md: missing ship or target, aborting.'" filter="error"/>
