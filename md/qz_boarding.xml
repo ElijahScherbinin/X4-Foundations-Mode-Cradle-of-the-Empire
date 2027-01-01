@@ -19,36 +19,42 @@
         <set_value name="$Behavior" exact="$Pilot.$qz_board_behavior"/>
         <debug_text text="'QZ board md: ship %s, target %s, approach %s, insertion %s, behavior %s'.[@$Ship.idcode, @$Target.idcode, @$Approach, @$Insertion, @$Behavior]"/>
 
-        <do_if value="not $Target? or not $Ship?">
+        <do_if value="not @$Target or not @$Ship">
           <debug_text text="'QZ board md: missing ship or target, aborting.'" filter="error"/>
           <cancel_cue cue="this"/>
         </do_if>
+        <do_else>
+          <create_boarding_operation faction="$Ship.owner" target="$Target" result="$Operation" approach="$Approach" insertion="$Insertion"/>
+          <debug_text text="'QZ board md: operation created: %s'.[ @$Operation ]"/>
+          <do_if value="not @$Operation">
+            <debug_text text="'QZ board md: failed to create boarding operation, aborting.'" filter="error"/>
+            <cancel_cue cue="this"/>
+          </do_if>
+          <do_else>
+            <set_value name="$MarineTiers" exact="entityrole.marine.tiers"/>
 
-        <create_boarding_operation faction="$Ship.owner" target="$Target" result="$Operation" approach="$Approach" insertion="$Insertion"/>
-        <debug_text text="'QZ board md: operation created: %s'.[ @$Operation ]"/>
+            <set_value name="$MarineAmounts" exact="[0,0,0]"/>
+            <set_value name="$Marines" exact="$Ship.people.marines.list"/>
+            <do_all exact="$Marines.count" counter="$i">
+              <set_value name="$TierLevel" exact="entityrole.marine.tier.{$Ship.people.{$Marines.{$i}}.combinedskill}.level"/>
+              <do_all exact="$MarineTiers.count" counter="$k">
+                <do_if value="$TierLevel == $MarineTiers.{$k}">
+                  <set_value name="$MarineAmounts.{$k}" operation="add"/>
+                  <break />
+                </do_if>
+              </do_all>
+            </do_all>
 
-        <set_value name="$MarineTiers" exact="entityrole.marine.tiers"/>
+            <add_boarding_attacker attacker="$Ship" operation="$Operation" behavior="$Behavior">
+              <!--Skills match the tiers of marines-->
+              <marines amounts="$MarineAmounts" skills="$MarineTiers"/>
+            </add_boarding_attacker>
+            <debug_text text="'Adding attacker: ' + $Ship + ' ' + $Ship.knownname + ' with marines amounts by tier ' + $MarineAmounts"/>
 
-        <set_value name="$MarineAmounts" exact="[0,0,0]"/>
-        <set_value name="$Marines" exact="$Ship.people.marines.list"/>
-        <do_all exact="$Marines.count" counter="$i">
-          <set_value name="$TierLevel" exact="entityrole.marine.tier.{$Ship.people.{$Marines.{$i}}.combinedskill}.level"/>
-          <do_all exact="$MarineTiers.count" counter="$k">
-            <do_if value="$TierLevel == $MarineTiers.{$k}">
-              <set_value name="$MarineAmounts.{$k}" operation="add"/>
-              <break />
-            </do_if>
-          </do_all>
-        </do_all>
-
-        <add_boarding_attacker attacker="$Ship" operation="$Operation" behavior="$Behavior">
-          <!--Skills match the tiers of marines-->
-          <marines amounts="$MarineAmounts" skills="$MarineTiers"/>
-        </add_boarding_attacker>
-        <debug_text text="'Adding attacker: ' + $Ship + ' ' + $Ship.knownname + ' with marines amounts by tier ' + $MarineAmounts"/>
-        
-        <start_boarding_operation operation="$Operation"/>
-        <debug_text text="'QZ board md: operation started. attackers=' + $Operation.attackers.count + ' allmarinesdispatched=' + $Operation.allmarinesdispatched + ' shipmarines=' + $Ship.people.marines.count"/>
+            <start_boarding_operation operation="$Operation"/>
+            <debug_text text="'QZ board md: operation started. attackers=' + $Operation.attackers.count + ' allmarinesdispatched=' + $Operation.allmarinesdispatched + ' shipmarines=' + $Ship.people.marines.count"/>
+          </do_else>
+        </do_else>
       </actions>
       <cues>
         <cue name="QZ_Boarding_Status" instantiate="true" checkinterval="10s">

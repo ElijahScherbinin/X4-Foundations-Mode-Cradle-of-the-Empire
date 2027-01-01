@@ -26,7 +26,7 @@
         <input_param name="max" value="225"/>
         <input_param name="step" value="1"/>
       </param>
-      <param name="behavior" type="number" default="4" text="{94898945,15}" comment="1=attack escorts 2=engines 3=turrets 4=disable 5=keep distance (falls back to 4 for solo boarding)">
+      <param name="behavior" type="number" default="5" text="{94898945,15}" comment="1=attack escorts 2=engines 3=turrets 4=disable 5=keep distance">
         <input_param name="min" value="1"/>
         <input_param name="max" value="5"/>
         <input_param name="step" value="1"/>
@@ -109,8 +109,9 @@
       </do_if>
       <remove_value name="$marinecount"/>
 
-      <!-- 3. Поиск цели: враги и соперники, не докованы, в радиусе от
-           центра сектора. Классы и назначения из галочек. -->
+      <!-- 3. Поиск цели: любые корабли кроме принадлежащих игроку,
+           не докованы, в радиусе от центра сектора.
+           Классы и назначения из галочек. -->
       <label name="findtarget"/>
 
       <set_value name="$target" exact="null"/>
@@ -171,10 +172,6 @@
             <set_value name="$skip" exact="true"/>
             <debug_text text="'QZ board: skip %s (%s): cannot be attacked.'.[@$cand.idcode, @$cand.knownname]"/>
           </do_if>
-          <do_if value="not $skip and not this.assignedcontrolled.mayattack.{$cand}">
-            <set_value name="$skip" exact="true"/>
-            <debug_text text="'QZ board: skip %s (%s): not hostile / not authorized to attack (owner=%s, mayattack=%s, ishostileto=%s).'.[@$cand.idcode, @$cand.knownname, @$cand.owner, this.assignedcontrolled.mayattack.{$cand}, this.assignedcontrolled.ishostileto.{$cand}]"/>
-          </do_if>
           <do_if value="not $skip and @$cand.boardingoperations.count">
             <do_for_each name="$op" in="$cand.boardingoperations">
               <do_if value="$op.attackers.count and not this.assignedcontrolled.hasrelation.enemy.{$op.attackers.{1}.owner}">
@@ -193,8 +190,8 @@
       </do_all>
       <remove_value name="$candidates"/>
 
-      <do_if value="not $target?">
-        <debug_text text="'QZ board: no eligible hostile targets, waiting.'"/>
+      <do_if value="$target == null">
+        <debug_text text="'QZ board: no eligible targets, waiting.'"/>
         <wait exact="30s"/>
         <resume label="findtarget"/>
       </do_if>
@@ -217,13 +214,13 @@
       <do_elseif value="$behavior == 3">
         <set_value name="this.$qz_board_behavior" exact="boardingbehaviour.targetturrets"/>
       </do_elseif>
-      <do_else>
-        <!-- 4=disable target; 5=keep distance cannot suppress a target with the single ship of this operation, so use 4. -->
+      <do_elseif value="$behavior == 4">
         <set_value name="this.$qz_board_behavior" exact="boardingbehaviour.disabletarget"/>
-        <do_if value="$behavior == 5">
-          <debug_text text="'QZ board: behavior 5 (keep distance) cannot suppress a target solo, using 4 (disable target).'"/>
-        </do_if>
+      </do_elseif>
+      <do_else>
+        <set_value name="this.$qz_board_behavior" exact="boardingbehaviour.maintaindistance"/>
       </do_else>
+      <debug_text text="'QZ board: using behavior %s'.[this.$qz_board_behavior]"/>
       <signal_objects object="player.galaxy" param="this" param2="'qz_boarding_start'"/>
 
       <!-- 6. Ждём исхода операции. -->

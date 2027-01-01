@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<diff>
+  <!-- QZ: поведение "держать дистанцию" (boardingbehaviour.maintaindistance)
+       должно работать и при одиночном абордаже, в том числе нейтральных целей.
+       В ванильном order.fight.board эта ветка только уводит корабль на
+       радиолокационную дистанцию и отдаёт цель defencenpc с проверкой
+       отношений: нейтральная цель не подавляется, турели с такой дистанции
+       не достают, и операция зависает на фазе pre_approach.
+       Вместо этого запускаем штатное подавление цели (логика disabletarget):
+       корабль ведёт огонь с боевой дистанции, снимает турели, опускает
+       корпус до порога вставки, после чего md.boarding переводит операцию
+       в approach/launch и запускает поды. -->
+  <replace sel="/aiscript/attention/actions/do_if[@value='$activebehavior != boardingbehaviour.maintaindistance']">
+    <do_if value="true">
+      <run_script name="'order.fight.attack.object'">
+        <param name="primarytarget" value="$target"/>
+        <param name="secondarytargets" value="$secondarytargets"/>
+        <param name="escort" value="null"/>
+        <param name="pursuedistance" value="$pursuedistance"/>
+        <param name="pursuetargets" value="$pursuetargets"/>
+        <!-- allowothertargets doesn't have to be true anymore except for boardingbehaviour.attackescorts. switch to false if we don't want this ship to engage other ships. -->
+        <param name="allowothertargets" value="true"/>
+        <param name="disable" value="true"/>
+        <param name="disablehullpercentagethreshold" value="$thresholds.{2}"/>
+        <param name="disabletargets" value="$disabletargets"/>
+        <param name="squad_attack" value="$squad_attack"/>
+        <param name="boardingbehavior" value="if $activebehavior == boardingbehaviour.maintaindistance then boardingbehaviour.disabletarget else $activebehavior"/>
+        <param name="behaviortargetclasses" value="$behaviortargetclasses"/>
+        <param name="debugchance" value="$debugchance"/>
+      </run_script>
+    </do_if>
+  </replace>
+</diff>
