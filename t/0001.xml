@@ -110,4 +110,38 @@
     <t id="12">Exploration resupply</t>
     <t id="13">Deploy devices</t>
   </page>
-</language>
+  <page id="94898945" title="QZ Boarding" descr="Player ship commands: board targets in sector" voice="no">
+    <t id="1">Board</t>
+    <t id="2">Board</t>
+    <t id="3">Sector</t>
+    <t id="4">Maximum radius</t>
+    <t id="5">Attack S ships</t>
+    <t id="6">Attack M ships</t>
+    <t id="7">Attack L ships</t>
+    <t id="8">Attack XL ships</t>
+    <t id="9">Attack transport ships</t>
+    <t id="10">Attack mining ships</t>
+    <t id="11">Attack combat ships</t>
+    <t id="12">Attack construction ships</t>
+    <t id="13">Replenish marines</t>
+    <t id="14">Minimum marines</t>
+    <t id="15">Behaviour when suppressing target</t>
+    <t id="16">Pod launch readiness</t>
+    <t id="17">Begin hull cutting</t>
+    <t id="18">Attack escorts</t>
+    <t id="19">Target engines</t>
+    <t id="20">Target turrets</t>
+    <t id="21">Disable target</t>
+    <t id="22">Keep distance</t>
+    <t id="23">Very weak</t>
+    <t id="24">Weak</t>
+    <t id="25">Medium</t>
+    <t id="26">Strong</t>
+    <t id="27">Very strong</t>
+    <t id="28">Description: ship patrols the sector in rings and boards hostile targets by given criteria. Captured ships become your property. Repeats until cancelled.</t>
+    <t id="29">Marines below minimum: flying to nearest friendly port for reinforcements</t>
+    <t id="30">Marine replenishment complete</t>
+    <t id="31">Boarding operation started</t>
+    <t id="32">No suitable targets: continuing patrol</t>
+    <t id="33">No marines on board: boarding impossible, continuing patrol</t>
+  </page></language>

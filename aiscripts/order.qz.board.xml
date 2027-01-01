@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="utf-8"?>
+<aiscript name="order.qz.board" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="aiscripts.xsd" version="1">
+  <!-- Приказ "Абордаж": патруль сектора кольцами, поиск враждебной цели
+       по размеру/типу, запуск абордажной операции (через md.qz_boarding),
+       после захвата или отказа - продолжение патруля. Пополнение десанта
+       на ближайшем дружественном порту при включённой опции. -->
+  <order id="QZ_Board" name="{94898945,1}" description="{94898945,28}" category="combat" infinite="true" allowinloop="false">
+    <params>
+      <param name="targetsector" type="sector" text="{94898945,3}" required="true" default="null" comment="Sector to patrol"/>
+      <param name="radius" type="length" default="200km" text="{94898945,4}" comment="Max radius from sector center">
+        <input_param name="min" value="50km"/>
+        <input_param name="max" value="1000km"/>
+        <input_param name="step" value="50km"/>
+      </param>
+      <param name="attack_s" type="bool" default="false" text="{94898945,5}" comment="Attack S ships"/>
+      <param name="attack_m" type="bool" default="false" text="{94898945,6}" comment="Attack M ships"/>
+      <param name="attack_l" type="bool" default="false" text="{94898945,7}" comment="Attack L ships"/>
+      <param name="attack_xl" type="bool" default="false" text="{94898945,8}" comment="Attack XL ships"/>
+      <param name="attack_transport" type="bool" default="false" text="{94898945,9}" comment="Attack transport ships"/>
+      <param name="attack_mining" type="bool" default="false" text="{94898945,10}" comment="Attack mining ships"/>
+      <param name="attack_combat" type="bool" default="false" text="{94898945,11}" comment="Attack combat ships"/>
+      <param name="attack_builder" type="bool" default="false" text="{94898945,12}" comment="Attack construction ships"/>
+      <param name="replenish" type="bool" default="false" text="{94898945,13}" comment="Replenish marines"/>
+      <param name="minmarines" type="number" default="1" text="{94898945,14}" comment="Minimum marines count">
+        <input_param name="min" value="1"/>
+        <input_param name="max" value="225"/>
+        <input_param name="step" value="1"/>
+      </param>
+      <param name="behavior" type="boardingbehaviour" default="boardingbehaviour.attackescorts" text="{94898945,15}" comment="Behaviour when suppressing target"/>
+      <param name="approach" type="number" default="50" text="{94898945,16}" comment="Pod launch readiness 20-90">
+        <input_param name="min" value="20"/>
+        <input_param name="max" value="90"/>
+        <input_param name="step" value="5"/>
+      </param>
+      <param name="insertion" type="number" default="30" text="{94898945,17}" comment="Hull cutting start 20-90">
+        <input_param name="min" value="20"/>
+        <input_param name="max" value="90"/>
+        <input_param name="step" value="5"/>
+      </param>
+      <param name="debugchance" type="bool" default="0" advanced="true" text="{1041, 10086}" comment="Print debug output">
+        <input_param name="truevalue" value="100"/>
+      </param>
+    </params>
+    <requires>
+      <match shiptype="shiptype.lasertower" negate="true"/>
+      <match class="class.spacesuit" negate="true"/>
+    </requires>
+  </order>
+  <interrupts>
+    <handler ref="SectorChangeHandler"/>
+    <handler ref="TargetInvalidHandler"/>
+    <handler ref="AttackHandler"/>
+    <handler ref="MissileLockHandler"/>
+  </interrupts>
+  <init>
+    <set_order_syncpoint_reached order="this.ship.order"/>
+  </init>
+  <attention min="unknown">
+    <actions>
+
+      <set_command command="command.none"/>
+
+      <!-- 1. Списки классов размеров и назначений из галочек. -->
+      <set_value name="$sizes" exact="[]"/>
+      <do_if value="$attack_s">
+        <append_to_list name="$sizes" exact="class.ship_s"/>
+      </do_if>
+      <do_if value="$attack_m">
+        <append_to_list name="$sizes" exact="class.ship_m"/>
+      </do_if>
+      <do_if value="$attack_l">
+        <append_to_list name="$sizes" exact="class.ship_l"/>
+      </do_if>
+      <do_if value="$attack_xl">
+        <append_to_list name="$sizes" exact="class.ship_xl"/>
+      </do_if>
+      <set_value name="$purposes" exact="[]"/>
+      <do_if value="$attack_transport">
+        <append_to_list name="$purposes" exact="purpose.trade"/>
+      </do_if>
+      <do_if value="$attack_mining">
+        <append_to_list name="$purposes" exact="purpose.mine"/>
+      </do_if>
+      <do_if value="$attack_combat">
+        <append_to_list name="$purposes" exact="purpose.fight"/>
+      </do_if>
+      <do_if value="$attack_builder">
+        <append_to_list name="$purposes" exact="purpose.build"/>
+      </do_if>
+
+      <do_if value="not $sizes.count and not $purposes.count">
+        <debug_text text="'QZ board: no size or purpose filters set, aborting patrol.'" filter="error"/>
+        <cancel_order order="this.ship.order"/>
+        <resume label="cleanup"/>
+      </do_if>
+
+      <!-- 2. Без десанта абордаж невозможен. -->
+      <set_value name="$marinetiers" exact="entityrole.marine.tiers"/>
+      <set_value name="$marinecount" exact="0"/>
+      <do_all exact="$marinetiers.count" counter="$ti">
+        <set_value name="$marinecount" operation="add" exact="this.assignedcontrolled.boardingmarines.{$marinetiers.{$ti}}.count"/>
+      </do_all>
+      <do_if value="$marinecount == 0">
+        <debug_text text="'QZ board: no marines on board.'"/>
+        <write_to_logbook category="general" title="{94898945,1}" text="{94898945,33}"/>
+        <wait exact="30s"/>
+        <remove_value name="$marinecount"/>
+        <resume/>
+      </do_if>
+      <remove_value name="$marinecount"/>
+
+      <!-- 3. Поиск цели: враги и соперники, не докованы, в радиусе от
+           центра сектора. Классы и назначения из галочек. -->
+      <label name="findtarget"/>
+
+      <set_value name="$target" exact="null"/>
+      <create_list name="$candidates"/>
+      <do_all exact="$sizes.count" counter="$si">
+        <find_ship name="$foundships" space="$targetsector" multiple="true" checkoperational="true" docked="false" class="$sizes.{$si}" radius="$radius" x="0" z="0">
+          <match_relation_to object="this.assignedcontrolled" relation="foe" comparison="ge"/>
+          <append_to_list name="$candidates" exact="$foundships.{$index}"/>
+        </find_ship>
+      </do_all>
+      <do_if value="$purposes.count">
+        <find_ship name="$foundships2" space="$targetsector" multiple="true" checkoperational="true" docked="false" class="class.ship" radius="$radius" x="0" z="0">
+          <match_relation_to object="this.assignedcontrolled" relation="foe" comparison="ge"/>
+          <do_all exact="$foundships2.count" counter="$fi">
+            <do_all exact="$purposes.count" counter="$pi">
+              <do_if value="@foundships2.{$fi}.primarypurpose == $purposes.{$pi}">
+                <append_to_list name="$candidates" exact="$foundships2.{$fi}"/>
+              </do_if>
+            </do_all>
+          </do_all>
+        </find_ship>
+      </do_if>
+
+      <do_if value="not $candidates.count">
+        <debug_text text="'QZ board: no targets in radius, waiting.'"/>
+        <write_to_logbook category="general" title="{94898945,1}" text="{94898945,32}"/>
+        <wait exact="30s"/>
+        <remove_value name="$candidates"/>
+        <resume label="findtarget"/>
+      </do_if>
+
+      <sort_list list="$candidates" sortbydistanceto="this.assignedcontrolled"/>
+
+      <!-- 4. Исключаем цели, которые уже абордируют наши. -->
+      <set_value name="$target" exact="null"/>
+      <do_all exact="$candidates.count" counter="$ci">
+        <do_if value="not $target?">
+          <set_value name="$cand" exact="$candidates.{$ci}"/>
+          <set_value name="$skip" exact="false"/>
+          <do_if value="@$cand.boardingoperations.count">
+            <do_for_each name="$op" in="$cand.boardingoperations">
+              <do_if value="$op.attackers.count and not this.assignedcontrolled.hasrelation.enemy.{$op.attackers.{1}.owner}">
+                <set_value name="$skip" exact="true"/>
+              </do_if>
+            </do_for_each>
+          </do_if>
+          <do_if value="not $skip">
+            <set_value name="$target" exact="$cand"/>
+          </do_if>
+          <remove_value name="$skip"/>
+          <remove_value name="$cand"/>
+        </do_if>
+      </do_all>
+      <remove_value name="$candidates"/>
+
+      <do_if value="not $target?">
+        <wait exact="30s"/>
+        <resume label="findtarget"/>
+      </do_if>
+      <debug_text text="'QZ board: target %s %s'.[@$target.idcode, @$target.knownname]" chance="$debugchance"/>
+
+      <!-- 5. Запрос операции абордажа у md.qz_boarding (инструкции
+           create/add/start доступны только в md). -->
+      <signal_objects object="this.assignedcontrolled" param="this.assignedcontrolled" param2="'qz_boarding_start'" param3="table[ $target = $target, $approach = $approach, $insertion = $insertion, $behavior = $behavior ]"/>
+
+      <!-- 6. Ждём исхода операции. -->
+      <label name="waitoperation"/>
+      <wait exact="10s"/>
+      <do_if value="@$target.boardingoperations.count">
+        <resume label="waitoperation"/>
+      </do_if>
+
+      <!-- 7. Пополнение десанта при включённой опции и нехватке. -->
+      <do_if value="$replenish">
+        <set_value name="$marinecount" exact="0"/>
+        <do_all exact="$marinetiers.count" counter="$ti">
+          <set_value name="$marinecount" operation="add" exact="this.assignedcontrolled.boardingmarines.{$marinetiers.{$ti}}.count"/>
+        </do_all>
+        <do_if value="$marinecount le $minmarines">
+          <debug_text text="'QZ board: marines low, resupplying.'"/>
+          <run_script name="'lib.qz.board.resupply'" result="$resupplied">
+            <param name="targetsector" value="$targetsector"/>
+            <param name="minmarines" value="$minmarines"/>
+            <param name="debugchance" value="$debugchance"/>
+          </run_script>
+        </do_if>
+        <remove_value name="$marinecount"/>
+      </do_if>
+
+      <remove_value name="$target"/>
+      <resume/>
+      <label name="cleanup"/>
+    </actions>
+  </attention>
+</aiscript>

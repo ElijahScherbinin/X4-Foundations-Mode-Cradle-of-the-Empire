@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<mdscript name="QZ_Boarding" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="md.xsd">
+  <!-- Создание абордажной операции по сигналу от приказа
+       order.qz.board (инструкции create/add/start_boarding_operation
+       доступны только в md). Сигнал: signal_objects на корабле,
+       param2 = qz_boarding_start, param3 = table с параметрами. -->
+  <cues>
+    <cue name="QZ_Boarding_Start" instantiate="true">
+      <conditions>
+        <event_object_signalled param2="'qz_boarding_start'"/>
+      </conditions>
+      <actions>
+        <set_value name="$Ship" exact="event.object"/>
+        <set_value name="$Params" exact="event.param3"/>
+        <set_value name="$Target" exact="$Params.$target"/>
+        <set_value name="$Approach" exact="$Params.$approach"/>
+        <set_value name="$Insertion" exact="$Params.$insertion"/>
+        <set_value name="$Behavior" exact="$Params.$behavior"/>
+        <debug_text text="'QZ board md: ship %s, target %s'.[@$Ship.idcode, @$Target.idcode]"/>
+
+        <do_if value="not $Target? or not $Ship?">
+          <debug_text text="'QZ board md: missing ship or target, aborting.'" filter="error"/>
+          <cancel_cue cue="this"/>
+        </do_if>
+
+        <create_boarding_operation faction="$Ship.owner" target="$Target" result="$Operation" approach="$Approach" insertion="$Insertion"/>
+        <debug_text text="'QZ board md: operation created: %s'.[ @$Operation ]"/>
+
+        <add_boarding_attacker attacker="$Ship" operation="$Operation" behavior="$Behavior"/>
+        <start_boarding_operation operation="$Operation"/>
+        <debug_text text="'QZ board md: operation started.'"/>
+      </actions>
+    </cue>
+  </cues>
+</mdscript>

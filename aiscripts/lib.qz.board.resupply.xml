@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<aiscript name="lib.qz.board.resupply" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="aiscripts.xsd" version="1">
+  <!-- Пополнение десанта: ближайший дружественный порт с торговцем
+       кораблей, стыковка, transfer_people морпехов со станции на корабль
+       до минимального количества, отстыковка. Морпехи создаются движком
+       на станции штатно (crew pool), aiscript только переносит их. -->
+  <params>
+    <param name="targetsector" required="true" comment="Sector of current patrol"/>
+    <param name="minmarines" default="1" comment="Minimum marines to recruit up to"/>
+    <param name="debugchance" default="0"/>
+  </params>
+  <!-- Выход: success - true если стыковка состоялась. -->
+  <attention min="unknown">
+    <actions>
+
+      <set_value name="$success" exact="false"/>
+
+      <create_list name="$resupplystations"/>
+      <find_station name="$resupplystations" hascontrolentity="controlpost.shiptrader" space="$targetsector" multiple="true">
+        <match_relation_to object="this.assignedcontrolled" relation="neutral" comparison="ge"/>
+      </find_station>
+      <do_if value="not $resupplystations.count">
+        <find_station name="$resupplystations" hascontrolentity="controlpost.shiptrader" space="$targetsector.cluster" multiple="true">
+          <match_relation_to object="this.assignedcontrolled" relation="neutral" comparison="ge"/>
+        </find_station>
+      </do_if>
+      <do_if value="not $resupplystations.count">
+        <find_station name="$resupplystations" hascontrolentity="controlpost.shiptrader" space="player.galaxy" multiple="true">
+          <match_relation_to object="this.assignedcontrolled" relation="neutral" comparison="ge"/>
+        </find_station>
+      </do_if>
+
+      <do_if value="not $resupplystations.count">
+        <debug_text text="'QZ board resupply: no known friendly port, continuing.'"/>
+        <write_to_logbook category="general" title="{94898945,12}" text="{94898945,29}"/>
+        <remove_value name="$resupplystations"/>
+        <return value="$success"/>
+      </do_if>
+
+      <sort_list list="$resupplystations" sortbydistanceto="this.assignedcontrolled"/>
+      <set_value name="$resupplystation" exact="$resupplystations.{1}"/>
+      <remove_value name="$resupplystations"/>
+      <debug_text text="'QZ board resupply: station %s (%s)'.[@$resupplystation.knownname, @$resupplystation.sector.knownname]"/>
+
+      <run_script name="'move.generic'" result="$movesuccess">
+        <param name="destination" value="$resupplystation"/>
+        <param name="activepatrol" value="false"/>
+        <param name="startdocking" value="true"/>
+      </run_script>
+      <do_if value="not $movesuccess and not this.ship.docked">
+        <debug_text text="'QZ board resupply: move failed.'"/>
+        <return value="$success"/>
+      </do_if>
+
+      <run_script name="'order.dock'" result="$docksuccess">
+        <param name="destination" value="$resupplystation"/>
+      </run_script>
+      <do_if value="$docksuccess or this.ship.docked">
+        <set_value name="$success" exact="true"/>
+
+        <!-- Текущее число морпехов. -->
+        <set_value name="$tiers" exact="entityrole.marine.tiers"/>
+        <set_value name="$count" exact="0"/>
+        <do_all exact="$tiers.count" counter="$ti">
+          <set_value name="$count" operation="add" exact="this.assignedcontrolled.boardingmarines.{$tiers.{$ti}}.count"/>
+        </do_all>
+
+        <!-- Морпехи станции (crew pool станции - marine role). -->
+        <set_value name="$stationmarines" exact="$resupplystation.people.marines.list"/>
+        <do_if value="$stationmarines.count and $count lt $minmarines">
+          <set_value name="$need" exact="$minmarines - $count"/>
+          <set_value name="$picklist" exact="[]"/>
+          <set_value name="$picked" exact="0"/>
+          <do_all exact="$stationmarines.count" counter="$mi">
+            <do_if value="$picked lt $need">
+              <append_to_list name="$picklist" exact="$stationmarines.{$mi}"/>
+              <set_value name="$picked" operation="add" exact="1"/>
+            </do_if>
+          </do_all>
+          <set_value name="$before" exact="0"/>
+          <do_all exact="$tiers.count" counter="$ti">
+            <set_value name="$before" operation="add" exact="this.assignedcontrolled.boardingmarines.{$tiers.{$ti}}.count"/>
+          </do_all>
+          <transfer_people object="this.assignedcontrolled" otherobject="$resupplystation" result="$transferred">
+            <existing_people people="$picklist"/>
+          </transfer_people>
+          <set_value name="$after" exact="0"/>
+          <do_all exact="$tiers.count" counter="$ti">
+            <set_value name="$after" operation="add" exact="this.assignedcontrolled.boardingmarines.{$tiers.{$ti}}.count"/>
+          </do_all>
+          <debug_text text="'QZ board resupply: marines %s -> %s (station pool %s).'.[$before, $after, @$stationmarines.count]"/>
+          <write_to_logbook category="general" title="{94898945,12}" text="{94898945,30}"/>
+          <remove_value name="$need"/>
+          <remove_value name="$picked"/>
+          <remove_value name="$picklist"/>
+          <remove_value name="$before"/>
+          <remove_value name="$after"/>
+          <remove_value name="$transferred"/>
+          <remove_value name="$stationmarines"/>
+        </do_if>
+        <remove_value name="$count"/>
+        <remove_value name="$tiers"/>
+        <undock ship="this.ship"/>
+      </do_if>
+      <remove_value name="$resupplystation"/>
+      <return value="$success"/>
+    </actions>
+  </attention>
+</aiscript>
