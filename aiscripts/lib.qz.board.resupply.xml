@@ -15,60 +15,73 @@
 
       <set_value name="$success" exact="false"/>
 
-      <!-- Каскад: станции с морпехами-гарнизоном (верфь/wharf/док).
-           Морпехы для найма есть у портов с военным гарнизоном. -->
+            <!-- Каскад по классу корабля (ТЗ): S/M классы закупаются у
+           shiptrader (доки/верфи), L/XL - ТОЛЬКО на верфях (shipyard).
+           Пост-фильтр: только станции с marine-шаблонами в people.list. -->
+      <set_value name="$bigship" exact="this.assignedcontrolled.isclass.ship_l or this.assignedcontrolled.isclass.ship_xl"/>
       <create_list name="$resupplystations"/>
       <do_all exact="3" counter="$scope">
+        <do_if value="not $resupplystations.count">
           <do_if value="$scope == 1">
-            <find_station name="$resupplystations" space="$targetsector" multiple="true">
-              <match_any>
-                <match iswharf="true"/>
-                <match isshipyard="true"/>
-                <match isequipmentdock="true"/>
-              </match_any>
+            <set_value name="$scopeSpace" exact="$targetsector"/>
+          </do_if>
+          <do_elseif value="$scope == 2">
+            <set_value name="$scopeSpace" exact="$targetsector.cluster"/>
+          </do_elseif>
+          <do_else>
+            <set_value name="$scopeSpace" exact="player.galaxy"/>
+          </do_else>
+          <do_if value="$bigship">
+            <find_station name="$resupplystations" space="$scopeSpace" multiple="true">
+              <match isshipyard="true"/>
               <match_relation_to object="this.assignedcontrolled" relation="neutral" comparison="ge"/>
             </find_station>
           </do_if>
-          <do_elseif value="$scope == 2">
-            <find_station name="$resupplystations" space="$targetsector.cluster" multiple="true">
-              <match_any>
-                <match iswharf="true"/>
-                <match isshipyard="true"/>
-                <match isequipmentdock="true"/>
-              </match_any>
-              <match_relation_to object="this.assignedcontrolled" relation="neutral" comparison="ge"/>
-            </find_station>
-          </do_elseif>
           <do_else>
-            <find_station name="$resupplystations" space="player.galaxy" multiple="true">
+            <find_station name="$resupplystations" space="$scopeSpace" multiple="true">
               <match_any>
-                <match iswharf="true"/>
                 <match isshipyard="true"/>
+                <match iswharf="true"/>
                 <match isequipmentdock="true"/>
               </match_any>
               <match_relation_to object="this.assignedcontrolled" relation="neutral" comparison="ge"/>
             </find_station>
           </do_else>
+        </do_if>
       </do_all>
+      <remove_value name="$bigship"/>
+      <remove_value name="$scopeSpace"/>
 
-      <!-- Пост-фильтр: только станции с морпехами-гарнизоном
-           (пересборка списка, без remove во время обхода). -->
+      <!-- Пост-фильтр: только станции с marine-шаблонами. -->
       <create_list name="$garrisoned"/>
       <do_all exact="$resupplystations.count" counter="$rsi">
-        <do_if value="$resupplystations.{$rsi}.people.marines.count gt 0">
-          <append_to_list name="$garrisoned" exact="$resupplystations.{$rsi}"/>
+        <set_value name="$st" exact="$resupplystations.{$rsi}"/>
+        <set_value name="$hasmarine" exact="false"/>
+        <set_value name="$People" exact="$st.people.list"/>
+        <do_all exact="$People.count" counter="$pi">
+          <do_if value="$st.people.{$People.{$pi}}.role == entityrole.marine">
+            <set_value name="$hasmarine" exact="true"/>
+            <break/>
+          </do_if>
+        </do_all>
+        <do_if value="$hasmarine">
+          <append_to_list name="$garrisoned" exact="$st"/>
         </do_if>
+        <remove_value name="$People"/>
+        <remove_value name="$hasmarine"/>
+        <remove_value name="$st"/>
       </do_all>
       <remove_value name="$resupplystations"/>
       <set_value name="$resupplystations" exact="$garrisoned"/>
+      <remove_value name="$garrisoned"/>
+
       <do_if value="not $resupplystations.count">
         <debug_text text="'QZ board resupply: no port with marine garrison, continuing.'"/>
         <write_to_logbook category="general" title="{94898945,12}" text="{94898945,29}"/>
         <remove_value name="$resupplystations"/>
         <return value="$success"/>
       </do_if>
-
-      <sort_list list="$resupplystations" sortbydistanceto="this.assignedcontrolled"/>
+<sort_list list="$resupplystations" sortbydistanceto="this.assignedcontrolled"/>
       <set_value name="$resupplystation" exact="$resupplystations.{1}"/>
       <remove_value name="$resupplystations"/>
       <debug_text text="'QZ board resupply: station %s (%s)'.[@$resupplystation.knownname, @$resupplystation.sector.knownname]"/>

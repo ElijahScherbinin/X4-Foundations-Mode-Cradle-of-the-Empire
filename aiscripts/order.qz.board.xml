@@ -112,15 +112,32 @@
         <remove_value name="$marinecount"/>
       </do_if>
 
-      <!-- 2. Без десанта абордаж невозможен. -->
-      <set_value name="$marinecount" exact="this.assignedcontrolled.people.marines.count"/>
-        <do_if value="$marinecount == 0">
-          <!-- Логбук-спам исключён: только консольный debug. -->
-          <debug_text text="'QZ board: no marines on board.'"/>
-          <wait exact="30s"/>
+      <!-- 2. Пополнение десанта ДО поиска цели (шаг 2 ТЗ): если
+           включено и текущий десант СТРОГО меньше минимума - летим
+           закупаться. После закупки цикл начинается заново. -->
+      <do_if value="$replenish">
+        <set_value name="$marinecount" exact="this.assignedcontrolled.people.marines.count"/>
+        <do_if value="$marinecount lt $minmarines">
+          <debug_text text="'QZ board: marines %s below minimum %s, resupplying.'.[$marinecount, $minmarines]"/>
+          <run_script name="'lib.qz.board.resupply'" result="$resupplied">
+            <param name="targetsector" value="$targetsector"/>
+            <param name="minmarines" value="$minmarines"/>
+            <param name="debugchance" value="$debugchance"/>
+          </run_script>
           <remove_value name="$marinecount"/>
           <resume/>
         </do_if>
+        <remove_value name="$marinecount"/>
+      </do_if>
+
+      <!-- 2b. Без десанта абордаж невозможен. -->
+      <set_value name="$marinecount" exact="this.assignedcontrolled.people.marines.count"/>
+      <do_if value="$marinecount == 0">
+        <debug_text text="'QZ board: no marines on board.'"/>
+        <wait exact="30s"/>
+        <remove_value name="$marinecount"/>
+        <resume/>
+      </do_if>
       <remove_value name="$marinecount"/>
 
       <!-- 3. Поиск цели: враги и соперники, не докованы, в радиусе от
