@@ -78,15 +78,19 @@
             <check_value value="event.object.station.isheadquarters" />
           </conditions>
           <actions>
+            <set_value name="$Page" exact="0"/>
             <do_if value="event.name == 'event_conversation_next_section' and typeof event.param2 == datatype.list">
               <set_value name="$Sector" exact="event.param2.{1}"/>
               <set_value name="$Page" exact="event.param2.{2}"/>
               <!-- Канон ванильной кнопки "Нанять застройщика" (ui
                    menu_map.lua:3490-3509 selectCV): чужой CV получает плату
-                   за найм (transfer_money игрок -> корабль) и приказ
-                   DeployToStation на стройку. Владелец НЕ меняется. -->
+                   за найм (transfer_money игрок -> корабль), немедленную
+                   привязку assign_construction_vessel и приказ DeployToStation
+                   immediate="true". Владелец НЕ меняется. -->
               <set_value name="$Fee" exact="50000Cr"/>
+              <set_value name="$TotalSpent" exact="0Cr"/>
               <create_list name="$BuildStorages"/>
+              <create_list name="$HiredCVs"/>
               <find_object name="$BuildStorages" class="class.buildstorage" owner="faction.player" space="$Sector" multiple="true"/>
               <set_value name="$Hired" exact="0"/>
               <set_value name="$NoMoney" exact="0"/>
@@ -98,7 +102,8 @@
                   <!-- 1) Нейтральные свободные CV: каскад Сектор -> Кластер
                        -> Галактика (канон lib.qz.board.resupply.xml), на
                        каждой ступени - пока ничего не найдено. Свободен CV,
-                       если нет constructionmodule (order.build.find.task:45). -->
+                       если не привязан к стройке, не занят критическим
+                       DeployToStation и не в очереди нанятых. -->
                   <create_list name="$CVs"/>
                   <do_all exact="3" counter="$scope">
                     <do_if value="not $CVs.count">
@@ -111,16 +116,32 @@
                       <do_else>
                         <set_value name="$scopeSpace" exact="player.galaxy"/>
                       </do_else>
-                      <find_ship name="$CVs" space="$scopeSpace" multiple="true">
+                      <find_ship name="$CVs" space="$scopeSpace" multiple="true" checkoperational="true">
                         <match primarypurpose="purpose.build"/>
                         <match_relation_to object="player.entity" relation="neutral" comparison="ge"/>
                       </find_ship>
-                      <debug_text text="'QZ hire builders: scope=' + $scopeSpace.knownname + ', candidates=' + $CVs.count"/>
                       <do_all exact="$CVs.count" counter="$ci" reverse="true">
-                        <do_if value="@$CVs.{$ci}.constructionmodule or $CVs.{$ci}.isplayerowned">
+                        <set_value name="$CandCV" exact="$CVs.{$ci}"/>
+                        <set_value name="$Busy" exact="false"/>
+                        <do_if value="@$CandCV.constructionmodule or $CandCV.isplayerowned or $HiredCVs.indexof.{$CandCV}">
+                          <set_value name="$Busy" exact="true"/>
+                        </do_if>
+                        <do_if value="not $Busy and @$CandCV.orders.count">
+                          <do_for_each name="$Ord" in="$CandCV.orders">
+                            <do_if value="($Ord.id == 'DeployToStation' and $Ord.state == orderstate.critical) or $Ord.haspriority">
+                              <set_value name="$Busy" exact="true"/>
+                              <break/>
+                            </do_if>
+                          </do_for_each>
+                          <remove_value name="$Ord"/>
+                        </do_if>
+                        <do_if value="$Busy">
                           <remove_value name="$CVs.{$ci}"/>
                         </do_if>
+                        <remove_value name="$Busy"/>
+                        <remove_value name="$CandCV"/>
                       </do_all>
+                      <debug_text text="'QZ hire builders: scope=' + $scopeSpace.knownname + ', free candidates=' + $CVs.count"/>
                       <remove_value name="$scopeSpace"/>
                     </do_if>
                   </do_all>
@@ -134,23 +155,27 @@
                   <!-- 3) Плата 50000 Cr и назначение застройщиком;
                        иначе - учёт причины отказа (нет денег / нет CV). -->
                   <do_if value="$CV and player.money ge $Fee">
-                    <transfer_money from="faction.player" to="$CV" amount="$Fee"/>
-                    <create_order object="$CV" id="'DeployToStation'">
+                    <transfer_money from="faction.player" to="$CV" amount="$Fee" result="$paidraw"/>
+                    <set_value name="$TotalSpent" exact="$TotalSpent + [0Cr, -$paidraw].max"/>
+                    <remove_value name="$paidraw"/>
+                    <assign_construction_vessel object="$CV" buildmodule="$BuildModule"/>
+                    <create_order object="$CV" id="'DeployToStation'" immediate="true">
                       <param name="station" value="$BS.base"/>
                       <param name="waitduration" value="5min"/>
                       <param name="abandonbuildtime" value="1h"/>
                     </create_order>
-                    <debug_text text="'QZ hire builders: hired ' + $CV + ' ' + $CV.knownname + ' (' + @$CV.owner.name + ') for ' + @$BS.base.knownname + ' in ' + $Sector.knownname + ', fee ' + $Fee"/>
+                    <append_to_list name="$HiredCVs" exact="$CV"/>
+                    <debug_text text="'QZ hire builders: hired ' + $CV + ' ' + $CV.knownname + ' (' + @$CV.owner.name + ') for ' + @$BS.base.knownname + ' in ' + $Sector.knownname + ', fee ' + $Fee.formatted.default + ', bmod.cv=' + @$BuildModule.constructionvessel"/>
                     <set_value name="$Hired" operation="add"/>
                     <remove_value name="$CV"/>
                   </do_if>
                   <do_elseif value="$CV">
-                    <debug_text text="'QZ hire builders: not enough money for ' + $CV.knownname + ' (need ' + $Fee + ', have ' + player.money + ')'"/>
+                    <debug_text text="'QZ hire builders: not enough money for ' + $CV.knownname + ' (need ' + $Fee.formatted.default + ', have ' + player.money.formatted.default + ')'"/>
                     <set_value name="$NoMoney" operation="add"/>
                     <remove_value name="$CV"/>
                   </do_elseif>
                   <do_else>
-                    <debug_text text="'QZ hire builders: no free neutral CV in ' + $Sector.knownname + ' for ' + @$BS.base.knownname"/>
+                    <debug_text text="'QZ hire builders: no free neutral CV found for ' + @$BS.base.knownname"/>
                     <set_value name="$NoShip" operation="add"/>
                   </do_else>
                 </do_if>
@@ -158,15 +183,16 @@
                 <remove_value name="$BS"/>
               </do_for_each>
               <remove_value name="$BuildStorages"/>
+              <remove_value name="$HiredCVs"/>
               <!-- Итог: полный / частичный (с причинами) / ничего. -->
               <set_value name="$Partial" exact="($NoMoney gt 0) or ($NoShip gt 0)"/>
               <do_if value="$Hired gt 0">
                 <set_value name="$logtext" exact="{94898946,10}.[$Hired, $Sector.name]"/>
-                <write_to_logbook category="general" title="{94898946,1}" text="$logtext" interaction="showonmap" object="$Sector"/>
+                <write_to_logbook category="general" title="{94898946,1}" text="$logtext" interaction="showonmap" object="$Sector" money="-$TotalSpent"/>
                 <show_notification text="$logtext" priority="100"/>
               </do_if>
               <do_if value="$Partial">
-                <set_value name="$logtext" exact="{94898946,13}.[$Hired, $NoShip, $NoMoney, $Fee, player.money]"/>
+                <set_value name="$logtext" exact="{94898946,13}.[$Hired, $NoShip, $NoMoney, $Fee.formatted.default, player.money.formatted.default]"/>
                 <write_to_logbook category="general" title="{94898946,1}" text="$logtext" interaction="showonmap" object="$Sector"/>
                 <show_notification text="$logtext" priority="100"/>
                 <add_npc_line speaker="event.object" page="94898946" line="14" />
@@ -182,6 +208,7 @@
               <remove_value name="$NoShip"/>
               <remove_value name="$Partial"/>
               <remove_value name="$Fee"/>
+              <remove_value name="$TotalSpent"/>
             </do_if>
             <!-- Возврат в список секторов (на ту же страницу) для
                  возможного повторного найма. -->
