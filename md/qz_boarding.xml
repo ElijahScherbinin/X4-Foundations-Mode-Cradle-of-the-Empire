@@ -50,50 +50,5 @@
         <debug_text text="'QZ board md: operation started.'"/>
       </actions>
     </cue>
-    <!-- Найм морпехов на корабль со станции: шаблоны морпехов берутся
-         из people.list станции (role=marine), создаются на корабле
-         через create_npc_from_template (канон npc_state_machines:1942 -
-         вариант без слота). Сигнал от lib.qz.board.resupply. -->
-    <cue name="QZ_Boarding_Hire" instantiate="true">
-      <conditions>
-        <event_object_signalled object="player.galaxy" param2="'qz_board_hire'"/>
-      </conditions>
-      <actions>
-        <set_value name="$Resupplier" exact="event.param"/>
-        <set_value name="$Ship" exact="$Resupplier.ship"/>
-        <set_value name="$Station" exact="$Resupplier.$qz_board_hire_station"/>
-        <set_value name="$Need" exact="$Resupplier.$qz_board_hire_need"/>
-        <debug_text text="'QZ board hire: ship %s, station %s, need %s'.[@$Ship.idcode, @$Station.knownname, $Need]"/>
-
-        <do_if value="not $Ship? or not $Station? or not $Need? or $Need le 0">
-          <debug_text text="'QZ board hire: bad params, aborting.'"/>
-          <cancel_cue cue="this"/>
-        </do_if>
-
-        <!-- Шаблоны морпехов станции. -->
-        <set_value name="$MarineTemplates" exact="[]"/>
-        <set_value name="$People" exact="$Station.people.list"/>
-        <do_all exact="$People.count" counter="$i">
-          <do_if value="$Station.people.{$People.{$i}}.role == entityrole.marine">
-            <append_to_list name="$MarineTemplates" exact="$People.{$i}"/>
-          </do_if>
-        </do_all>
-
-        <do_if value="not $MarineTemplates.count">
-          <debug_text text="'QZ board hire: station has no marine templates.'" filter="error"/>
-          <cancel_cue cue="this"/>
-        </do_if>
-
-        <!-- Найм: создаём морпехов на корабле (без слота, канон
-             npc_state_machines:1942). -->
-        <set_value name="$Hired" exact="0"/>
-        <do_all exact="$Need" counter="$hi">
-          <set_value name="$Tpl" exact="$MarineTemplates.random"/>
-          <create_npc_from_template object="$Ship" template="$Tpl" owner="$Ship.owner" required="false"/>
-          <set_value name="$Hired" operation="add" exact="1"/>
-        </do_all>
-        <debug_text text="'QZ board hire: hired %s marines.'.[$Hired]"/>
-      </actions>
-    </cue>
   </cues>
 </mdscript>
