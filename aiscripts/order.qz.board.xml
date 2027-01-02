@@ -26,10 +26,10 @@
         <input_param name="max" value="225"/>
         <input_param name="step" value="1"/>
       </param>
-      <param name="marineprice" type="number" default="6500" advanced="true" text="{94898945,18}" comment="Price per hired marine (credits)">
-        <input_param name="min" value="0"/>
-        <input_param name="max" value="100000"/>
-        <input_param name="step" value="100"/>
+      <param name="marineprice" type="money" default="6500Cr" advanced="true" text="{94898945,18}" comment="Price per hired marine">
+        <input_param name="min" value="0Cr"/>
+        <input_param name="max" value="100000Cr"/>
+        <input_param name="step" value="100Cr"/>
       </param>
       <param name="behavior" type="number" default="5" text="{94898945,15}" comment="1=attack escorts 2=engines 3=turrets 4=disable 5=keep distance">
         <input_param name="min" value="1"/>
@@ -115,7 +115,7 @@
           <run_script name="'lib.qz.board.resupply'" result="$resupplied">
             <param name="targetsector" value="$targetsector"/>
             <param name="minmarines" value="$minmarines"/>
-            <param name="marineprice" value="$marineprice * 1Cr"/>
+            <param name="marineprice" value="$marineprice"/>
             <param name="debugchance" value="$debugchance"/>
           </run_script>
           <do_if value="$resupplied">
@@ -217,7 +217,7 @@
       </do_all>
       <remove_value name="$candidates"/>
 
-      <do_if value="not $target?">
+      <do_if value="not $target">
         <remove_value name="$target"/>
         <!-- Целей нет (или все спят): патрульный виток по кольцу -
              корабль летит в сектор и будит цели. -->
@@ -264,10 +264,23 @@
       <remove_value name="$target"/>
       <resume/>
 
-      <!-- Патруль сектора кольцами (вызывается, когда целей нет):
-           точка на окружности радиуса $radius. Корабль летит в сектор,
-           будит цели; после точки - снова поиск. -->
+      <!-- Патруль сектора кольцами (вызывается, когда целей нет).
+           ВАЖНО (движок): капсулы абордажа требуют у цели активной
+           физики, которая есть только в зоне внимания ИГРОКА
+           (канон signal_leaks:63 "requires Active Physics", boarding.xml:435
+           требует player.sector у цели). Поэтому если игрока нет в
+           секторе - патруль бессмысленен: ждём с уведомлением. -->
       <label name="patrolstep"/>
+      <do_if value="player.sector != $targetsector">
+        <do_if value="not @this.$qz_board_awaynotice">
+          <set_value name="this.$qz_board_awaynotice" exact="true"/>
+          <debug_text text="'QZ board: player not in sector, boarding impossible, waiting.'"/>
+          <write_to_logbook category="general" title="{94898945,1}" text="{94898945,34}" interaction="showonmap" object="this.assignedcontrolled"/>
+        </do_if>
+        <wait exact="30s"/>
+        <resume label="findtarget"/>
+      </do_if>
+      <remove_value name="this.$qz_board_awaynotice"/>
       <set_value name="$patrolpoints" exact="6"/>
       <do_if value="not @$patrolindex?">
         <set_value name="$patrolindex" exact="1"/>

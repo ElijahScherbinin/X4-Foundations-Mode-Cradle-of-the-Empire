@@ -131,4 +131,6 @@
     <t id="31">Marine hiring paid</t>
     <t id="32">No suitable targets: continuing patrol</t>
     <t id="33">No marines on board: boarding impossible, continuing patrol</t>
+    <t id="34">Player not in patrol sector: boarding impossible (targets have no active physics). Ship waiting</t>
+    <t id="35">Not enough money to replenish marines: hired as many as affordable</t>
   </page></language>

@@ -90,25 +90,68 @@
         <set_value name="$count" exact="this.assignedcontrolled.people.marines.count"/>
         <set_value name="$need" exact="[$minmarines - $count, 0].max"/>
 
-        <!-- Найм: transfer_people с matching_people newroles - движок
-             сам создаёт N морпехов из workforce станции (канон:
-             order.transferworkers для worker). transfer_people НЕ
-             списывает деньги - оплата отдельно ниже. -->
-        <do_if value="$need gt 0">
+        <!-- Найм: сначала ОПЛАТА, потом товар. Плательщик - собственник
+             корабля. Для игрока - предварительная проверка баланса
+             (канон order.repair:196): нанимаем столько, на сколько
+             хватает денег. transfer_people с matching_people newroles
+             создаёт морпехов из workforce станции (канон
+             order.transferworkers для worker). -->
+        <do_if value="$need gt 0 and $marineprice gt 0Cr">
+          <set_value name="$payer" exact="this.assignedcontrolled.trueowner"/>
+          <set_value name="$affordable" exact="$need"/>
+          <do_if value="$payer == faction.player">
+            <set_value name="$affordable" exact="[(player.money / $marineprice)i, $need].min"/>
+            <do_if value="$affordable lt $need">
+              <debug_text text="'QZ board resupply: can only afford %s of %s marines (player.money %s Cr, price %s Cr).'.[$affordable, $need, player.money / 1Cr, $marineprice / 1Cr]"/>
+              <write_to_logbook category="general" title="{94898945,12}" text="{94898945,35}"/>
+            </do_if>
+          </do_if>
+          <do_if value="$affordable le 0">
+            <debug_text text="'QZ board resupply: cannot afford any marines (price %s Cr).'[$marineprice / 1Cr]"/>
+          </do_if>
+          <do_else>
+            <!-- Оплата: цена за морпеха x количество. result = реально
+                 переведённая сумма; по ней уточняем количество. -->
+            <set_value name="$topay" exact="$affordable * $marineprice"/>
+            <transfer_money from="$payer" to="$resupplystation.owner" amount="$topay" result="$paidraw"/>
+            <!-- result = изменение баланса плательщика (расход отрицателен). -->
+            <set_value name="$paid" exact="abs(@$paidraw)"/>
+            <remove_value name="$paidraw"/>
+            <set_value name="$hiredtarget" exact="($paid / $marineprice)i"/>
+            <debug_text text="'QZ board resupply: need %s, affordable %s, paid %s of %s Cr, hiring %s.'.[$need, $affordable, $paid / 1Cr, $topay / 1Cr, $hiredtarget]"/>
+            <do_if value="$hiredtarget gt 0">
+              <transfer_people object="this.assignedcontrolled" otherobject="$resupplystation" result="$hired">
+                <matching_people newroles="[entityrole.marine]" amounts="[$hiredtarget]"/>
+              </transfer_people>
+              <debug_text text="'QZ board resupply: hired %s of %s.'.[@$hired.count, $hiredtarget]"/>
+              <!-- Возврат за недонанятое. -->
+              <set_value name="$refund" exact="($hiredtarget - @$hired.count) * $marineprice"/>
+              <do_if value="$refund gt 0Cr">
+                <transfer_money from="$resupplystation.owner" to="$payer" amount="$refund" result="$refunded"/>
+                <debug_text text="'QZ board resupply: refunded %s Cr.'.[abs(@$refunded) / 1Cr]"/>
+                <remove_value name="$refunded"/>
+                <set_value name="$paid" exact="$paid - $refund"/>
+              </do_if>
+              <remove_value name="$refund"/>
+              <write_to_logbook category="upkeep" title="{94898945,12}" text="{94898945,31}" object="this.assignedcontrolled" faction="$payer" money="$paid"/>
+            </do_if>
+            <do_else>
+              <transfer_money from="$resupplystation.owner" to="$payer" amount="$paid"/>
+              <debug_text text="'QZ board resupply: payment failed (%s Cr), nothing hired.'.[$paid / 1Cr]"/>
+            </do_else>
+            <remove_value name="$hiredtarget"/>
+            <remove_value name="$topay"/>
+            <remove_value name="$paid"/>
+          </do_else>
+          <remove_value name="$affordable"/>
+          <remove_value name="$payer"/>
+        </do_if>
+        <do_if value="$need gt 0 and $marineprice le 0Cr">
+          <!-- Цена 0: бесплатный найм (настройка). -->
           <transfer_people object="this.assignedcontrolled" otherobject="$resupplystation" result="$hired">
             <matching_people newroles="[entityrole.marine]" amounts="[$need]"/>
           </transfer_people>
-          <debug_text text="'QZ board resupply: need %s, hired %s.'.[$need, @$hired.count]"/>
-          <!-- Оплата найма: цена за морпеха x фактически нанятых.
-               Плательщик - собственник корабля, получатель - станция. -->
-          <set_value name="$price" exact="(@$hired.count * $marineprice)"/>
-          <do_if value="$price gt 0Cr">
-            <transfer_money from="this.assignedcontrolled.trueowner" to="$resupplystation.owner" amount="$price" result="$paid"/>
-            <debug_text text="'QZ board resupply: paid %s of %s Cr for %s marines.'.[@$paid, $price, @$hired.count]"/>
-            <write_to_logbook category="upkeep" title="{94898945,12}" text="{94898945,31}" object="this.assignedcontrolled" faction="this.assignedcontrolled.trueowner" money="$paid"/>
-            <remove_value name="$paid"/>
-          </do_if>
-          <remove_value name="$price"/>
+          <debug_text text="'QZ board resupply: hired %s (free).'.[@$hired.count]"/>
         </do_if>
         <set_value name="$after" exact="this.assignedcontrolled.people.marines.count"/>
         <debug_text text="'QZ board resupply: marines %s -> %s.'.[$count, $after]"/>

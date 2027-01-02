@@ -20,7 +20,7 @@
         <set_value name="$DebugChance" exact="100"/>
         <debug_text text="'QZ board md: ship %s, target %s, approach %s, insertion %s, behavior %s'.[@$Ship.idcode, @$Target.idcode, @$Approach, @$Insertion, @$Behavior]"/>
 
-        <do_if value="not $Target? or not $Ship?">
+        <do_if value="not $Target or not $Ship">
           <debug_text text="'QZ board md: missing ship or target, aborting.'" filter="error"/>
           <cancel_cue cue="this"/>
         </do_if>
