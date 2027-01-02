@@ -3,5 +3,6 @@
   <add sel="/icons">
     <icon name="order_qz_exploresectorprobe" texture="assets\textures\ui\order\order_explore.tga" height="32" width="32"/>
     <icon name="order_qz_exploresector" texture="assets\textures\ui\order\order_explore.tga" height="32" width="32"/>
+    <icon name="order_qz_board" texture="assets\textures\ui\order\order_board.tga" height="32" width="32"/>
   </add>
 </diff>

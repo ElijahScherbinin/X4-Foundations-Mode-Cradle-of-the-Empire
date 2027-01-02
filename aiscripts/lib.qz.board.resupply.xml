@@ -1,0 +1,239 @@
+<?xml version="1.0" encoding="utf-8"?>
+<aiscript name="lib.qz.board.resupply" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="aiscripts.xsd" version="1">
+  <params>
+    <param name="targetsector" required="true" comment="Sector of current patrol"/>
+    <param name="minmarines" default="1" comment="Minimum marines to recruit up to"/>
+    <param name="attackenemies" default="false" comment="Pursue enemies during flight"/>
+    <param name="debugchance" default="0"/>
+  </params>
+  <attention min="unknown">
+    <actions>
+
+      <set_value name="$success" exact="false"/>
+
+      <set_value name="$bigship" exact="this.assignedcontrolled.isclass.ship_l or this.assignedcontrolled.isclass.ship_xl"/>
+      <create_list name="$resupplystations"/>
+      <do_all exact="3" counter="$scope">
+        <do_if value="not $resupplystations.count">
+          <do_if value="$scope == 1">
+            <set_value name="$scopeSpace" exact="$targetsector"/>
+          </do_if>
+          <do_elseif value="$scope == 2">
+            <set_value name="$scopeSpace" exact="$targetsector.cluster"/>
+          </do_elseif>
+          <do_else>
+            <set_value name="$scopeSpace" exact="player.galaxy"/>
+          </do_else>
+          <do_if value="$bigship">
+            <find_station name="$resupplystations" space="$scopeSpace" multiple="true">
+              <match shipyard="true"/>
+              <match_relation_to object="this.assignedcontrolled" relation="neutral" comparison="ge"/>
+            </find_station>
+          </do_if>
+          <do_else>
+            <find_station name="$resupplystations" space="$scopeSpace" multiple="true">
+              <match_any>
+                <match shipyard="true"/>
+                <match wharf="true"/>
+                <match equipmentdock="true"/>
+              </match_any>
+              <match_relation_to object="this.assignedcontrolled" relation="neutral" comparison="ge"/>
+            </find_station>
+          </do_else>
+        </do_if>
+      </do_all>
+      <remove_value name="$bigship"/>
+      <remove_value name="$scopeSpace"/>
+
+      <do_if value="not $resupplystations.count">
+        <debug_text text="'QZ board resupply: no port found, continuing.'"/>
+        <write_to_logbook category="general" title="{94898945,12}" text="{94898945,29}"/>
+        <remove_value name="$resupplystations"/>
+        <return value="$success"/>
+      </do_if>
+      <sort_list list="$resupplystations" sortbygatedistancefrom="this.assignedcontrolled"/>
+      <set_value name="$resupplystation" exact="$resupplystations.{1}"/>
+      <remove_value name="$resupplystations"/>
+      <debug_text text="'QZ board resupply: station %s (%s)'.[@$resupplystation.knownname, @$resupplystation.sector.knownname]"/>
+
+      <run_script name="'move.generic'" result="$movesuccess">
+        <param name="destination" value="$resupplystation"/>
+        <param name="activepatrol" value="$attackenemies"/>
+        <param name="targetclasses" value="[class.ship]"/>
+        <param name="pursuetargets" value="true"/>
+        <param name="pursuedistance" value="8km"/>
+        <param name="debugchance" value="$debugchance"/>
+      </run_script>
+      <do_if value="not $movesuccess and not @this.ship.dock and not @this.ship.parkedat">
+        <debug_text text="'QZ board resupply: move failed.'"/>
+        <return value="$success"/>
+      </do_if>
+
+      <run_script name="'order.dock'" result="$docksuccess">
+        <param name="destination" value="$resupplystation"/>
+        <param name="internalorder" value="true"/>
+        <param name="debugchance" value="$debugchance"/>
+      </run_script>
+      <do_if value="$docksuccess or @this.ship.dock or @this.ship.parkedat">
+
+        <set_value name="$count" exact="this.assignedcontrolled.people.marines.count"/>
+        <set_value name="$need" exact="[$minmarines - $count, 0].max"/>
+
+        <do_if value="$need gt 0">
+          <set_value name="$payer" exact="this.assignedcontrolled.trueowner"/>
+
+          <set_value name="$unitprice" exact="0Cr"/>
+          <set_value name="$workforceavail" exact="0"/>
+          <set_value name="$workforcemax" exact="0"/>
+          <set_value name="$buildfactor" exact="if @$resupplystation.buildpricefactor gt 0.0f then $resupplystation.buildpricefactor else 1.0f"/>
+          <set_value name="$discountfactor" exact="1.0f"/>
+          <set_value name="$isplayerstation" exact="$resupplystation.isplayerowned"/>
+          <do_if value="not $isplayerstation">
+            <set_value name="$mincr" exact="(ware.crew.minprice / 1Cr)f"/>
+            <set_value name="$maxcr" exact="(ware.crew.maxprice / 1Cr)f"/>
+            <set_value name="$workforceavail" exact="if @$resupplystation.workforce.amount then $resupplystation.workforce.amount else 0"/>
+            <set_value name="$workforcemax" exact="if @$resupplystation.workforce.capacity then $resupplystation.workforce.capacity else 0"/>
+            <do_if value="$workforcemax gt 0">
+              <set_value name="$fillratio" exact="([$workforceavail, $workforcemax].min)f / ($workforcemax)f"/>
+            </do_if>
+            <do_else>
+              <set_value name="$fillratio" exact="0.0f"/>
+            </do_else>
+            <do_if value="this.isplayerowned and $resupplystation.iscontrolpanelhacked.{controlpaneltype.hack_hiringdiscount}">
+              <set_value name="$discountfactor" exact="0.5f"/>
+            </do_if>
+            <set_value name="$rawcr" exact="[$discountfactor * $buildfactor * ($maxcr - $fillratio * ($maxcr - $mincr)), 0.0f].max"/>
+            <set_value name="$unitprice" exact="(($rawcr + 0.5f)i) * 1Cr"/>
+            <debug_text text="'QZ board resupply: price calc wf=%s/%s bf=%s disc=%s unitprice=%s Cr.'.[$workforceavail, $workforcemax, $buildfactor, $discountfactor, $unitprice / 1Cr]"/>
+            <remove_value name="$mincr"/>
+            <remove_value name="$maxcr"/>
+            <remove_value name="$fillratio"/>
+            <remove_value name="$rawcr"/>
+          </do_if>
+          <do_else>
+            <debug_text text="'QZ board resupply: player-owned station, unitprice=0 Cr.'"/>
+          </do_else>
+          <remove_value name="$buildfactor"/>
+          <remove_value name="$discountfactor"/>
+          <remove_value name="$workforceavail"/>
+          <remove_value name="$workforcemax"/>
+
+          <set_value name="$affordable" exact="$need"/>
+          <do_if value="$payer == faction.player">
+            <do_if value="$unitprice gt 0Cr">
+              <set_value name="$affordable" exact="[(player.money / $unitprice)i, $need].min"/>
+            </do_if>
+            <do_if value="$affordable lt $need">
+              <debug_text text="'QZ board resupply: can only afford %s of %s marines (player.money %s Cr, unitprice %s Cr).'.[$affordable, $need, player.money / 1Cr, $unitprice / 1Cr]"/>
+              <write_to_logbook category="general" title="{94898945,1}" text="{94898945,35}"/>
+            </do_if>
+          </do_if>
+
+          <do_if value="$affordable le 0">
+            <debug_text text="'QZ board resupply: cannot afford any marines (unitprice ' + ($unitprice / 1Cr) + ' Cr).'"/>
+          </do_if>
+          <do_else>
+            <set_value name="$topay" exact="$affordable * $unitprice"/>
+            <set_value name="$paid" exact="0Cr"/>
+            <do_if value="not $isplayerstation and $topay gt 0Cr">
+              <transfer_money from="$payer" to="$resupplystation.owner" amount="$topay" result="$paidraw"/>
+              <set_value name="$paid" exact="if @$paidraw then [0Cr, -$paidraw].max else 0Cr"/>
+              <remove_value name="$paidraw"/>
+              <do_if value="$unitprice gt 0Cr">
+                <set_value name="$hiredtarget" exact="($paid / $unitprice)i"/>
+              </do_if>
+              <do_else>
+                <set_value name="$hiredtarget" exact="$affordable"/>
+              </do_else>
+            </do_if>
+            <do_else>
+              <set_value name="$hiredtarget" exact="$affordable"/>
+            </do_else>
+            <debug_text text="'QZ board resupply: need %s, affordable %s, unitprice %s Cr, paid %s of %s Cr, hiring %s.'.[$need, $affordable, $unitprice / 1Cr, $paid / 1Cr, $topay / 1Cr, $hiredtarget]"/>
+
+            <do_if value="$hiredtarget gt 0">
+              <set_value name="$pre_t0" exact="this.assignedcontrolled.people.marines.{0}.count"/>
+              <set_value name="$pre_t1" exact="this.assignedcontrolled.people.marines.{25}.count"/>
+              <set_value name="$pre_t2" exact="this.assignedcontrolled.people.marines.{80}.count"/>
+              <set_value name="$premarines" exact="this.assignedcontrolled.people.marines.list.clone"/>
+              <transfer_people object="this.assignedcontrolled" otherobject="$resupplystation" result="$hired">
+                <matching_people newroles="[entityrole.marine]" amounts="[$hiredtarget]"/>
+              </transfer_people>
+              <set_value name="$postmarines" exact="this.assignedcontrolled.people.marines.list"/>
+              <set_value name="$normalized" exact="0"/>
+              <do_all exact="$postmarines.count" counter="$ni">
+                <set_value name="$tpl" exact="$postmarines.{$ni}"/>
+                <do_if value="not $premarines.indexof.{$tpl}">
+                  <set_skill object="this.assignedcontrolled" template="$tpl" type="skilltype.boarding" min="1" max="2"/>
+                  <set_skill object="this.assignedcontrolled" template="$tpl" type="skilltype.morale" min="1" max="3"/>
+                  <set_skill object="this.assignedcontrolled" template="$tpl" type="skilltype.engineering" exact="0"/>
+                  <set_skill object="this.assignedcontrolled" template="$tpl" type="skilltype.piloting" min="0" max="2"/>
+                  <set_skill object="this.assignedcontrolled" template="$tpl" type="skilltype.management" exact="0"/>
+                  <set_value name="$normalized" operation="add"/>
+                </do_if>
+              </do_all>
+              <debug_text text="'QZ board resupply: hired %s of %s, normalized %s rookies (tiers before %s/%s/%s -> after %s/%s/%s).'.[@$hired.count, $hiredtarget, $normalized, $pre_t0, $pre_t1, $pre_t2, this.assignedcontrolled.people.marines.{0}.count, this.assignedcontrolled.people.marines.{25}.count, this.assignedcontrolled.people.marines.{80}.count]"/>
+              <remove_value name="$pre_t0"/>
+              <remove_value name="$pre_t1"/>
+              <remove_value name="$pre_t2"/>
+              <remove_value name="$premarines"/>
+              <remove_value name="$postmarines"/>
+              <remove_value name="$normalized"/>
+              <remove_value name="$tpl"/>
+
+              <set_value name="$refund" exact="($hiredtarget - @$hired.count) * $unitprice"/>
+              <do_if value="not $isplayerstation and $refund gt 0Cr">
+                <transfer_money from="$resupplystation.owner" to="$payer" amount="$refund" result="$refunded"/>
+                <debug_text text="'QZ board resupply: refunded ' + (abs(@$refunded) / 1Cr) + ' Cr.'"/>
+                <set_value name="$paid" exact="[$paid - abs(@$refunded), 0Cr].max"/>
+                <remove_value name="$refunded"/>
+              </do_if>
+              <remove_value name="$refund"/>
+
+              <do_if value="not $isplayerstation and $paid gt 0Cr">
+                <write_to_logbook category="upkeep" title="{94898945,1}" text="{94898945,31}" object="this.assignedcontrolled" faction="$payer" money="-$paid"/>
+              </do_if>
+            </do_if>
+            <do_else>
+              <do_if value="not $isplayerstation and $paid gt 0Cr">
+                <transfer_money from="$resupplystation.owner" to="$payer" amount="$paid"/>
+              </do_if>
+              <debug_text text="'QZ board resupply: payment failed (' + ($paid / 1Cr) + ' Cr), nothing hired.'"/>
+            </do_else>
+
+            <remove_value name="$hiredtarget"/>
+            <remove_value name="$topay"/>
+            <remove_value name="$paid"/>
+          </do_else>
+
+          <remove_value name="$isplayerstation"/>
+          <remove_value name="$unitprice"/>
+          <remove_value name="$affordable"/>
+          <remove_value name="$payer"/>
+        </do_if>
+
+        <set_value name="$after" exact="this.assignedcontrolled.people.marines.count"/>
+        <debug_text text="'QZ board resupply: marines %s -> %s.'.[$count, $after]"/>
+        <do_if value="$after gt $count">
+          <set_value name="$success" exact="true"/>
+          <write_to_logbook category="general" title="{94898945,1}" text="{94898945,30}"/>
+        </do_if>
+        <do_else>
+          <debug_text text="'QZ board resupply: station provided no marines.'"/>
+          <write_to_logbook category="general" title="{94898945,1}" text="{94898945,29}"/>
+        </do_else>
+        <remove_value name="$after"/>
+        <remove_value name="$need"/>
+        <remove_value name="$hired"/>
+        <!-- Блокирующая отстыковка: команда <undock> не ждёт завершения,
+             и order.qz.board успевает перезапустить виток/рекавери
+             пока корабль ещё висит у дока. -->
+        <run_script name="'move.undock'">
+          <param name="debugchance" value="$debugchance"/>
+        </run_script>
+      </do_if>
+      <remove_value name="$resupplystation"/>
+      <return value="$success"/>
+    </actions>
+  </attention>
+</aiscript>
