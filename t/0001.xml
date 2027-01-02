@@ -110,4 +110,24 @@
     <t id="12">Exploration resupply</t>
     <t id="13">Deploy devices</t>
   </page>
-</language>
+  <page id="94898945" title="QZ Boarding" descr="Player ship commands: board targets in sector" voice="no">
+    <t id="1">Board</t>
+    <t id="5">Attack S ships</t>
+    <t id="6">Attack M ships</t>
+    <t id="7">Attack L ships</t>
+    <t id="8">Attack XL ships</t>
+    <t id="9">Attack transport ships</t>
+    <t id="10">Attack mining ships</t>
+    <t id="11">Attack combat ships</t>
+    <t id="12">Attack construction ships</t>
+    <t id="13">Replenish marines</t>
+    <t id="14">Minimum marines</t>
+    <t id="16">Pod launch readiness</t>
+    <t id="17">Begin hull cutting</t>
+    <t id="29">Marines below minimum: flying to nearest friendly port for reinforcements</t>
+    <t id="30">Marine replenishment complete</t>
+    <t id="31">Marine hiring paid</t>
+    <t id="32">No suitable targets: continuing patrol</t>
+    <t id="33">No marines on board: boarding impossible, continuing patrol</t>
+    <t id="35">Not enough money to replenish marines: hired as many as affordable</t>
+  </page></language>

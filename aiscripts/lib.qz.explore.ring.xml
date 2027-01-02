@@ -76,20 +76,20 @@
               <do_else>
                 <launch_satellite name="$locdev" object="this.assignedcontrolled" macro="$devmacro"/>
               </do_else>
-              <debug_text text="'QZ lib: device deployed (%s) at radius=%sm pt=%s'.[$devmacro, $ringradius, $pt]" chance="$debugchance"/>
+              <debug_text text="'QZ lib: device deployed (%s) at radius=%sm pt=%s'.[$devmacro, $ringradius, $pt]"/>
             </do_if>
             <do_elseif value="not this.assignedcontrolled.ammostorage.{$devcategory}.count">
               <!-- Устройства кончились - сигнал закупки. return внутри
                    do_all не используем: канон ванили - break из цикла. -->
               <set_value name="$resupplyneeded" exact="true"/>
               <set_value name="$lastpoint" exact="$pt"/>
-              <debug_text text="'QZ lib: cargo empty at pt=%s, need resupply'.[$pt]" chance="$debugchance"/>
+              <debug_text text="'QZ lib: cargo empty at pt=%s, need resupply'.[$pt]"/>
               <break/>
             </do_elseif>
           </do_if>
         </do_if>
         <do_else>
-          <debug_text text="'QZ lib: move failed radius=%sm pt=%s, skipping point'.[$ringradius, $pt]" chance="$debugchance"/>
+          <debug_text text="'QZ lib: move failed radius=%sm pt=%s, skipping point'.[$ringradius, $pt]"/>
         </do_else>
       </do_all>
 

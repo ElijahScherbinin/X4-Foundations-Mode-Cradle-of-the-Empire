@@ -1,0 +1,328 @@
+<?xml version="1.0" encoding="utf-8"?>
+<aiscript name="order.qz.board" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="aiscripts.xsd" version="2">
+  <order id="QZ_Board" name="{1041,421}" description="{1041,422}" category="combat" infinite="true" allowinloop="false">
+    <params>
+      <param name="targetsector" type="sector" text="{1041,10007}" required="true" default="null" comment="Sector to patrol"/>
+      <param name="radius" type="length" default="200km" text="{1041,10062}" comment="Max radius from sector center">
+        <input_param name="min" value="50km"/>
+        <input_param name="max" value="1000km"/>
+        <input_param name="step" value="50km"/>
+      </param>
+      <param name="attack_s" type="bool" default="false" text="{94898945,5}" comment="Attack S ships"/>
+      <param name="attack_m" type="bool" default="false" text="{94898945,6}" comment="Attack M ships"/>
+      <param name="attack_l" type="bool" default="false" text="{94898945,7}" comment="Attack L ships"/>
+      <param name="attack_xl" type="bool" default="false" text="{94898945,8}" comment="Attack XL ships"/>
+      <param name="attack_transport" type="bool" default="false" text="{94898945,9}" comment="Attack transport ships"/>
+      <param name="attack_mining" type="bool" default="false" text="{94898945,10}" comment="Attack mining ships"/>
+      <param name="attack_combat" type="bool" default="false" text="{94898945,11}" comment="Attack combat ships"/>
+      <param name="attack_builder" type="bool" default="false" text="{94898945,12}" comment="Attack construction ships"/>
+      <param name="replenish" type="bool" default="false" text="{94898945,13}" comment="Replenish marines"/>
+      <param name="minmarines" type="number" default="[this.ship.people.capacity, 1].max" text="{94898945,14}" comment="Minimum marines count">
+        <input_param name="min" value="1"/>
+        <input_param name="max" value="[this.ship.people.capacity, 1].max"/>
+        <input_param name="step" value="1"/>
+      </param>
+      <param name="approach" type="number" default="100" text="{94898945,16}" comment="Pod launch readiness 20-100">
+        <input_param name="min" value="20"/>
+        <input_param name="max" value="100"/>
+        <input_param name="step" value="5"/>
+      </param>
+      <param name="insertion" type="number" default="100" text="{94898945,17}" comment="Hull cutting start 20-100">
+        <input_param name="min" value="20"/>
+        <input_param name="max" value="100"/>
+        <input_param name="step" value="5"/>
+      </param>
+      <param name="attackenemies" type="bool" default="false" text="{94898940,6}" comment="Pursue enemies during flight"/>
+      <param name="debugchance" type="bool" default="0" advanced="true" text="{1041, 10086}" comment="Print debug output">
+        <input_param name="truevalue" value="100"/>
+      </param>
+    </params>
+    <requires>
+      <match shiptype="shiptype.lasertower" negate="true"/>
+      <match class="class.spacesuit" negate="true"/>
+    </requires>
+  </order>
+  <interrupts>
+    <handler ref="SectorChangeHandler"/>
+    <handler ref="TargetInvalidHandler"/>
+    <handler ref="AttackHandler"/>
+    <handler ref="MissileLockHandler"/>
+  </interrupts>
+  <init>
+    <set_order_syncpoint_reached order="this.ship.order"/>
+    <debug_text text="'QZ board settings: sector=%s radius=%s sizes S/M/L/XL=%s/%s/%s/%s purposes T/M/F/B=%s/%s/%s/%s replenish=%s minmarines=%s cap=%s free=%s approach=%s insertion=%s'.[$targetsector.knownname, $radius, $attack_s, $attack_m, $attack_l, $attack_xl, $attack_transport, $attack_mining, $attack_combat, $attack_builder, $replenish, $minmarines, this.ship.people.capacity, this.ship.people.free, $approach, $insertion]"/>
+  </init>
+  <attention min="unknown">
+    <actions>
+
+      <set_value name="$sizes" exact="[]"/>
+      <do_if value="$attack_s">
+        <append_to_list name="$sizes" exact="class.ship_s"/>
+      </do_if>
+      <do_if value="$attack_m">
+        <append_to_list name="$sizes" exact="class.ship_m"/>
+      </do_if>
+      <do_if value="$attack_l">
+        <append_to_list name="$sizes" exact="class.ship_l"/>
+      </do_if>
+      <do_if value="$attack_xl">
+        <append_to_list name="$sizes" exact="class.ship_xl"/>
+      </do_if>
+      <set_value name="$purposes" exact="[]"/>
+      <do_if value="$attack_transport">
+        <append_to_list name="$purposes" exact="purpose.trade"/>
+      </do_if>
+      <do_if value="$attack_mining">
+        <append_to_list name="$purposes" exact="purpose.mine"/>
+      </do_if>
+      <do_if value="$attack_combat">
+        <append_to_list name="$purposes" exact="purpose.fight"/>
+      </do_if>
+      <do_if value="$attack_builder">
+        <append_to_list name="$purposes" exact="purpose.build"/>
+      </do_if>
+
+      <do_if value="not $sizes.count and not $purposes.count">
+        <debug_text text="'QZ board: no size or purpose filters set, aborting patrol.'" filter="error"/>
+        <cancel_order order="this.ship.order"/>
+        <resume label="cleanup"/>
+      </do_if>
+
+      <do_if value="$replenish">
+        <set_value name="$maxmarines" exact="[this.assignedcontrolled.people.capacity, 1].max"/>
+        <set_value name="$targetmarines" exact="[$minmarines, $maxmarines].min"/>
+        <set_value name="$marinecount" exact="this.assignedcontrolled.people.marines.count"/>
+        <do_if value="$marinecount lt $targetmarines">
+          <debug_text text="'QZ board: marines %s below minimum %s (cap=%s), resupplying.'.[$marinecount, $targetmarines, $maxmarines]"/>
+          <run_script name="'lib.qz.board.resupply'" result="$resupplied">
+            <param name="targetsector" value="$targetsector"/>
+            <param name="minmarines" value="$targetmarines"/>
+            <param name="attackenemies" value="$attackenemies"/>
+            <param name="debugchance" value="$debugchance"/>
+          </run_script>
+          <do_if value="$resupplied">
+            <remove_value name="$resupplied"/>
+            <remove_value name="$marinecount"/>
+            <remove_value name="$targetmarines"/>
+            <remove_value name="$maxmarines"/>
+            <resume/>
+          </do_if>
+          <debug_text text="'QZ board: resupply failed, continuing to search.'"/>
+          <remove_value name="$resupplied"/>
+        </do_if>
+        <remove_value name="$marinecount"/>
+        <remove_value name="$targetmarines"/>
+        <remove_value name="$maxmarines"/>
+      </do_if>
+
+      <set_value name="$marinecount" exact="this.assignedcontrolled.people.marines.count"/>
+      <do_if value="$marinecount == 0">
+        <debug_text text="'QZ board: no marines on board.'"/>
+        <wait exact="30s"/>
+        <remove_value name="$marinecount"/>
+        <resume/>
+      </do_if>
+      <remove_value name="$marinecount"/>
+
+      <do_if value="this.assignedcontrolled.boardingoperation">
+        <debug_text text="'QZ board: already in boarding operation ' + this.assignedcontrolled.boardingoperation + ', waiting.'"/>
+        <wait exact="15s"/>
+        <resume/>
+      </do_if>
+
+      <label name="findtarget"/>
+
+      <set_value name="$target" exact="null"/>
+      <create_list name="$rawcandidates"/>
+      <do_all exact="$sizes.count" counter="$si">
+        <do_if value="not $purposes.count">
+          <find_ship name="$foundships_size" space="$targetsector" multiple="true" checkoperational="true" docked="false" class="$sizes.{$si}">
+          </find_ship>
+          <do_all exact="$foundships_size.count" counter="$fi">
+            <append_to_list name="$rawcandidates" exact="$foundships_size.{$fi}"/>
+          </do_all>
+          <remove_value name="$foundships_size"/>
+        </do_if>
+        <do_else>
+          <do_all exact="$purposes.count" counter="$pi">
+            <find_ship name="$foundships_sp" space="$targetsector" multiple="true" checkoperational="true" docked="false" class="$sizes.{$si}" primarypurpose="$purposes.{$pi}">
+            </find_ship>
+            <do_all exact="$foundships_sp.count" counter="$fi">
+              <append_to_list name="$rawcandidates" exact="$foundships_sp.{$fi}"/>
+            </do_all>
+            <remove_value name="$foundships_sp"/>
+          </do_all>
+        </do_else>
+      </do_all>
+      <do_if value="not $sizes.count and $purposes.count">
+        <do_all exact="$purposes.count" counter="$pi">
+          <find_ship name="$foundships_p" space="$targetsector" multiple="true" checkoperational="true" docked="false" class="class.ship" primarypurpose="$purposes.{$pi}">
+          </find_ship>
+          <do_all exact="$foundships_p.count" counter="$fi">
+            <append_to_list name="$rawcandidates" exact="$foundships_p.{$fi}"/>
+          </do_all>
+          <remove_value name="$foundships_p"/>
+        </do_all>
+      </do_if>
+
+      <create_list name="$candidates"/>
+      <do_all exact="$rawcandidates.count" counter="$ri">
+        <set_value name="$rc" exact="$rawcandidates.{$ri}"/>
+        <do_if value="not $candidates.indexof.{$rc}">
+          <append_to_list name="$candidates" exact="$rc"/>
+        </do_if>
+        <remove_value name="$rc"/>
+      </do_all>
+      <remove_value name="$rawcandidates"/>
+
+      <debug_text text="'QZ board: candidates found: ' + $candidates.count"/>
+      <do_if value="not $candidates.count">
+        <debug_text text="'QZ board: no targets in radius, waiting.'"/>
+        <write_to_logbook category="general" title="{94898945,1}" text="{94898945,32}"/>
+        <wait exact="30s"/>
+        <remove_value name="$candidates"/>
+        <resume label="findtarget"/>
+      </do_if>
+
+      <sort_list list="$candidates" sortbydistanceto="this.assignedcontrolled"/>
+
+      <set_value name="$target" exact="null"/>
+      <do_all exact="$candidates.count" counter="$ci">
+        <do_if value="$target == null">
+          <set_value name="$cand" exact="$candidates.{$ci}"/>
+          <set_value name="$skip" exact="false"/>
+          <do_if value="$cand.isplayerowned">
+            <set_value name="$skip" exact="true"/>
+          </do_if>
+          <do_if value="not $skip and $cand.speed gt 2.78m">
+            <set_value name="$skip" exact="true"/>
+          </do_if>
+          <do_if value="not $skip and $cand.distanceto.[$targetsector, position.[0m, 0m, 0m]] gt $radius">
+            <set_value name="$skip" exact="true"/>
+          </do_if>
+          <do_if value="not $skip and @$cand.boardingoperations.count">
+            <do_for_each name="$op" in="$cand.boardingoperations">
+              <do_if value="$op.attackers.count and not this.assignedcontrolled.hasrelation.enemy.{$op.attackers.{1}.owner}">
+                <set_value name="$skip" exact="true"/>
+              </do_if>
+            </do_for_each>
+          </do_if>
+          <do_if value="not $skip">
+            <set_value name="$target" exact="$cand"/>
+            <debug_text text="'QZ board: set target %s %s from loop'.[@$target.idcode, @$target.knownname]"/>
+          </do_if>
+          <remove_value name="$skip"/>
+          <remove_value name="$cand"/>
+        </do_if>
+      </do_all>
+      <remove_value name="$candidates"/>
+
+      <do_if value="not $target">
+        <remove_value name="$target"/>
+        <resume label="patrolstep"/>
+      </do_if>
+      <debug_text text="'QZ board: target %s %s'.[@$target.idcode, @$target.knownname]"/>
+
+      <set_value name="this.$qz_board_target" exact="$target"/>
+      <set_value name="this.$qz_board_targetsector" exact="$targetsector"/>
+      <set_value name="this.$qz_board_approach" exact="$approach"/>
+      <set_value name="this.$qz_board_insertion" exact="$insertion"/>
+      <set_value name="this.$qz_board_behavior" exact="boardingbehaviour.maintaindistance"/>
+      <debug_text text="'QZ board: requesting boarding op on %s (marines=%s, order=%s)'.[@$target.idcode, this.assignedcontrolled.people.marines.count, @this.ship.order.id]"/>
+      <signal_objects object="player.galaxy" param="this" param2="'qz_boarding_start'"/>
+
+      <wait exact="3s"/>
+      <debug_text text="'QZ board: post-signal check (order=%s, bop=%s, target_bops=%s)'.[@this.ship.order.id, @this.assignedcontrolled.boardingoperation, @$target.boardingoperations.count]"/>
+      <remove_value name="$target"/>
+      <resume/>
+
+      <label name="patrolstep"/>
+      <do_if value="this.sector != $targetsector">
+        <debug_text text="'QZ board: ship in %s, returning to hunt sector %s.'.[@this.sector.knownname, $targetsector.knownname]"/>
+        <run_script name="'move.generic'" result="$patrolmove">
+          <param name="destination" value="$targetsector"/>
+          <param name="endintargetsector" value="true"/>
+          <param name="activepatrol" value="$attackenemies"/>
+          <param name="pursuetargets" value="false"/>
+          <param name="debugchance" value="$debugchance"/>
+        </run_script>
+        <remove_value name="$patrolmove"/>
+        <resume label="findtarget"/>
+      </do_if>
+
+      <create_list name="$patrolzones"/>
+      <find_zone name="$patrolzones" space="$targetsector" normalzone="true" multiple="true"/>
+      <do_if value="not $patrolzones.count">
+        <find_zone name="$patrolzones" space="$targetsector" tempzone="false" multiple="true">
+          <match class="class.highway" negate="true"/>
+        </find_zone>
+      </do_if>
+      <do_if value="not $patrolzones.count and this.zone.exists and not this.zone.isclass.highway">
+        <append_to_list name="$patrolzones" exact="this.zone"/>
+      </do_if>
+
+      <create_list name="$radiuszones"/>
+      <do_all exact="$patrolzones.count" counter="$zi">
+        <set_value name="$pz" exact="$patrolzones.{$zi}"/>
+        <do_if value="$pz.distanceto.[$targetsector, position.[0m, 0m, 0m]] le $radius">
+          <append_to_list name="$radiuszones" exact="$pz"/>
+        </do_if>
+        <remove_value name="$pz"/>
+      </do_all>
+      <do_if value="$radiuszones.count">
+        <set_value name="$patrolzones" exact="$radiuszones"/>
+      </do_if>
+      <remove_value name="$radiuszones"/>
+
+      <do_if value="not $patrolzones.count">
+        <debug_text text="'QZ board: no patrol zones in ' + $targetsector.knownname + ', waiting 15s.'"/>
+        <remove_value name="$patrolzones"/>
+        <wait exact="15s"/>
+        <resume label="findtarget"/>
+      </do_if>
+
+      <sort_list list="$patrolzones" sortbydistanceto="this.assignedcontrolled"/>
+      <do_if value="not $patrolindex?">
+        <set_value name="$patrolindex" exact="1"/>
+      </do_if>
+      <do_if value="$patrolindex gt $patrolzones.count">
+        <set_value name="$patrolindex" exact="1"/>
+      </do_if>
+      <set_value name="$patrolzone" exact="$patrolzones.{$patrolindex}"/>
+      <do_if value="$patrolzones.count gt 1 and $patrolzone == this.zone">
+        <set_value name="$patrolindex" exact="if $patrolindex ge $patrolzones.count then 1 else $patrolindex + 1"/>
+        <set_value name="$patrolzone" exact="$patrolzones.{$patrolindex}"/>
+      </do_if>
+      <remove_value name="$patrolzones"/>
+
+      <create_position name="$zonebasepos" space="$patrolzone" max="$patrolzone.size / 3"/>
+      <get_safe_pos result="$patrolpos" zone="$patrolzone" value="$zonebasepos" radius="this.ship.size + 200m" ignored="this.ship" allowyaxis="false"/>
+      <do_if value="not $patrolpos">
+        <create_position name="$patrolpos" space="$patrolzone" max="$patrolzone.size / 4"/>
+      </do_if>
+      <create_position name="$patrolpos" space="$targetsector" value="$patrolpos" object="$patrolzone"/>
+      <create_position name="$shippos" object="this.ship" space="$targetsector"/>
+      <set_value name="$patroldist" exact="this.ship.distanceto.[$targetsector, $patrolpos]"/>
+      <set_value name="$patrolsec" exact="(($patroldist / 1m)f / ([(this.ship.maxspeed / 1m)f, 50.0f].max + 300.0f)) * 1.2f"/>
+      <set_value name="$patrolwait" exact="[[($patrolsec)s, 15s].max, 45s].min"/>
+      <debug_text text="'QZ board: patrol zone %s (%s/%s) shippos=%s targetpos=%s dist=%s wait=%s.'.[$patrolzone.knownname, $patrolindex, $patrolzone.sector.knownname, $shippos, $patrolpos, $patroldist, $patrolwait]"/>
+      <remove_value name="$zonebasepos"/>
+      <remove_value name="$shippos"/>
+      <remove_value name="$patroldist"/>
+      <remove_value name="$patrolsec"/>
+
+      <move_to object="this.ship" destination="$targetsector" finishonapproach="true" forceposition="false" uselocalhighways="false" travel="true">
+        <position value="$patrolpos"/>
+        <interrupt_after_time time="$patrolwait"/>
+      </move_to>
+
+      <remove_value name="$patrolpos"/>
+      <remove_value name="$patrolzone"/>
+      <remove_value name="$patrolwait"/>
+      <set_value name="$patrolindex" exact="$patrolindex + 1"/>
+      <resume label="findtarget"/>
+
+      <label name="cleanup"/>
+    </actions>
+  </attention>
+</aiscript>

@@ -85,7 +85,7 @@
 
       <set_command command="command.movetozone" param="$targetsector"/>
 
-      <do_if value="not $targetsector">
+      <do_if value="not @$targetsector.exists">
         <debug_text text="'QZ explore: no target sector, aborting.'" filter="error"/>
         <resume label="cleanup"/>
       </do_if>
@@ -105,7 +105,7 @@
            минимум 20km. -->
       <set_value name="$step" exact="[this.assignedcontrolled.maxradarrange, 20km].max"/>
 
-      <debug_text text="'QZ explore: sector=%s, maxradius=%sm, step=%sm, radar=%sm'.[$targetsector.idcode, $maxradius, $step, this.assignedcontrolled.maxradarrange]" chance="$debugchance"/>
+      <debug_text text="'QZ explore: sector=%s, maxradius=%sm, step=%sm, radar=%sm'.[@$targetsector.knownname, $maxradius, $step, this.assignedcontrolled.maxradarrange]"/>
 
       <label name="start"/>
 
@@ -115,7 +115,7 @@
 
       <!-- Точек на витке: окружность / шаг, минимум 1 (центр на радиусе 0). -->
       <set_value name="$pointscount" exact="[($ringradius * 2.0f * 3.14159f / $step)i, 1].max"/>
-      <debug_text text="'QZ explore: ring radius=%sm points=%s'.[$ringradius, $pointscount]" chance="$debugchance"/>
+      <debug_text text="'QZ explore: ring radius=%sm points=%s'.[$ringradius, $pointscount]"/>
 
       <!-- Виток: блокирующий вызов библиотеки. -1 => требуется
            пополнение (полёт на станцию, стыковка, закупка). Прерванный
