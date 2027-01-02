@@ -188,6 +188,9 @@
           <do_if value="$cand.isplayerowned">
             <set_value name="$skip" exact="true"/>
           </do_if>
+          <do_if value="not $skip and $cand.speed gt 2.78m">
+            <set_value name="$skip" exact="true"/>
+          </do_if>
           <do_if value="not $skip and $cand.distanceto.[$targetsector, position.[0m, 0m, 0m]] gt $radius">
             <set_value name="$skip" exact="true"/>
           </do_if>
