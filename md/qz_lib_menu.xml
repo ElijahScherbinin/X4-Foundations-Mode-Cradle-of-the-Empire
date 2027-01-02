@@ -164,7 +164,7 @@
 
         <do_if value="not $Sectors.count">
           <add_npc_line speaker="$Speaker" page="94898946" line="3" />
-          <add_player_choice_sub text="{94898935,1}" section="HQ_Better_Call_Select_Contact" choiceparam="['back']" position="bottom_right"/>
+          <add_player_choice_sub text="{94898935,1}" section="default" choiceparam="['back']" position="bottom_right"/>
           <remove_value name="$Sectors"/>
           <remove_value name="$page"/>
           <return/>
@@ -201,7 +201,7 @@
         <do_if value="$Sectors.count gt ($page + 1) * 4">
           <add_player_choice text="{94898935,3}" choiceparam="['next', $page]" section="HQ_Hire_Builders_List_Page"/>
         </do_if>
-        <add_player_choice_sub text="{94898935,1}" section="HQ_Better_Call_Select_Contact" choiceparam="['back']" position="bottom_right"/>
+        <add_player_choice_sub text="{94898935,1}" section="default" choiceparam="['back']" position="bottom_right"/>
         <remove_value name="$Sectors"/>
         <remove_value name="$page"/>
       </actions>
