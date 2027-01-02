@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<diff>
+  <add sel="/mdscript/cues/cue[@name='OperationCreated']/cues/cue[@name='Phase_Pre_Approach']/cues/cue[@name='Phase_Pre_Approach_Check_Conditions']/actions/do_if[@value='$PhaseComplete']" pos="before">
+    <do_if value="$PhaseComplete and $Target.speed gt 2.78m">
+      <set_value name="$PhaseComplete" exact="false"/>
+      <do_if value="not $QZSpeedWaitLogged? or (player.age - $QZSpeedWaitLogged) ge 15s">
+        <debug_text text="'QZ board md: op %s target %s speed %s km/h (> 10 km/h), waiting before pod launch.'.[$Operation, @$Target.idcode, ((($Target.speed / 1m)f * 3.6f * 10.0f)i / 10.0f)]"/>
+        <set_value name="$QZSpeedWaitLogged" exact="player.age"/>
+      </do_if>
+    </do_if>
+  </add>
+</diff>

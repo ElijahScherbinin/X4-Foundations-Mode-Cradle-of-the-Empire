@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<diff>
+  <add sel="/aiscript/attention[@min='unknown']/actions/do_if[@value='not $interrupted?']" pos="before">
+    <do_if value="this.$qz_board_targetsector? and not $interrupted?">
+      <do_if value="(@$target.sector != this.sector) or ($target.sector != this.$qz_board_targetsector)">
+        <debug_text text="'QZ board: aborting pod launch on %s -> %s (target sector %s != %s).'.[this.assignedcontrolled.idcode, @$target.idcode, @$target.sector.knownname, this.$qz_board_targetsector.knownname]"/>
+        <set_value name="$interrupted"/>
+      </do_if>
+      <do_elseif value="@$target.speed gt 2.78m">
+        <debug_text text="'QZ board: delaying pod launch on %s -> %s (target speed %s km/h > 10 km/h).'.[this.assignedcontrolled.idcode, @$target.idcode, ((($target.speed / 1m)f * 3.6f * 10.0f)i / 10.0f)]"/>
+        <set_value name="$interrupted"/>
+      </do_elseif>
+    </do_if>
+  </add>
+  <add sel="/aiscript/attention[@min='unknown']/actions/do_if[@value='not $interrupted?']" pos="after">
+    <do_if value="$interrupted? and this.$qz_board_targetsector? and $target.isoperational and $target.owner != this.owner and $target.sector == this.sector and $target.sector == this.$qz_board_targetsector and not this.assignedcontrolled.allmarinesdispatched">
+      <wait min="2s" max="3s"/>
+      <signal_objects object="$target" param="$boardingoperation" param2="'boarding__movetolaunch_boardingpods'"/>
+    </do_if>
+  </add>
+</diff>
