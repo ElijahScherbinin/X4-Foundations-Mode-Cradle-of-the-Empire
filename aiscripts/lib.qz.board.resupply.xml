@@ -49,7 +49,7 @@
         <remove_value name="$resupplystations"/>
         <return value="$success"/>
       </do_if>
-      <sort_list list="$resupplystations" sortbydistanceto="this.assignedcontrolled"/>
+      <sort_list list="$resupplystations" sortbygatedistancefrom="this.assignedcontrolled"/>
       <set_value name="$resupplystation" exact="$resupplystations.{1}"/>
       <remove_value name="$resupplystations"/>
       <debug_text text="'QZ board resupply: station %s (%s)'.[@$resupplystation.knownname, @$resupplystation.sector.knownname]"/>
