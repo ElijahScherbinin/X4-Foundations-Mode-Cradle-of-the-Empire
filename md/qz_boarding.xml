@@ -27,6 +27,10 @@
 
         <create_boarding_operation faction="$Ship.owner" target="$Target" result="$Operation" approach="$Approach" insertion="$Insertion"/>
         <debug_text text="'QZ board md: operation created: %s'.[ @$Operation ]"/>
+        <do_if value="not $Operation">
+          <debug_text text="'QZ board md: operation not created (bad target %s), aborting.'[@$Target.idcode]" filter="error"/>
+          <cancel_cue cue="this"/>
+        </do_if>
 
         <set_value name="$MarineTiers" exact="entityrole.marine.tiers"/>
 
@@ -54,10 +58,11 @@
     </cue>
     <!-- Освобождение атакующего после высадки десанта: ванильный приказ
          Board держит корабль до конца операции. Как только капсулы
-         пристроены (фаза infiltration+) или все морпехи уже отправлены -
-         приказ Board отменяется, корабль возвращается к order.qz.board
-         (пополнение десанта, патруль). Фазы после прикрепления капсул не
-         зависят от атакующего (boarding.xml Phase_Infiltration/_Internal_Fight). -->
+         пристроены (фаза infiltration+) - приказ Board отменяется,
+         корабль возвращается к order.qz.board (пополнение десанта).
+         Только infiltration+: до этого турели атакующего прикрывают
+         летящие капсулы. Фазы после прикрепления капсул не зависят от
+         атакующего (boarding.xml Phase_Infiltration/_Internal_Fight). -->
     <cue name="QZ_Boarding_Release" instantiate="true">
       <conditions>
         <event_cue_signalled/>
@@ -71,12 +76,8 @@
         <cue name="Check" checkinterval="5s">
           <conditions>
             <check_any>
-              <check_value value="not $Operation? or not $Operation.exists"/>
-              <check_value value="$Operation.boardingphase ge boardingphase.infiltration"/>
-              <check_all>
-                <check_value value="$Operation.allmarinesdispatched"/>
-                <check_value value="not $Ship.boardingmarines.count"/>
-              </check_all>
+              <check_value value="not $Operation"/>
+              <check_value value="$Operation.exists and $Operation.boardingphase ge boardingphase.infiltration"/>
             </check_any>
           </conditions>
           <actions>

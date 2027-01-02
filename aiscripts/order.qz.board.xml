@@ -26,11 +26,6 @@
         <input_param name="max" value="225"/>
         <input_param name="step" value="1"/>
       </param>
-      <param name="marineprice" type="money" default="6500Cr" advanced="true" text="{94898945,18}" comment="Price per hired marine">
-        <input_param name="min" value="0Cr"/>
-        <input_param name="max" value="100000Cr"/>
-        <input_param name="step" value="100Cr"/>
-      </param>
       <param name="behavior" type="number" default="5" text="{94898945,15}" comment="1=attack escorts 2=engines 3=turrets 4=disable 5=keep distance">
         <input_param name="min" value="1"/>
         <input_param name="max" value="5"/>
@@ -45,6 +40,11 @@
         <input_param name="min" value="20"/>
         <input_param name="max" value="100"/>
         <input_param name="step" value="5"/>
+      </param>
+      <param name="marineprice" type="money" default="6500Cr" advanced="true" text="{94898945,18}" comment="Price per hired marine">
+        <input_param name="min" value="0Cr"/>
+        <input_param name="max" value="100000Cr"/>
+        <input_param name="step" value="100Cr"/>
       </param>
       <param name="debugchance" type="bool" default="0" advanced="true" text="{1041, 10086}" comment="Print debug output">
         <input_param name="truevalue" value="100"/>
@@ -67,7 +67,6 @@
   </init>
   <attention min="unknown">
     <actions>
-
 
       <!-- 1. Списки классов размеров и назначений из галочек. -->
       <set_value name="$sizes" exact="[]"/>
@@ -178,9 +177,11 @@
 
       <debug_text text="'QZ board: candidates found: %s'.[$candidates.count]"/>
       <do_if value="not $candidates.count">
-        <debug_text text="'QZ board: no targets in radius, patrolling.'"/>
+        <debug_text text="'QZ board: no targets in radius, waiting.'"/>
+        <write_to_logbook category="general" title="{94898945,1}" text="{94898945,32}"/>
+        <wait exact="30s"/>
         <remove_value name="$candidates"/>
-        <resume label="patrolstep"/>
+        <resume label="findtarget"/>
       </do_if>
 
       <sort_list list="$candidates" sortbydistanceto="this.assignedcontrolled"/>
@@ -193,12 +194,6 @@
           <set_value name="$skip" exact="false"/>
           <do_if value="$cand.isplayerowned">
             <set_value name="$skip" exact="true"/>
-          </do_if>
-          <!-- Спящие цели (без активной физики) непристыкуемы: капсулы
-               не найдут поверхность, операция провалится, десант погибнет. -->
-          <do_if value="not $skip and not $cand.isphysicsready">
-            <set_value name="$skip" exact="true"/>
-            <debug_text text="'QZ board: skipping sleeping target %s'.[@$cand.idcode]"/>
           </do_if>
           <do_if value="not $skip and @$cand.boardingoperations.count">
             <do_for_each name="$op" in="$cand.boardingoperations">
@@ -264,25 +259,12 @@
       <remove_value name="$target"/>
       <resume/>
 
-      <!-- Патруль сектора кольцами (вызывается, когда целей нет).
-           ВАЖНО (движок): капсулы абордажа требуют у цели активной
-           физики, которая есть только в зоне внимания ИГРОКА
-           (канон signal_leaks:63 "requires Active Physics", boarding.xml:435
-           требует player.sector у цели). Поэтому если игрока нет в
-           секторе - патруль бессмысленен: ждём с уведомлением. -->
+      <!-- Патруль сектора кольцами (вызывается, когда целей нет):
+           корабль медленно дрейфует по сектору, между точками -
+           поиск цели. -->
       <label name="patrolstep"/>
-      <do_if value="player.sector != $targetsector">
-        <do_if value="not @this.$qz_board_awaynotice">
-          <set_value name="this.$qz_board_awaynotice" exact="true"/>
-          <debug_text text="'QZ board: player not in sector, boarding impossible, waiting.'"/>
-          <write_to_logbook category="general" title="{94898945,1}" text="{94898945,34}" interaction="showonmap" object="this.assignedcontrolled"/>
-        </do_if>
-        <wait exact="30s"/>
-        <resume label="findtarget"/>
-      </do_if>
-      <remove_value name="this.$qz_board_awaynotice"/>
       <set_value name="$patrolpoints" exact="6"/>
-      <do_if value="not @$patrolindex?">
+      <do_if value="not $patrolindex?">
         <set_value name="$patrolindex" exact="1"/>
       </do_if>
       <set_value name="$patrolangle" exact="360deg / $patrolpoints * $patrolindex"/>
