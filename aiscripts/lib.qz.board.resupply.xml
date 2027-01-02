@@ -133,7 +133,7 @@
             <set_value name="$paid" exact="0Cr"/>
             <do_if value="not $isplayerstation and $topay gt 0Cr">
               <transfer_money from="$payer" to="$resupplystation.owner" amount="$topay" result="$paidraw"/>
-              <set_value name="$paid" exact="abs(@$paidraw)"/>
+              <set_value name="$paid" exact="if @$paidraw then [0Cr, -$paidraw].max else 0Cr"/>
               <remove_value name="$paidraw"/>
               <do_if value="$unitprice gt 0Cr">
                 <set_value name="$hiredtarget" exact="($paid / $unitprice)i"/>
@@ -181,13 +181,13 @@
               <do_if value="not $isplayerstation and $refund gt 0Cr">
                 <transfer_money from="$resupplystation.owner" to="$payer" amount="$refund" result="$refunded"/>
                 <debug_text text="'QZ board resupply: refunded ' + (abs(@$refunded) / 1Cr) + ' Cr.'"/>
+                <set_value name="$paid" exact="[$paid - abs(@$refunded), 0Cr].max"/>
                 <remove_value name="$refunded"/>
-                <set_value name="$paid" exact="$paid - $refund"/>
               </do_if>
               <remove_value name="$refund"/>
 
               <do_if value="not $isplayerstation and $paid gt 0Cr">
-                <write_to_logbook category="upkeep" title="{94898945,1}" text="{94898945,31}" object="this.assignedcontrolled" faction="$payer" money="$paid"/>
+                <write_to_logbook category="upkeep" title="{94898945,1}" text="{94898945,31}" object="this.assignedcontrolled" faction="$payer" money="-$paid"/>
               </do_if>
             </do_if>
             <do_else>
