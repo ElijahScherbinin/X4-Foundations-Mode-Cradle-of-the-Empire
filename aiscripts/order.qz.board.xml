@@ -32,7 +32,7 @@
         <input_param name="max" value="100"/>
         <input_param name="step" value="5"/>
       </param>
-      <param name="attackenemies" type="bool" default="false" text="{1041, 10002}" comment="Pursue enemies during flight"/>
+      <param name="attackenemies" type="bool" default="false" text="{94898940,6}" comment="Pursue enemies during flight"/>
       <param name="debugchance" type="bool" default="0" advanced="true" text="{1041, 10086}" comment="Print debug output">
         <input_param name="truevalue" value="100"/>
       </param>

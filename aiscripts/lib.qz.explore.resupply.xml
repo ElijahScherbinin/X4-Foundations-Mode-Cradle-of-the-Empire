@@ -66,7 +66,7 @@
         <param name="pursuedistance" value="$pursuedistance"/>
         <param name="debugchance" value="$debugchance"/>
       </run_script>
-      <do_if value="not $movesuccess and not this.ship.docked">
+      <do_if value="not $movesuccess and not @this.ship.dock and not @this.ship.parkedat">
         <debug_text text="'QZ lib: could not fly to resupply station, continue exploring'"/>
         <return value="$success"/>
       </do_if>
@@ -76,7 +76,7 @@
         <param name="internalorder" value="true"/>
         <param name="debugchance" value="$debugchance"/>
       </run_script>
-      <do_if value="$docksuccess or this.ship.docked">
+      <do_if value="$docksuccess or @this.ship.dock or @this.ship.parkedat">
 
         <!-- Покупка на стыковке: устройства выбранного типа до полной
              загрузки трюма. Ключ таблицы - через промежуточную переменную
