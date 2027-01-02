@@ -81,12 +81,12 @@
           <set_value name="$unitprice" exact="0Cr"/>
           <set_value name="$workforceavail" exact="0"/>
           <set_value name="$workforcemax" exact="0"/>
-          <set_value name="$buildfactor" exact="$resupplystation.buildpricefactor"/>
+          <set_value name="$buildfactor" exact="if @$resupplystation.buildpricefactor gt 0.0f then $resupplystation.buildpricefactor else 1.0f"/>
           <set_value name="$discountfactor" exact="1.0f"/>
           <set_value name="$isplayerstation" exact="$resupplystation.isplayerowned"/>
           <do_if value="not $isplayerstation">
-            <set_value name="$minprice" exact="ware.crew.minprice"/>
-            <set_value name="$maxprice" exact="ware.crew.maxprice"/>
+            <set_value name="$mincr" exact="(ware.crew.minprice / 1Cr)f"/>
+            <set_value name="$maxcr" exact="(ware.crew.maxprice / 1Cr)f"/>
             <set_value name="$workforceavail" exact="if @$resupplystation.workforce.amount then $resupplystation.workforce.amount else 0"/>
             <set_value name="$workforcemax" exact="if @$resupplystation.workforce.capacity then $resupplystation.workforce.capacity else 0"/>
             <do_if value="$workforcemax gt 0">
@@ -98,11 +98,13 @@
             <do_if value="this.isplayerowned and $resupplystation.iscontrolpanelhacked.{controlpaneltype.hack_hiringdiscount}">
               <set_value name="$discountfactor" exact="0.5f"/>
             </do_if>
-            <set_value name="$unitprice" exact="((($discountfactor * $buildfactor * ($maxprice - $fillratio * ($maxprice - $minprice))) / 1ct)i * 1ct)"/>
+            <set_value name="$rawcr" exact="[$discountfactor * $buildfactor * ($maxcr - $fillratio * ($maxcr - $mincr)), 0.0f].max"/>
+            <set_value name="$unitprice" exact="(($rawcr + 0.5f)i) * 1Cr"/>
             <debug_text text="'QZ board resupply: price calc wf=%s/%s bf=%s disc=%s unitprice=%s Cr.'.[$workforceavail, $workforcemax, $buildfactor, $discountfactor, $unitprice / 1Cr]"/>
-            <remove_value name="$minprice"/>
-            <remove_value name="$maxprice"/>
+            <remove_value name="$mincr"/>
+            <remove_value name="$maxcr"/>
             <remove_value name="$fillratio"/>
+            <remove_value name="$rawcr"/>
           </do_if>
           <do_else>
             <debug_text text="'QZ board resupply: player-owned station, unitprice=0 Cr.'"/>

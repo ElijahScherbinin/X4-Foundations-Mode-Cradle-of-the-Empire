@@ -96,14 +96,17 @@
             <debug_text text="'QZ board md: op %s ship %s phase %s -> %s (order=%s, bop=%s, bmarines=%s, disp=%s).'.[parent.$Operation, @$Ship.idcode, event.param3, event.param2, @$Ship.order.id, @$Ship.boardingoperation, @$Ship.boardingmarines.count, @$Ship.allmarinesdispatched]"/>
             <do_if value="event.param2 == boardingphase.infiltration or event.param2 == boardingphase.internalfight">
               <set_value name="parent.$ReadyToRelease" exact="true"/>
-              <do_if value="not $Ship.allmarinesdispatched">
-                <debug_text text="'QZ board md: ship %s entered %s with undispatched marines (bmarines=%s, order=%s), forcing release.'.[$Ship.idcode, event.param2, @$Ship.boardingmarines.count, @$Ship.order.id]"/>
+              <do_if value="$Ship.allmarinesdispatched">
+                <debug_text text="'QZ board md: ship %s entered %s and all marines dispatched (bmarines=%s, order=%s), cancelling Board.'.[$Ship.idcode, event.param2, @$Ship.boardingmarines.count, @$Ship.order.id]"/>
                 <do_if value="$Ship.isoperational and @$Ship.order.id == 'Board' and @$Ship.order.operation == parent.$Operation">
                   <cancel_order order="$Ship.order"/>
                   <debug_text text="'QZ board md: Board order cancelled for ' + $Ship.idcode"/>
                 </do_if>
                 <cancel_cue cue="parent"/>
               </do_if>
+              <do_else>
+                <debug_text text="'QZ board md: ship %s entered %s with undispatched marines (bmarines=%s, order=%s), waiting for dispatch.'.[$Ship.idcode, event.param2, @$Ship.boardingmarines.count, @$Ship.order.id]"/>
+              </do_else>
             </do_if>
           </actions>
         </cue>
@@ -115,7 +118,7 @@
                 <check_value value="not parent.$Operation.exists"/>
                 <check_value value="not $Ship.boardingoperation"/>
                 <check_value value="@$Ship.order.id != 'Board'"/>
-                <check_value value="$Ship.allmarinesdispatched and not $Ship.boardingmarines.count"/>
+                <check_value value="$Ship.allmarinesdispatched"/>
               </check_any>
             </check_all>
           </conditions>
