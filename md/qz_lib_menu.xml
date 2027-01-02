@@ -108,9 +108,108 @@
       </actions>
     </library>
 
+    <!-- Меню "Нанять застройщиков": список секторов, где есть станции
+          игрока в состоянии строительства без застройщика (CV).
+          Пагинация 4 на страницу (канон QZ_BuildSectorGateMenu).
+          Вход: $PageAction - ['previous'|'next', $page], ['page', $page],
+          null = первая страница.
+          Выход: choiceparam пункта сектора = [$sector, $page]. -->
+    <library name="QZ_BuildHireBuildersSectorMenu" purpose="run_actions">
+      <params>
+        <param name="Speaker" default="null" comment="Conversation actor (manager) for npc lines"/>
+        <param name="PageAction" default="null" comment="'previous' / 'next' / 'page' / null = initial opening"/>
+      </params>
+      <actions>
+        <do_if value="typeof $PageAction == datatype.list">
+          <do_if value="$PageAction.{1} == 'previous'">
+            <set_value name="$page" exact="$PageAction.{2} - 1"/>
+          </do_if>
+          <do_elseif value="$PageAction.{1} == 'next'">
+            <set_value name="$page" exact="$PageAction.{2} + 1"/>
+          </do_elseif>
+          <do_elseif value="$PageAction.{1} == 'page'">
+            <set_value name="$page" exact="$PageAction.{2}"/>
+          </do_elseif>
+          <do_else>
+            <set_value name="$page" exact="0"/>
+          </do_else>
+        </do_if>
+        <do_else>
+          <set_value name="$page" exact="0"/>
+        </do_else>
+        <do_if value="typeof $page != datatype.integer or $page lt 0">
+          <set_value name="$page" exact="0"/>
+        </do_if>
+
+        <!-- Хранилища стройки игрока (канон md/mainmenu.xml:90
+             gDebug_deployCVs). Станция с одним установленным модулем -
+             это ещё build storage + план, find_station её не видит;
+             base - сама станция, buildmodule - модуль стройки станции. -->
+        <create_list name="$BuildStorages"/>
+        <find_object name="$BuildStorages" class="class.buildstorage" owner="faction.player" space="player.galaxy" multiple="true"/>
+        <debug_text text="'QZ hire builders: player build storages total=' + $BuildStorages.count"/>
+
+        <!-- Уникальные секторы со стройками "модуль строит + CV нет". -->
+        <create_list name="$Sectors"/>
+        <do_for_each name="$BS" in="$BuildStorages">
+          <do_if value="$BS.buildmodule.exists and $BS.buildmodule.isbuilding and not $BS.buildmodule.constructionvessel">
+            <do_if value="not $Sectors.indexof.{$BS.base.sector}">
+              <append_to_list name="$Sectors" exact="$BS.base.sector"/>
+            </do_if>
+          </do_if>
+          <remove_value name="$BS"/>
+        </do_for_each>
+        <remove_value name="$BuildStorages"/>
+        <debug_text text="'QZ hire builders: sectors needing builders=' + $Sectors.count + ', page=' + $page"/>
+
+        <do_if value="not $Sectors.count">
+          <add_npc_line speaker="$Speaker" page="94898946" line="3" />
+          <add_player_choice_sub text="{94898935,1}" section="HQ_Better_Call_Select_Contact" choiceparam="['back']" position="bottom_right"/>
+          <remove_value name="$Sectors"/>
+          <remove_value name="$page"/>
+          <return/>
+        </do_if>
+
+        <do_all exact="4" counter="$i">
+          <set_value name="$current_id" exact="$i + (4 * $page)"/>
+          <do_if value="$Sectors.count lt $current_id">
+            <break/>
+          </do_if>
+          <set_value name="$Sector" exact="$Sectors.{$current_id}"/>
+          <!-- Счётчик строек без застройщика в секторе - в тексте пункта. -->
+          <set_value name="$NeedCount" exact="0"/>
+          <create_list name="$SectorStorages"/>
+          <find_object name="$SectorStorages" class="class.buildstorage" owner="faction.player" space="$Sector" multiple="true"/>
+          <do_for_each name="$St" in="$SectorStorages">
+            <do_if value="$St.buildmodule.exists and $St.buildmodule.isbuilding and not $St.buildmodule.constructionvessel">
+              <set_value name="$NeedCount" operation="add"/>
+            </do_if>
+            <remove_value name="$St"/>
+          </do_for_each>
+          <remove_value name="$SectorStorages"/>
+          <set_value name="$choice_text" exact="{94898946,4}.[$Sector.name, $NeedCount]"/>
+          <add_player_choice_sub text="$choice_text" section="HQ_Hire_Builders_Do_Hire" choiceparam="[$Sector, $page]"/>
+          <debug_text text="'QZ hire builders: item id=' + $current_id + ', sector=' + $Sector.knownname + ', needs=' + $NeedCount"/>
+          <remove_value name="$Sector"/>
+          <remove_value name="$NeedCount"/>
+          <remove_value name="$choice_text"/>
+        </do_all>
+
+        <do_if value="$page > 0">
+          <add_player_choice text="{94898935,2}" choiceparam="['previous', $page]" section="HQ_Hire_Builders_List_Page"/>
+        </do_if>
+        <do_if value="$Sectors.count gt ($page + 1) * 4">
+          <add_player_choice text="{94898935,3}" choiceparam="['next', $page]" section="HQ_Hire_Builders_List_Page"/>
+        </do_if>
+        <add_player_choice_sub text="{94898935,1}" section="HQ_Better_Call_Select_Contact" choiceparam="['back']" position="bottom_right"/>
+        <remove_value name="$Sectors"/>
+        <remove_value name="$page"/>
+      </actions>
+    </library>
+
     <!-- Список фракций-покупателей станций: ванильные + DLC (по setup) +
-         сюжетные (при наличии станции в галактике); фильтр null и
-         враждебности ниже $MinRelation. -->
+          сюжетные (при наличии станции в галактике); фильтр null и
+          враждебности ниже $MinRelation. -->
     <library name="QZ_BuildValidBuyerFactionList" purpose="run_actions">
       <params>
         <param name="MinRelation" default="-0.0032" comment="Minimum relation to player"/>

@@ -130,4 +130,15 @@
     <t id="32">No suitable targets: continuing patrol</t>
     <t id="33">No marines on board: boarding impossible, continuing patrol</t>
     <t id="35">Not enough money to replenish marines: hired as many as affordable</t>
+  </page>
+  <page id="94898946" title="Hire builders dialog" descr="" voice="no">
+    <t id="1">Hire construction vessels</t>
+    <t id="2">Which sector should I send the construction vessels to?</t>
+    <t id="3">There are no stations under construction without a construction vessel.</t>
+    <t id="4">%s (%s station(s))</t>
+    <t id="10">Construction vessels hired: %s ship(s) sent to %s</t>
+    <t id="11">Done. The construction vessels are on their way.</t>
+    <t id="12">No construction vessels were needed in that sector.</t>
+    <t id="13">Builders hired: %s. Not hired: %s - no free neutral construction vessel found in the sector, cluster or galaxy, %s - not enough credits (fee %s per ship, available %s).</t>
+    <t id="14">I could not hire all of them. Check the logbook for details.</t>
   </page></language>

@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="utf-8"?>
+<mdscript name="HQ_Hire_Builders" xmlns:xsi="http://www.w3.org" xsi:noNamespaceSchemaLocation="md.xsd">
+  <cues>
+
+    <cue name="HQ_Hire_Builders_Setup">
+      <conditions>
+        <event_cue_signalled cue="md.Setup.Start" />
+      </conditions>
+      <actions>
+        <set_value name="$DalBusta" exact="md.$PersistentCharacters.$DalBusta"/>
+      </actions>
+      <cues>
+        <!-- Перехват разговора с менеджером HQ (канон HQ_Better_Call). -->
+        <cue name="HQ_Hire_Builders_Contact_Manager_Handler" instantiate="true">
+          <conditions>
+            <check_any>
+              <event_conversation_started conversation="default" />
+              <event_conversation_returned_to_section section="default" />
+              <event_conversation_next_section section="default" />
+              <event_conversation_started conversation="Speak_" />
+              <event_conversation_returned_to_section section="Speak_" />
+            </check_any>
+            <check_value value="event.object.controlpost == controlpost.manager" />
+            <check_value value="event.object.station.isheadquarters" />
+            <check_value value="event.object.station.isplayerowned" />
+          </conditions>
+          <actions>
+            <run_actions ref="md.QZ_Lib_Menu.QZ_RegisterConversationMenuOption">
+              <param name="OptionKey" value="'HireBuildersContactManagerMenu'"/>
+              <param name="SignalCue" value="HQ_Hire_Builders_Contact_Manager_Menu_Handler"/>
+            </run_actions>
+          </actions>
+        </cue>
+
+        <!-- Пункт "Нанять застройщиков" в меню менеджера HQ. -->
+        <cue name="HQ_Hire_Builders_Contact_Manager_Menu_Handler" instantiate="true">
+          <conditions>
+            <event_cue_signalled />
+          </conditions>
+          <actions>
+            <add_player_choice_sub text="{94898946,1}" section="HQ_Hire_Builders_Select_Sector" />
+          </actions>
+        </cue>
+
+        <!-- Выбор сектора: список строащихся станций без застройщика. -->
+        <cue name="HQ_Hire_Builders_Select_Sector_Handler" instantiate="true">
+          <conditions>
+            <check_any>
+              <event_conversation_next_section section="HQ_Hire_Builders_Select_Sector" />
+              <event_conversation_returned_to_section section="HQ_Hire_Builders_Select_Sector" />
+              <event_conversation_next_section section="HQ_Hire_Builders_List_Page" />
+              <event_conversation_returned_to_section section="HQ_Hire_Builders_List_Page" />
+            </check_any>
+            <check_value value="event.object.controlpost == controlpost.manager" />
+            <check_value value="event.object.station.isheadquarters" />
+          </conditions>
+          <actions>
+            <do_if value="event.name == 'event_conversation_next_section'">
+              <add_npc_line speaker="event.object" page="94898946" line="2" />
+            </do_if>
+            <run_actions ref="md.QZ_Lib_Menu.QZ_BuildHireBuildersSectorMenu">
+              <param name="Speaker" value="event.object"/>
+              <param name="PageAction" value="event.param2"/>
+            </run_actions>
+          </actions>
+        </cue>
+
+        <!-- Сектор выбран: для каждой стройки сектора без CV нанимается
+             ближайший нейтральный CV за 50000 Cr (канон ванильной кнопки
+             "Нанять застройщика" ui selectCV). -->
+        <cue name="HQ_Hire_Builders_Hire_Handler" instantiate="true">
+          <conditions>
+            <check_any>
+              <event_conversation_next_section section="HQ_Hire_Builders_Do_Hire" />
+              <event_conversation_returned_to_section section="HQ_Hire_Builders_Do_Hire" />
+            </check_any>
+            <check_value value="event.object.controlpost == controlpost.manager" />
+            <check_value value="event.object.station.isheadquarters" />
+          </conditions>
+          <actions>
+            <do_if value="event.name == 'event_conversation_next_section' and typeof event.param2 == datatype.list">
+              <set_value name="$Sector" exact="event.param2.{1}"/>
+              <set_value name="$Page" exact="event.param2.{2}"/>
+              <!-- Канон ванильной кнопки "Нанять застройщика" (ui
+                   menu_map.lua:3490-3509 selectCV): чужой CV получает плату
+                   за найм (transfer_money игрок -> корабль) и приказ
+                   DeployToStation на стройку. Владелец НЕ меняется. -->
+              <set_value name="$Fee" exact="50000Cr"/>
+              <create_list name="$BuildStorages"/>
+              <find_object name="$BuildStorages" class="class.buildstorage" owner="faction.player" space="$Sector" multiple="true"/>
+              <set_value name="$Hired" exact="0"/>
+              <set_value name="$NoMoney" exact="0"/>
+              <set_value name="$NoShip" exact="0"/>
+              <do_for_each name="$BS" in="$BuildStorages">
+                <set_value name="$BuildModule" exact="$BS.buildmodule"/>
+                <debug_text text="'QZ hire builders: storage for ' + @$BS.base.knownname + ' in ' + $Sector.knownname + ' bm.exists=' + $BuildModule.exists + ' bm.isbuilding=' + $BuildModule.isbuilding + ' cv=' + @$BuildModule.constructionvessel"/>
+                <do_if value="$BuildModule.exists and $BuildModule.isbuilding and not $BuildModule.constructionvessel">
+                  <!-- 1) Нейтральные свободные CV: каскад Сектор -> Кластер
+                       -> Галактика (канон lib.qz.board.resupply.xml), на
+                       каждой ступени - пока ничего не найдено. Свободен CV,
+                       если нет constructionmodule (order.build.find.task:45). -->
+                  <create_list name="$CVs"/>
+                  <do_all exact="3" counter="$scope">
+                    <do_if value="not $CVs.count">
+                      <do_if value="$scope == 1">
+                        <set_value name="$scopeSpace" exact="$Sector"/>
+                      </do_if>
+                      <do_elseif value="$scope == 2">
+                        <set_value name="$scopeSpace" exact="$Sector.cluster"/>
+                      </do_elseif>
+                      <do_else>
+                        <set_value name="$scopeSpace" exact="player.galaxy"/>
+                      </do_else>
+                      <find_ship name="$CVs" space="$scopeSpace" multiple="true">
+                        <match primarypurpose="purpose.build"/>
+                        <match_relation_to object="player.entity" relation="neutral" comparison="ge"/>
+                      </find_ship>
+                      <debug_text text="'QZ hire builders: scope=' + $scopeSpace.knownname + ', candidates=' + $CVs.count"/>
+                      <do_all exact="$CVs.count" counter="$ci" reverse="true">
+                        <do_if value="@$CVs.{$ci}.constructionmodule or $CVs.{$ci}.isplayerowned">
+                          <remove_value name="$CVs.{$ci}"/>
+                        </do_if>
+                      </do_all>
+                      <remove_value name="$scopeSpace"/>
+                    </do_if>
+                  </do_all>
+                  <!-- 2) Сортировка по дистанции до стройки. -->
+                  <sort_list list="$CVs" sortbygatedistancefrom="$BS"/>
+                  <set_value name="$CV" exact="null"/>
+                  <do_if value="$CVs.count">
+                    <set_value name="$CV" exact="$CVs.{1}"/>
+                  </do_if>
+                  <remove_value name="$CVs"/>
+                  <!-- 3) Плата 50000 Cr и назначение застройщиком;
+                       иначе - учёт причины отказа (нет денег / нет CV). -->
+                  <do_if value="$CV and player.money ge $Fee">
+                    <transfer_money from="faction.player" to="$CV" amount="$Fee"/>
+                    <create_order object="$CV" id="'DeployToStation'">
+                      <param name="station" value="$BS.base"/>
+                      <param name="waitduration" value="5min"/>
+                      <param name="abandonbuildtime" value="1h"/>
+                    </create_order>
+                    <debug_text text="'QZ hire builders: hired ' + $CV + ' ' + $CV.knownname + ' (' + @$CV.owner.name + ') for ' + @$BS.base.knownname + ' in ' + $Sector.knownname + ', fee ' + $Fee"/>
+                    <set_value name="$Hired" operation="add"/>
+                    <remove_value name="$CV"/>
+                  </do_if>
+                  <do_elseif value="$CV">
+                    <debug_text text="'QZ hire builders: not enough money for ' + $CV.knownname + ' (need ' + $Fee + ', have ' + player.money + ')'"/>
+                    <set_value name="$NoMoney" operation="add"/>
+                    <remove_value name="$CV"/>
+                  </do_elseif>
+                  <do_else>
+                    <debug_text text="'QZ hire builders: no free neutral CV in ' + $Sector.knownname + ' for ' + @$BS.base.knownname"/>
+                    <set_value name="$NoShip" operation="add"/>
+                  </do_else>
+                </do_if>
+                <remove_value name="$BuildModule"/>
+                <remove_value name="$BS"/>
+              </do_for_each>
+              <remove_value name="$BuildStorages"/>
+              <!-- Итог: полный / частичный (с причинами) / ничего. -->
+              <set_value name="$Partial" exact="($NoMoney gt 0) or ($NoShip gt 0)"/>
+              <do_if value="$Hired gt 0">
+                <set_value name="$logtext" exact="{94898946,10}.[$Hired, $Sector.name]"/>
+                <write_to_logbook category="general" title="{94898946,1}" text="$logtext" interaction="showonmap" object="$Sector"/>
+                <show_notification text="$logtext" priority="100"/>
+              </do_if>
+              <do_if value="$Partial">
+                <set_value name="$logtext" exact="{94898946,13}.[$Hired, $NoShip, $NoMoney, $Fee, player.money]"/>
+                <write_to_logbook category="general" title="{94898946,1}" text="$logtext" interaction="showonmap" object="$Sector"/>
+                <show_notification text="$logtext" priority="100"/>
+                <add_npc_line speaker="event.object" page="94898946" line="14" />
+              </do_if>
+              <do_elseif value="$Hired gt 0">
+                <add_npc_line speaker="event.object" page="94898946" line="11" />
+              </do_elseif>
+              <do_else>
+                <add_npc_line speaker="event.object" page="94898946" line="12" />
+              </do_else>
+              <remove_value name="$Hired"/>
+              <remove_value name="$NoMoney"/>
+              <remove_value name="$NoShip"/>
+              <remove_value name="$Partial"/>
+              <remove_value name="$Fee"/>
+            </do_if>
+            <!-- Возврат в список секторов (на ту же страницу) для
+                 возможного повторного найма. -->
+            <run_actions ref="md.QZ_Lib_Menu.QZ_BuildHireBuildersSectorMenu">
+              <param name="Speaker" value="event.object"/>
+              <param name="PageAction" value="['page', $Page]"/>
+            </run_actions>
+            <remove_value name="$Page"/>
+            <remove_value name="$Sector"/>
+          </actions>
+        </cue>
+
+      </cues>
+    </cue>
+
+  </cues>
+</mdscript>
