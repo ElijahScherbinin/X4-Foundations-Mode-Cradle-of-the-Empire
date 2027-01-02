@@ -3,6 +3,8 @@
   <params>
     <param name="targetsector" required="true" comment="Sector of current patrol"/>
     <param name="minmarines" default="1" comment="Minimum marines to recruit up to"/>
+    <param name="attackenemies" default="false" comment="Pursue enemies during flight"/>
+    <param name="debugchance" default="0"/>
   </params>
   <attention min="unknown">
     <actions>
@@ -56,10 +58,11 @@
 
       <run_script name="'move.generic'" result="$movesuccess">
         <param name="destination" value="$resupplystation"/>
-        <param name="activepatrol" value="false"/>
+        <param name="activepatrol" value="$attackenemies"/>
         <param name="targetclasses" value="[class.ship]"/>
         <param name="pursuetargets" value="true"/>
         <param name="pursuedistance" value="8km"/>
+        <param name="debugchance" value="$debugchance"/>
       </run_script>
       <do_if value="not $movesuccess and not this.ship.docked">
         <debug_text text="'QZ board resupply: move failed.'"/>
@@ -69,6 +72,7 @@
       <run_script name="'order.dock'" result="$docksuccess">
         <param name="destination" value="$resupplystation"/>
         <param name="internalorder" value="true"/>
+        <param name="debugchance" value="$debugchance"/>
       </run_script>
       <do_if value="$docksuccess or this.ship.docked">
 
@@ -221,7 +225,12 @@
         <remove_value name="$after"/>
         <remove_value name="$need"/>
         <remove_value name="$hired"/>
-        <undock ship="this.ship"/>
+        <!-- Блокирующая отстыковка: команда <undock> не ждёт завершения,
+             и order.qz.board успевает перезапустить виток/рекавери
+             пока корабль ещё висит у дока. -->
+        <run_script name="'move.undock'">
+          <param name="debugchance" value="$debugchance"/>
+        </run_script>
       </do_if>
       <remove_value name="$resupplystation"/>
       <return value="$success"/>

@@ -32,6 +32,10 @@
         <input_param name="max" value="100"/>
         <input_param name="step" value="5"/>
       </param>
+      <param name="attackenemies" type="bool" default="false" text="{1041, 10002}" comment="Pursue enemies during flight"/>
+      <param name="debugchance" type="bool" default="0" advanced="true" text="{1041, 10086}" comment="Print debug output">
+        <input_param name="truevalue" value="100"/>
+      </param>
     </params>
     <requires>
       <match shiptype="shiptype.lasertower" negate="true"/>
@@ -93,6 +97,8 @@
           <run_script name="'lib.qz.board.resupply'" result="$resupplied">
             <param name="targetsector" value="$targetsector"/>
             <param name="minmarines" value="$targetmarines"/>
+            <param name="attackenemies" value="$attackenemies"/>
+            <param name="debugchance" value="$debugchance"/>
           </run_script>
           <do_if value="$resupplied">
             <remove_value name="$resupplied"/>
@@ -236,8 +242,9 @@
         <run_script name="'move.generic'" result="$patrolmove">
           <param name="destination" value="$targetsector"/>
           <param name="endintargetsector" value="true"/>
-          <param name="activepatrol" value="false"/>
+          <param name="activepatrol" value="$attackenemies"/>
           <param name="pursuetargets" value="false"/>
+          <param name="debugchance" value="$debugchance"/>
         </run_script>
         <remove_value name="$patrolmove"/>
         <resume label="findtarget"/>

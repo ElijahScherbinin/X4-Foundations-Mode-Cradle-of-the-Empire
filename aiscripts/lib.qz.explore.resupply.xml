@@ -74,6 +74,7 @@
       <run_script name="'order.dock'" result="$docksuccess">
         <param name="destination" value="$resupplystation"/>
         <param name="internalorder" value="true"/>
+        <param name="debugchance" value="$debugchance"/>
       </run_script>
       <do_if value="$docksuccess or this.ship.docked">
 
@@ -97,7 +98,12 @@
           </do_else>
         </do_if>
 
-        <undock ship="this.ship"/>
+        <!-- Блокирующая отстыковка: команда <undock> не ждёт завершения,
+             и order.qz.explore успевает перезапустить виток/рекавери
+             пока корабль ещё висит у дока. -->
+        <run_script name="'move.undock'">
+          <param name="debugchance" value="$debugchance"/>
+        </run_script>
       </do_if>
       <remove_value name="$resupplystation"/>
       <return value="$success"/>
