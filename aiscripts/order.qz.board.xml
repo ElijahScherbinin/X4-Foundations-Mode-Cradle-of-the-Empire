@@ -115,8 +115,8 @@
       <!-- 2. Без десанта абордаж невозможен. -->
       <set_value name="$marinecount" exact="this.assignedcontrolled.people.marines.count"/>
         <do_if value="$marinecount == 0">
+          <!-- Логбук-спам исключён: только консольный debug. -->
           <debug_text text="'QZ board: no marines on board.'"/>
-          <write_to_logbook category="general" title="{94898945,1}" text="{94898945,33}"/>
           <wait exact="30s"/>
           <remove_value name="$marinecount"/>
           <resume/>

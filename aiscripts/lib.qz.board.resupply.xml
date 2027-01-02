@@ -15,23 +15,54 @@
 
       <set_value name="$success" exact="false"/>
 
+      <!-- Каскад: станции с морпехами-гарнизоном (верфь/wharf/док).
+           Морпехы для найма есть у портов с военным гарнизоном. -->
       <create_list name="$resupplystations"/>
-      <find_station name="$resupplystations" hascontrolentity="controlpost.shiptrader" space="$targetsector" multiple="true">
-        <match_relation_to object="this.assignedcontrolled" relation="neutral" comparison="ge"/>
-      </find_station>
-      <do_if value="not $resupplystations.count">
-        <find_station name="$resupplystations" hascontrolentity="controlpost.shiptrader" space="$targetsector.cluster" multiple="true">
-          <match_relation_to object="this.assignedcontrolled" relation="neutral" comparison="ge"/>
-        </find_station>
-      </do_if>
-      <do_if value="not $resupplystations.count">
-        <find_station name="$resupplystations" hascontrolentity="controlpost.shiptrader" space="player.galaxy" multiple="true">
-          <match_relation_to object="this.assignedcontrolled" relation="neutral" comparison="ge"/>
-        </find_station>
-      </do_if>
+      <do_all exact="3" counter="$scope">
+          <do_if value="$scope == 1">
+            <find_station name="$resupplystations" space="$targetsector" multiple="true">
+              <match_any>
+                <match iswharf="true"/>
+                <match isshipyard="true"/>
+                <match isequipmentdock="true"/>
+              </match_any>
+              <match_relation_to object="this.assignedcontrolled" relation="neutral" comparison="ge"/>
+            </find_station>
+          </do_if>
+          <do_elseif value="$scope == 2">
+            <find_station name="$resupplystations" space="$targetsector.cluster" multiple="true">
+              <match_any>
+                <match iswharf="true"/>
+                <match isshipyard="true"/>
+                <match isequipmentdock="true"/>
+              </match_any>
+              <match_relation_to object="this.assignedcontrolled" relation="neutral" comparison="ge"/>
+            </find_station>
+          </do_elseif>
+          <do_else>
+            <find_station name="$resupplystations" space="player.galaxy" multiple="true">
+              <match_any>
+                <match iswharf="true"/>
+                <match isshipyard="true"/>
+                <match isequipmentdock="true"/>
+              </match_any>
+              <match_relation_to object="this.assignedcontrolled" relation="neutral" comparison="ge"/>
+            </find_station>
+          </do_else>
+      </do_all>
 
+      <!-- Пост-фильтр: только станции с морпехами-гарнизоном
+           (пересборка списка, без remove во время обхода). -->
+      <create_list name="$garrisoned"/>
+      <do_all exact="$resupplystations.count" counter="$rsi">
+        <do_if value="$resupplystations.{$rsi}.people.marines.count gt 0">
+          <append_to_list name="$garrisoned" exact="$resupplystations.{$rsi}"/>
+        </do_if>
+      </do_all>
+      <remove_value name="$resupplystations"/>
+      <set_value name="$resupplystations" exact="$garrisoned"/>
       <do_if value="not $resupplystations.count">
-        <debug_text text="'QZ board resupply: no known friendly port, continuing.'"/>
+        <debug_text text="'QZ board resupply: no port with marine garrison, continuing.'"/>
         <write_to_logbook category="general" title="{94898945,12}" text="{94898945,29}"/>
         <remove_value name="$resupplystations"/>
         <return value="$success"/>
@@ -42,9 +73,16 @@
       <remove_value name="$resupplystations"/>
       <debug_text text="'QZ board resupply: station %s (%s)'.[@$resupplystation.knownname, @$resupplystation.sector.knownname]"/>
 
+      <!-- Полёт к станции: pursuetargets=true ОБЯЗАТЕЛЬНО -
+           move.generic мгновенно отказывает для объекта в другом
+           секторе при pursuetargets=false (канон explore resupply). -->
       <run_script name="'move.generic'" result="$movesuccess">
         <param name="destination" value="$resupplystation"/>
         <param name="activepatrol" value="false"/>
+        <param name="targetclasses" value="[class.ship]"/>
+        <param name="pursuetargets" value="true"/>
+        <param name="pursuedistance" value="8km"/>
+        <param name="debugchance" value="$debugchance"/>
       </run_script>
       <do_if value="not $movesuccess and not this.ship.docked">
         <debug_text text="'QZ board resupply: move failed.'"/>
@@ -53,6 +91,8 @@
 
       <run_script name="'order.dock'" result="$docksuccess">
         <param name="destination" value="$resupplystation"/>
+        <param name="internalorder" value="true"/>
+        <param name="debugchance" value="$debugchance"/>
       </run_script>
       <do_if value="$docksuccess or this.ship.docked">
         <set_value name="$success" exact="true"/>
@@ -60,35 +100,19 @@
         <!-- Текущее число морпехов. -->
         <set_value name="$count" exact="this.assignedcontrolled.people.marines.count"/>
 
-        <!-- Морпехи станции (crew pool станции - marine role). -->
-        <set_value name="$stationmarines" exact="$resupplystation.people.marines.list"/>
-        <do_if value="$stationmarines.count and $count lt $minmarines">
-          <set_value name="$need" exact="$minmarines - $count"/>
-          <set_value name="$picklist" exact="[]"/>
-          <set_value name="$picked" exact="0"/>
-          <do_all exact="$stationmarines.count" counter="$mi">
-            <do_if value="$picked lt $need">
-              <append_to_list name="$picklist" exact="$stationmarines.{$mi}"/>
-              <set_value name="$picked" operation="add" exact="1"/>
-            </do_if>
-          </do_all>
-          <set_value name="$before" exact="$count"/>
-          <transfer_people object="this.assignedcontrolled" otherobject="$resupplystation" result="$transferred">
-            <existing_people people="$picklist"/>
-          </transfer_people>
-          <set_value name="$after" exact="this.assignedcontrolled.people.marines.count"/>
-          <debug_text text="'QZ board resupply: marines %s -> %s (station pool %s).'.[$before, $after, @$stationmarines.count]"/>
-          <write_to_logbook category="general" title="{94898945,12}" text="{94898945,30}"/>
-          <remove_value name="$need"/>
-          <remove_value name="$picked"/>
-          <remove_value name="$picklist"/>
-          <remove_value name="$before"/>
-          <remove_value name="$after"/>
-          <remove_value name="$transferred"/>
-          <remove_value name="$stationmarines"/>
-        </do_if>
-        <remove_value name="$count"/>
-        <undock ship="this.ship"/>
+                <!-- Найм морпехов: шаблоны морпехов есть в people.list станции
+             (crew станции). Сигнал в md.qz_boarding на найм N штук
+             (create_npc_from_template доступен только в md). -->
+        <set_value name="this.$qz_board_hire_station" exact="$resupplystation"/>
+        <set_value name="this.$qz_board_hire_need" exact="$minmarines - $count"/>
+        <signal_objects object="player.galaxy" param="this" param2="'qz_board_hire'"/>
+        <wait exact="5s"/>
+        <set_value name="$after" exact="this.assignedcontrolled.people.marines.count"/>
+        <debug_text text="'QZ board resupply: marines %s -> %s.'.[$count, $after]"/>
+        <write_to_logbook category="general" title="{94898945,12}" text="{94898945,30}"/>
+        <remove_value name="this.$qz_board_hire_station"/>
+        <remove_value name="this.$qz_board_hire_need"/>
+        <remove_value name="$after"/><undock ship="this.ship"/>
       </do_if>
       <remove_value name="$resupplystation"/>
       <return value="$success"/>
