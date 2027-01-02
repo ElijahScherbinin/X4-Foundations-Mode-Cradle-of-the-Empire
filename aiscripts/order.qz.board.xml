@@ -26,6 +26,11 @@
         <input_param name="max" value="225"/>
         <input_param name="step" value="1"/>
       </param>
+      <param name="marineprice" type="number" default="6500" advanced="true" text="{94898945,18}" comment="Price per hired marine (credits)">
+        <input_param name="min" value="0"/>
+        <input_param name="max" value="100000"/>
+        <input_param name="step" value="100"/>
+      </param>
       <param name="behavior" type="number" default="5" text="{94898945,15}" comment="1=attack escorts 2=engines 3=turrets 4=disable 5=keep distance">
         <input_param name="min" value="1"/>
         <input_param name="max" value="5"/>
@@ -110,6 +115,7 @@
           <run_script name="'lib.qz.board.resupply'" result="$resupplied">
             <param name="targetsector" value="$targetsector"/>
             <param name="minmarines" value="$minmarines"/>
+            <param name="marineprice" value="$marineprice * 1Cr"/>
             <param name="debugchance" value="$debugchance"/>
           </run_script>
           <do_if value="$resupplied">
@@ -172,11 +178,9 @@
 
       <debug_text text="'QZ board: candidates found: %s'.[$candidates.count]"/>
       <do_if value="not $candidates.count">
-        <debug_text text="'QZ board: no targets in radius, waiting.'"/>
-        <write_to_logbook category="general" title="{94898945,1}" text="{94898945,32}"/>
-        <wait exact="30s"/>
+        <debug_text text="'QZ board: no targets in radius, patrolling.'"/>
         <remove_value name="$candidates"/>
-        <resume label="findtarget"/>
+        <resume label="patrolstep"/>
       </do_if>
 
       <sort_list list="$candidates" sortbydistanceto="this.assignedcontrolled"/>
@@ -189,6 +193,12 @@
           <set_value name="$skip" exact="false"/>
           <do_if value="$cand.isplayerowned">
             <set_value name="$skip" exact="true"/>
+          </do_if>
+          <!-- Спящие цели (без активной физики) непристыкуемы: капсулы
+               не найдут поверхность, операция провалится, десант погибнет. -->
+          <do_if value="not $skip and not $cand.isphysicsready">
+            <set_value name="$skip" exact="true"/>
+            <debug_text text="'QZ board: skipping sleeping target %s'.[@$cand.idcode]"/>
           </do_if>
           <do_if value="not $skip and @$cand.boardingoperations.count">
             <do_for_each name="$op" in="$cand.boardingoperations">
@@ -208,8 +218,10 @@
       <remove_value name="$candidates"/>
 
       <do_if value="not $target?">
-        <wait exact="30s"/>
-        <resume label="findtarget"/>
+        <remove_value name="$target"/>
+        <!-- Целей нет (или все спят): патрульный виток по кольцу -
+             корабль летит в сектор и будит цели. -->
+        <resume label="patrolstep"/>
       </do_if>
       <debug_text text="'QZ board: target %s %s'.[@$target.idcode, @$target.knownname]"/>
 
@@ -251,6 +263,33 @@
 
       <remove_value name="$target"/>
       <resume/>
+
+      <!-- Патруль сектора кольцами (вызывается, когда целей нет):
+           точка на окружности радиуса $radius. Корабль летит в сектор,
+           будит цели; после точки - снова поиск. -->
+      <label name="patrolstep"/>
+      <set_value name="$patrolpoints" exact="6"/>
+      <do_if value="not @$patrolindex?">
+        <set_value name="$patrolindex" exact="1"/>
+      </do_if>
+      <set_value name="$patrolangle" exact="360deg / $patrolpoints * $patrolindex"/>
+      <set_value name="$patroloffset" exact="position.[($radius * 0.6 * cos($patrolangle)), 0m, ($radius * 0.6 * sin($patrolangle))]"/>
+      <debug_text text="'QZ board: patrol point %s of %s, angle %s.'.[$patrolindex, $patrolpoints, $patrolangle]"/>
+      <run_script name="'move.generic'" result="$patrolmove">
+        <param name="destination" value="$targetsector"/>
+        <param name="position" value="$patroloffset"/>
+        <param name="activepatrol" value="false"/>
+        <param name="targetclasses" value="[class.ship]"/>
+        <param name="pursuetargets" value="true"/>
+        <param name="debugchance" value="$debugchance"/>
+      </run_script>
+      <remove_value name="$patroloffset"/>
+      <remove_value name="$patrolangle"/>
+      <remove_value name="$patrolmove"/>
+      <set_value name="$patrolindex" exact="if $patrolindex ge $patrolpoints then 1 else $patrolindex + 1"/>
+      <wait exact="5s"/>
+      <resume label="findtarget"/>
+
       <label name="cleanup"/>
     </actions>
   </attention>

@@ -7,6 +7,7 @@
   <params>
     <param name="targetsector" required="true" comment="Sector of current patrol"/>
     <param name="minmarines" default="1" comment="Minimum marines to recruit up to"/>
+    <param name="marineprice" default="6500Cr" comment="Price per marine"/>
     <param name="debugchance" default="0"/>
   </params>
   <!-- Выход: success - true только если число морпехов реально выросло. -->
@@ -91,12 +92,23 @@
 
         <!-- Найм: transfer_people с matching_people newroles - движок
              сам создаёт N морпехов из workforce станции (канон:
-             order.transferworkers для worker). -->
+             order.transferworkers для worker). transfer_people НЕ
+             списывает деньги - оплата отдельно ниже. -->
         <do_if value="$need gt 0">
           <transfer_people object="this.assignedcontrolled" otherobject="$resupplystation" result="$hired">
             <matching_people newroles="[entityrole.marine]" amounts="[$need]"/>
           </transfer_people>
           <debug_text text="'QZ board resupply: need %s, hired %s.'.[$need, @$hired.count]"/>
+          <!-- Оплата найма: цена за морпеха x фактически нанятых.
+               Плательщик - собственник корабля, получатель - станция. -->
+          <set_value name="$price" exact="(@$hired.count * $marineprice)"/>
+          <do_if value="$price gt 0Cr">
+            <transfer_money from="this.assignedcontrolled.trueowner" to="$resupplystation.owner" amount="$price" result="$paid"/>
+            <debug_text text="'QZ board resupply: paid %s of %s Cr for %s marines.'.[@$paid, $price, @$hired.count]"/>
+            <write_to_logbook category="upkeep" title="{94898945,12}" text="{94898945,31}" object="this.assignedcontrolled" faction="this.assignedcontrolled.trueowner" money="$paid"/>
+            <remove_value name="$paid"/>
+          </do_if>
+          <remove_value name="$price"/>
         </do_if>
         <set_value name="$after" exact="this.assignedcontrolled.people.marines.count"/>
         <debug_text text="'QZ board resupply: marines %s -> %s.'.[$count, $after]"/>
@@ -105,7 +117,7 @@
           <write_to_logbook category="general" title="{94898945,12}" text="{94898945,30}"/>
         </do_if>
         <do_else>
-          <debug_text text="'QZ board resupply: station provided no marines.'" filter="warning"/>
+          <debug_text text="'QZ board resupply: station provided no marines.'" filter="error"/>
           <write_to_logbook category="general" title="{94898945,12}" text="{94898945,29}"/>
         </do_else>
         <remove_value name="$after"/>

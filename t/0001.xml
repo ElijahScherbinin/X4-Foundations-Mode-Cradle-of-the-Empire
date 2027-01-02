@@ -125,8 +125,10 @@
     <t id="15">Behaviour when suppressing target</t>
     <t id="16">Pod launch readiness</t>
     <t id="17">Begin hull cutting</t>
+    <t id="18">Price per marine (credits)</t>
     <t id="29">Marines below minimum: flying to nearest friendly port for reinforcements</t>
     <t id="30">Marine replenishment complete</t>
+    <t id="31">Marine hiring paid</t>
     <t id="32">No suitable targets: continuing patrol</t>
     <t id="33">No marines on board: boarding impossible, continuing patrol</t>
   </page></language>
