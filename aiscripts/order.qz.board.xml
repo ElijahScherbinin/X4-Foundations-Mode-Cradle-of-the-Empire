@@ -215,6 +215,7 @@
       <debug_text text="'QZ board: target %s %s'.[@$target.idcode, @$target.knownname]"/>
 
       <set_value name="this.$qz_board_target" exact="$target"/>
+      <set_value name="this.$qz_board_targetsector" exact="$targetsector"/>
       <set_value name="this.$qz_board_approach" exact="$approach"/>
       <set_value name="this.$qz_board_insertion" exact="$insertion"/>
       <set_value name="this.$qz_board_behavior" exact="boardingbehaviour.maintaindistance"/>

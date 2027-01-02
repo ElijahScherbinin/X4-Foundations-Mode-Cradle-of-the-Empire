@@ -10,6 +10,7 @@
         <set_value name="$Pilot" exact="event.param"/>
         <set_value name="$Ship" exact="$Pilot.ship"/>
         <set_value name="$Target" exact="$Pilot.$qz_board_target"/>
+        <set_value name="$TargetSector" exact="$Pilot.$qz_board_targetsector"/>
         <set_value name="$Approach" exact="$Pilot.$qz_board_approach"/>
         <set_value name="$Insertion" exact="$Pilot.$qz_board_insertion"/>
         <set_value name="$Behavior" exact="$Pilot.$qz_board_behavior"/>
@@ -19,10 +20,10 @@
           <set_value name="$Behavior" exact="boardingbehaviour.maintaindistance"/>
         </do_if>
 
-        <debug_text text="'QZ board md: ship %s, target %s, approach %s, insertion %s, behavior %s'.[@$Ship.idcode, @$Target.idcode, @$Approach, @$Insertion, @$Behavior]"/>
+        <debug_text text="'QZ board md: ship %s, target %s, sector %s, approach %s, insertion %s, behavior %s'.[@$Ship.idcode, @$Target.idcode, @$TargetSector.knownname, @$Approach, @$Insertion, @$Behavior]"/>
 
-        <do_if value="not $Target or not $Ship or not $Target.isoperational or $Target.isplayerowned">
-          <debug_text text="'QZ board md: invalid ship or target, aborting.'"/>
+        <do_if value="not $Target or not $Ship or not $Target.isoperational or $Target.isplayerowned or ($TargetSector and $Target.sector != $TargetSector)">
+          <debug_text text="'QZ board md: invalid ship or target (or target not in target sector), aborting.'"/>
           <cancel_cue cue="this"/>
         </do_if>
         <do_elseif value="$Ship.boardingoperation and $Ship.boardingoperation.exists">
@@ -88,6 +89,22 @@
         </do_else>
       </actions>
       <cues>
+        <cue name="OnTargetLeftSector" instantiate="true">
+          <conditions>
+            <event_object_changed_sector object="$Target"/>
+          </conditions>
+          <actions>
+            <debug_text text="'QZ board md: op %s target %s left sector %s -> %s (phase=%s, ready=%s), aborting boarding.'.[$Operation, @$Target.idcode, @$TargetSector.knownname, @$Target.sector.knownname, @$Operation.boardingphase, $ReadyToRelease]"/>
+            <do_if value="$Ship.isoperational and @$Ship.order.id == 'Board' and @$Ship.order.operation == $Operation">
+              <cancel_order order="$Ship.order"/>
+              <debug_text text="'QZ board md: Board order cancelled (target left sector) for ' + $Ship.idcode"/>
+            </do_if>
+            <do_if value="not $ReadyToRelease and $Operation and $Operation.exists">
+              <end_boarding_operation operation="$Operation"/>
+            </do_if>
+            <cancel_cue cue="parent"/>
+          </actions>
+        </cue>
         <cue name="OnPhaseChanged" instantiate="true">
           <conditions>
             <event_boarding_phase_changed operation="parent.$Operation"/>
