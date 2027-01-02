@@ -122,15 +122,12 @@
     <t id="12">Attack construction ships</t>
     <t id="13">Replenish marines</t>
     <t id="14">Minimum marines</t>
-    <t id="15">Behaviour when suppressing target</t>
     <t id="16">Pod launch readiness</t>
     <t id="17">Begin hull cutting</t>
-    <t id="18">Price per marine (credits)</t>
     <t id="29">Marines below minimum: flying to nearest friendly port for reinforcements</t>
     <t id="30">Marine replenishment complete</t>
     <t id="31">Marine hiring paid</t>
     <t id="32">No suitable targets: continuing patrol</t>
     <t id="33">No marines on board: boarding impossible, continuing patrol</t>
-    <t id="34">Player not in patrol sector: boarding impossible (targets have no active physics). Ship waiting</t>
     <t id="35">Not enough money to replenish marines: hired as many as affordable</t>
   </page></language>

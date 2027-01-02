@@ -1,12 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <mdscript name="QZ_Boarding" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
   xsi:noNamespaceSchemaLocation="md.xsd">
-  <!-- Создание абордажной операции по сигналу от приказа
-       order.qz.board (инструкции create/add/start_boarding_operation
-       доступны только в md). Сигнал: signal_objects на корабле,
-       param2 = qz_boarding_start, param3 = table с параметрами. -->
   <cues>
-    <cue name="QZ_Boarding_Start" instantiate="true">
+    <cue name="QZ_Boarding_Start" instantiate="true" namespace="this">
       <conditions>
         <event_object_signalled object="player.galaxy" param2="'qz_boarding_start'"/>
       </conditions>
@@ -17,75 +13,132 @@
         <set_value name="$Approach" exact="$Pilot.$qz_board_approach"/>
         <set_value name="$Insertion" exact="$Pilot.$qz_board_insertion"/>
         <set_value name="$Behavior" exact="$Pilot.$qz_board_behavior"/>
-        <set_value name="$DebugChance" exact="100"/>
+        <set_value name="$ReadyToRelease" exact="false"/>
+
+        <do_if value="not $Behavior">
+          <set_value name="$Behavior" exact="boardingbehaviour.maintaindistance"/>
+        </do_if>
+
         <debug_text text="'QZ board md: ship %s, target %s, approach %s, insertion %s, behavior %s'.[@$Ship.idcode, @$Target.idcode, @$Approach, @$Insertion, @$Behavior]"/>
 
-        <do_if value="not $Target or not $Ship">
-          <debug_text text="'QZ board md: missing ship or target, aborting.'" filter="error"/>
+        <do_if value="not $Target or not $Ship or not $Target.isoperational or $Target.isplayerowned">
+          <debug_text text="'QZ board md: invalid ship or target, aborting.'"/>
           <cancel_cue cue="this"/>
         </do_if>
-
-        <create_boarding_operation faction="$Ship.owner" target="$Target" result="$Operation" approach="$Approach" insertion="$Insertion"/>
-        <debug_text text="'QZ board md: operation created: %s'.[ @$Operation ]"/>
-        <do_if value="not $Operation">
-          <debug_text text="'QZ board md: operation not created (bad target %s), aborting.'[@$Target.idcode]" filter="error"/>
+        <do_elseif value="$Ship.boardingoperation and $Ship.boardingoperation.exists">
+          <debug_text text="'QZ board md: ship %s already in boarding op %s, aborting.'.[@$Ship.idcode, $Ship.boardingoperation]"/>
           <cancel_cue cue="this"/>
-        </do_if>
+        </do_elseif>
+        <do_else>
+          <set_value name="$AlreadyBoarded" exact="false"/>
+          <do_if value="@$Target.boardingoperations.count">
+            <do_for_each name="$existingop" in="$Target.boardingoperations">
+              <do_if value="$existingop.attackers.count and not $Ship.hasrelation.enemy.{$existingop.attackers.{1}.owner}">
+                <set_value name="$AlreadyBoarded" exact="true"/>
+                <break/>
+              </do_if>
+            </do_for_each>
+          </do_if>
 
-        <set_value name="$MarineTiers" exact="entityrole.marine.tiers"/>
+          <do_if value="$AlreadyBoarded">
+            <debug_text text="'QZ board md: target ' + @$Target.idcode + ' already boarded by friendly, aborting.'"/>
+            <remove_value name="$AlreadyBoarded"/>
+            <cancel_cue cue="this"/>
+          </do_if>
+          <do_else>
+            <remove_value name="$AlreadyBoarded"/>
+            <set_value name="$MarineTiers" exact="entityrole.marine.tiers"/>
+            <set_value name="$MarineAmounts" exact="[0,0,0]"/>
+            <set_value name="$TotalMarines" exact="0"/>
+            <set_value name="$Marines" exact="$Ship.people.marines.list"/>
+            <do_all exact="$Marines.count" counter="$i">
+              <set_value name="$TierLevel" exact="entityrole.marine.tier.{$Ship.people.{$Marines.{$i}}.combinedskill}.level"/>
+              <do_all exact="$MarineTiers.count" counter="$k">
+                <do_if value="$TierLevel == $MarineTiers.{$k}">
+                  <set_value name="$MarineAmounts.{$k}" operation="add"/>
+                  <set_value name="$TotalMarines" operation="add"/>
+                  <break/>
+                </do_if>
+              </do_all>
+            </do_all>
 
-        <set_value name="$MarineAmounts" exact="[0,0,0]"/>
-        <set_value name="$Marines" exact="$Ship.people.marines.list"/>
-        <do_all exact="$Marines.count" counter="$i">
-          <set_value name="$TierLevel" exact="entityrole.marine.tier.{$Ship.people.{$Marines.{$i}}.combinedskill}.level"/>
-          <do_all exact="$MarineTiers.count" counter="$k">
-            <do_if value="$TierLevel == $MarineTiers.{$k}">
-              <set_value name="$MarineAmounts.{$k}" operation="add"/>
-              <break />
+            <do_if value="$TotalMarines == 0">
+              <debug_text text="'QZ board md: ship ' + $Ship.idcode + ' has 0 marines, aborting.'"/>
+              <cancel_cue cue="this"/>
             </do_if>
-          </do_all>
-        </do_all>
-
-        <add_boarding_attacker attacker="$Ship" operation="$Operation" behavior="$Behavior">
-          <!--Skills match the tiers of marines-->
-          <marines amounts="$MarineAmounts" skills="$MarineTiers"/>
-        </add_boarding_attacker>
-
-        <start_boarding_operation operation="$Operation"/>
-        <debug_text text="'QZ board md: operation started.'"/>
-        <signal_cue_instantly cue="QZ_Boarding_Release" param="table[$ship = $Ship, $operation = $Operation, $debugchance = $DebugChance]"/>
-      </actions>
-    </cue>
-    <!-- Освобождение атакующего после высадки десанта: ванильный приказ
-         Board держит корабль до конца операции. Как только капсулы
-         пристроены (фаза infiltration+) - приказ Board отменяется,
-         корабль возвращается к order.qz.board (пополнение десанта).
-         Только infiltration+: до этого турели атакующего прикрывают
-         летящие капсулы. Фазы после прикрепления капсул не зависят от
-         атакующего (boarding.xml Phase_Infiltration/_Internal_Fight). -->
-    <cue name="QZ_Boarding_Release" instantiate="true">
-      <conditions>
-        <event_cue_signalled/>
-      </conditions>
-      <actions>
-        <set_value name="$Ship" exact="event.param.$ship"/>
-        <set_value name="$Operation" exact="event.param.$operation"/>
-        <set_value name="$DebugChance" exact="event.param.$debugchance"/>
+            <do_else>
+              <create_boarding_operation faction="$Ship.owner" target="$Target" result="$Operation" approach="$Approach" insertion="$Insertion"/>
+              <debug_text text="'QZ board md: operation created: %s (marines=%s, amounts=%s).'.[@$Operation, $TotalMarines, $MarineAmounts]"/>
+              <do_if value="not $Operation">
+                <debug_text text="'QZ board md: operation not created (bad target ' + @$Target.idcode + '), aborting.'" filter="error"/>
+                <cancel_cue cue="this"/>
+              </do_if>
+              <do_else>
+                <add_boarding_attacker attacker="$Ship" operation="$Operation" behavior="$Behavior">
+                  <marines amounts="$MarineAmounts" skills="$MarineTiers"/>
+                </add_boarding_attacker>
+                <start_boarding_operation operation="$Operation"/>
+                <debug_text text="'QZ board md: operation %s started for %s -> %s (order=%s, bop=%s, bmarines=%s).'.[$Operation, @$Ship.idcode, @$Target.idcode, @$Ship.order.id, @$Ship.boardingoperation, @$Ship.boardingmarines.count]"/>
+              </do_else>
+            </do_else>
+            <remove_value name="$TotalMarines"/>
+            <remove_value name="$Marines"/>
+            <remove_value name="$TierLevel"/>
+          </do_else>
+        </do_else>
       </actions>
       <cues>
-        <cue name="Check" checkinterval="5s">
+        <cue name="OnPhaseChanged" instantiate="true">
           <conditions>
-            <check_any>
-              <check_value value="not $Operation"/>
-              <check_value value="$Operation.exists and $Operation.boardingphase ge boardingphase.infiltration"/>
-            </check_any>
+            <event_boarding_phase_changed operation="parent.$Operation"/>
           </conditions>
           <actions>
-            <debug_text text="'QZ board release: ship %s, phase %s, boardingmarines %s'.[@$Ship.idcode, @$Operation.boardingphase, @$Ship.boardingmarines.count]" chance="$DebugChance"/>
-            <do_if value="$Ship? and $Ship.isoperational and @$Ship.order.id == 'Board'">
-              <cancel_order order="$Ship.order"/>
-              <debug_text text="'QZ board release: Board order cancelled for %s'.[@$Ship.idcode]" chance="$DebugChance"/>
+            <debug_text text="'QZ board md: op %s ship %s phase %s -> %s (order=%s, bop=%s, bmarines=%s, disp=%s).'.[parent.$Operation, @$Ship.idcode, event.param3, event.param2, @$Ship.order.id, @$Ship.boardingoperation, @$Ship.boardingmarines.count, @$Ship.allmarinesdispatched]"/>
+            <do_if value="event.param2 == boardingphase.infiltration or event.param2 == boardingphase.internalfight">
+              <set_value name="parent.$ReadyToRelease" exact="true"/>
+              <do_if value="not $Ship.allmarinesdispatched">
+                <debug_text text="'QZ board md: ship %s entered %s with undispatched marines (bmarines=%s, order=%s), forcing release.'.[$Ship.idcode, event.param2, @$Ship.boardingmarines.count, @$Ship.order.id]"/>
+                <do_if value="$Ship.isoperational and @$Ship.order.id == 'Board' and @$Ship.order.operation == parent.$Operation">
+                  <cancel_order order="$Ship.order"/>
+                  <debug_text text="'QZ board md: Board order cancelled for ' + $Ship.idcode"/>
+                </do_if>
+                <cancel_cue cue="parent"/>
+              </do_if>
             </do_if>
+          </actions>
+        </cue>
+        <cue name="CheckDispatched" checkinterval="2s">
+          <conditions>
+            <check_all>
+              <check_value value="parent.$ReadyToRelease"/>
+              <check_any>
+                <check_value value="not parent.$Operation.exists"/>
+                <check_value value="not $Ship.boardingoperation"/>
+                <check_value value="@$Ship.order.id != 'Board'"/>
+                <check_value value="$Ship.allmarinesdispatched and not $Ship.boardingmarines.count"/>
+              </check_any>
+            </check_all>
+          </conditions>
+          <actions>
+            <debug_text text="'QZ board md: release ready for %s (phase=%s, order=%s, bop=%s, bmarines=%s, disp=%s).'.[$Ship.idcode, @$Operation.boardingphase, @$Ship.order.id, @$Ship.boardingoperation, @$Ship.boardingmarines.count, @$Ship.allmarinesdispatched]"/>
+            <do_if value="$Ship.isoperational and @$Ship.order.id == 'Board' and @$Ship.order.operation == parent.$Operation">
+              <cancel_order order="$Ship.order"/>
+              <debug_text text="'QZ board md: Board order cancelled for ' + $Ship.idcode"/>
+            </do_if>
+            <cancel_cue cue="parent"/>
+          </actions>
+        </cue>
+        <cue name="OnOpRemoved">
+          <conditions>
+            <event_boarding_operation_removed operation="parent.$Operation"/>
+          </conditions>
+          <actions>
+            <debug_text text="'QZ board md: op %s removed for %s (phase=%s, order=%s, bop=%s, bmarines=%s).'.[parent.$Operation, @$Ship.idcode, @$Operation.boardingphase, @$Ship.order.id, @$Ship.boardingoperation, @$Ship.boardingmarines.count]"/>
+            <do_if value="$Ship.isoperational and @$Ship.order.id == 'Board' and @$Ship.order.operation == parent.$Operation">
+              <cancel_order order="$Ship.order"/>
+              <debug_text text="'QZ board md: Board order cancelled on removal for ' + $Ship.idcode"/>
+            </do_if>
+            <cancel_cue cue="parent"/>
           </actions>
         </cue>
       </cues>
